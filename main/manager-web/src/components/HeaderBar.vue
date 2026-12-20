@@ -1,13 +1,13 @@
 <template>
   <el-header class="header">
     <div class="header-container">
-      <!-- 左侧元素 -->
+
       <div class="header-left" @click="handleRouter('home')">
         <img loading="lazy" alt="" src="@/assets/xiaozhi-logo.png" class="logo-img" />
         <img loading="lazy" alt="" :src="xiaozhiAiIcon" class="brand-img" />
       </div>
 
-      <!-- 中间导航菜单 -->
+
       <div class="header-center">
         <div class="equipment-management" :class="{
           'active-tab':
@@ -25,7 +25,7 @@
           }" />
           <span class="nav-text">{{ $t("header.smartManagement") }}</span>
         </div>
-        <!-- 普通用户显示音色克隆 -->
+
         <div v-if="!userInfo.superAdmin && featureStatus.voiceClone" class="equipment-management"
           :class="{ 'active-tab': $route.path === '/voice-clone-management' }"
           @click="handleRouter('voiceCloneManagement')">
@@ -38,7 +38,7 @@
           <span class="nav-text">{{ $t("header.voiceCloneManagement") }}</span>
         </div>
 
-        <!-- 超级管理员显示音色克隆下拉菜单 -->
+
         <el-dropdown v-if="userInfo.superAdmin && featureStatus.voiceClone" trigger="click"
           class="equipment-management more-dropdown" :class="{
             'active-tab':
@@ -154,11 +154,11 @@
         </el-dropdown>
       </div>
 
-      <!-- 右侧元素 -->
+
       <div class="header-right">
         <img loading="lazy" alt="" src="@/assets/home/avatar.png" class="avatar-img" @click="handleAvatarClick" />
         <span class="el-user-dropdown" @click="handleAvatarClick">
-          {{ userInfo.username || "加载中..." }}
+          {{ userInfo.username || "Loading..." }}
           <i class="el-icon-arrow-down el-icon--right" :class="{ 'rotate-down': userMenuVisible }"></i>
         </span>
         <el-cascader :options="userMenuOptions" trigger="click" :props="cascaderProps"
@@ -171,39 +171,37 @@
       </div>
     </div>
 
-    <!-- 修改密码弹窗 -->
+
     <ChangePasswordDialog v-model="isChangePasswordDialogVisible" />
   </el-header>
 </template>
 
 <script>
 import i18n, { changeLanguage } from "@/i18n";
-import featureManager from "@/utils/featureManager"; // 引入功能管理工具类
+import featureManager from "@/utils/featureManager";
 import { mapActions, mapState } from "vuex";
-import ChangePasswordDialog from "./ChangePasswordDialog.vue"; // 引入修改密码弹窗组件
+import ChangePasswordDialog from "./ChangePasswordDialog.vue";
 
 export default {
   name: "HeaderBar",
   components: {
     ChangePasswordDialog,
   },
-  props: ["devices"], // 接收父组件设备列表
+  props: ["devices"],
   data() {
     return {
       search: "",
-      isChangePasswordDialogVisible: false, // 控制修改密码弹窗的显示
+      isChangePasswordDialogVisible: false,
       paramDropdownVisible: false,
       voiceCloneDropdownVisible: false,
-      userMenuVisible: false, // 添加用户菜单可见状态
-      menuVisibleTimer: null, // 菜单显示定时器，防止够快触发
-      // Cascader 配置
+      userMenuVisible: false,
+      menuVisibleTimer: null,
       cascaderProps: {
         expandTrigger: "click",
         value: "value",
         label: "label",
         children: "children",
       },
-      // 跳转页面配置
       routerPaths: {
         home: "/home",
         modelConfig: "/model-config",
@@ -226,17 +224,15 @@ export default {
   computed: {
     ...mapState({
       featureStatus: (state) => ({
-        voiceClone: state.pubConfig.systemWebMenu?.features?.voiceClone?.enabled, // 音色克隆功能状态
-        knowledgeBase: state.pubConfig.systemWebMenu?.features?.knowledgeBase?.enabled, // 知识库功能状态
-        addressBook: state.pubConfig.systemWebMenu?.features?.addressBook?.enabled, // 通讯录功能状态
+        voiceClone: state.pubConfig.systemWebMenu?.features?.voiceClone?.enabled,
+        knowledgeBase: state.pubConfig.systemWebMenu?.features?.knowledgeBase?.enabled,
+        addressBook: state.pubConfig.systemWebMenu?.features?.addressBook?.enabled,
       }),
       userInfo: (state) => state.userInfo,
     }),
-    // 获取当前语言
     currentLanguage() {
       return i18n.locale || "zh_CN";
     },
-    // 获取当前语言显示文本
     currentLanguageText() {
       const currentLang = this.currentLanguage;
       switch (currentLang) {
@@ -256,7 +252,6 @@ export default {
           return this.$t("language.zhCN");
       }
     },
-    // 根据当前语言获取对应的xiaozhi-ai图标
     xiaozhiAiIcon() {
       const currentLang = this.currentLanguage;
       switch (currentLang) {
@@ -276,7 +271,6 @@ export default {
           return require("@/assets/xiaozhi-ai.png");
       }
     },
-    // 用户菜单选项
     userMenuOptions() {
       return [
         {
@@ -321,52 +315,41 @@ export default {
     },
   },
   async mounted() {
-    // 等待featureManager初始化完成后再加载功能状态
     await this.loadFeatureStatus();
   },
   methods: {
     handleRouter(type) {
       this.$router.push(this.routerPaths[type]);
     },
-    // 加载功能状态
     async loadFeatureStatus() {
-      // 等待featureManager初始化完成
       await featureManager.waitForInitialization();
     },
-    // 显示修改密码弹窗
     showChangePasswordDialog() {
       this.isChangePasswordDialogVisible = true;
-      // 添加：显示修改密码弹窗后重置用户菜单可见状态
       this.userMenuVisible = false;
     },
-    // 退出登录
     async handleLogout() {
       try {
-        // 调用 Vuex 的 logout action
         await this.logout();
         this.$message.success({
           message: this.$t("message.success"),
           showClose: true,
         });
       } catch (error) {
-        console.error("退出登录失败:", error);
+        console.error("Logout failed:", error);
         this.$message.error({
           message: this.$t("message.error"),
           showClose: true,
         });
       }
     },
-    // 监听参数字典下拉菜单的可见状态变化
     handleParamDropdownVisibleChange(visible) {
       this.paramDropdownVisible = visible;
     },
 
-    // 监听音色克隆下拉菜单的可见状态变化
     handleVoiceCloneDropdownVisibleChange(visible) {
       this.voiceCloneDropdownVisible = visible;
     },
-    // 在data中添加一个key用于强制重新渲染组件
-    // 处理 Cascader 选择变化
     handleCascaderChange(value) {
       if (!value || value.length === 0) {
         return;
@@ -374,11 +357,9 @@ export default {
 
       const action = value[value.length - 1];
 
-      // 处理语言切换
       if (value.length === 2 && value[0] === "language") {
         this.changeLanguage(action);
       } else {
-        // 处理其他操作
         switch (action) {
           case "changePassword":
             this.showChangePasswordDialog();
@@ -389,34 +370,27 @@ export default {
         }
       }
 
-      // 操作完成后立即清空选择
       setTimeout(() => {
         this.completeResetCascader();
       }, 300);
     },
 
-    // 切换语言
     changeLanguage(lang) {
       changeLanguage(lang);
       this.$message.success({
         message: this.$t("message.success"),
         showClose: true,
       });
-      // 添加：切换语言后重置用户菜单可见状态
       this.userMenuVisible = false;
     },
 
-    // 完全重置级联选择器
     completeResetCascader() {
       if (this.$refs.userCascader) {
         try {
-          // 尝试所有可能的方法来清空选择
-          // 1. 尝试使用组件提供的clearValue方法
           if (this.$refs.userCascader.clearValue) {
             this.$refs.userCascader.clearValue();
           }
 
-          // 2. 直接清空内部属性
           if (this.$refs.userCascader.$data) {
             this.$refs.userCascader.$data.selectedPaths = [];
             this.$refs.userCascader.$data.displayLabels = [];
@@ -425,7 +399,6 @@ export default {
             this.$refs.userCascader.$data.showAllLevels = false;
           }
 
-          // 3. 操作DOM清除选中状态
           const menuElement = this.$refs.userCascader.$refs.menu;
           if (menuElement && menuElement.$el) {
             const activeItems = menuElement.$el.querySelectorAll(
@@ -441,28 +414,22 @@ export default {
 
           console.log("Cascader values cleared");
         } catch (error) {
-          console.error("清空选择值失败:", error);
+          console.error("Failed to clear selection:", error);
         }
       }
     },
 
-    // 点击头像触发cascader下拉菜单
     handleAvatarClick() {
       if (this.$refs.userCascader) {
-        // 切换菜单可见状态
         this.userMenuVisible = !this.userMenuVisible;
 
-        // 菜单收起时清空选择值
         if (!this.userMenuVisible) {
           this.completeResetCascader();
         }
 
-        // 直接设置菜单的显隐状态
         try {
-          // 尝试使用toggleDropDownVisible方法
           this.$refs.userCascader.toggleDropDownVisible(this.userMenuVisible);
         } catch (error) {
-          // 如果toggle方法失败，尝试直接设置属性
           if (this.$refs.userCascader.$refs.menu) {
             this.$refs.userCascader.$refs.menu.showMenu(this.userMenuVisible);
           } else {
@@ -472,7 +439,6 @@ export default {
       }
     },
 
-    // 处理用户菜单可见性变化
     handleUserMenuVisibleChange(visible) {
       if (this.menuVisibleTimer) return;
       this.menuVisibleTimer = setTimeout(() => {
@@ -481,13 +447,11 @@ export default {
         this.menuVisibleTimer = null;
       }, 100);
 
-      // 如果菜单关闭了，也要清空选择值
       if (!visible) {
         this.completeResetCascader();
       }
     },
 
-    // 使用 mapActions 引入 Vuex 的 logout action
     ...mapActions(["logout"]),
   },
 };
@@ -595,7 +559,6 @@ export default {
   cursor: pointer;
 }
 
-/* 导航文本样式 - 支持中英文换行 */
 .nav-text {
   white-space: normal;
   text-align: center;
@@ -608,7 +571,6 @@ export default {
   gap: 7px;
 }
 
-/* 响应式调整 */
 @media (max-width: 1200px) {
   .header-center {
     gap: 14px;
@@ -639,7 +601,6 @@ export default {
   white-space: nowrap;
 }
 
-/* 添加倒三角旋转样式 */
 .rotate-down {
   transform: rotate(180deg);
   transition: transform 0.3s ease;

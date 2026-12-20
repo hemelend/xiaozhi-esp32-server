@@ -24,35 +24,35 @@ class IntentProvider(IntentProviderBase):
         super().__init__(config)
         self.llm = None
         self.promot = ""
-        # 导入全局缓存管理器
+        # Import the global cache manager.
         from core.utils.cache.manager import cache_manager, CacheType
 
         self.cache_manager = cache_manager
         self.CacheType = CacheType
-        self.history_count = 4  # 默认使用最近4条对话记录
+        self.history_count = 4  # Default Use Recent4Record of the article dialogue
 
     def get_intent_system_prompt(self, functions_list: str) -> str:
         """
-        根据配置的意图选项和可用函数动态生成系统提示词
+        Generate system hints according to the configuration ' s intent options and available function dynamics
         Args:
-            functions: 可用的函数列表，JSON格式字符串
+            functions: List of available functions,JSONFormat String
         Returns:
-            格式化后的系统提示词
+            Formatted System Hints
         """
 
-        # 构建函数说明部分
-        functions_desc = "可用的函数列表：\n"
+        # Build the function description.
+        functions_desc = "List of available functions:\n"
         for func in functions_list:
             func_info = func.get("function", {})
             name = func_info.get("name", "")
             desc = func_info.get("description", "")
             params = func_info.get("parameters", {})
 
-            functions_desc += f"\n函数名: {name}\n"
-            functions_desc += f"描述: {desc}\n"
+            functions_desc += f"\nFunction Name: {name}\n"
+            functions_desc += f"Description: {desc}\n"
 
             if params:
-                functions_desc += "参数:\n"
+                functions_desc += "Parameters:\n"
                 for param_name, param_info in params.get("properties", {}).items():
                     param_desc = param_info.get("description", "")
                     param_type = param_info.get("type", "")
@@ -61,75 +61,52 @@ class IntentProvider(IntentProviderBase):
             functions_desc += "---\n"
 
         prompt = (
-            "【严格格式要求】你必须只能返回JSON格式，绝对不能返回任何自然语言！\n\n"
-            "你是一个意图识别助手。请分析用户的最后一句话，判断用户意图并调用相应的函数。\n\n"
-            "【重要规则】以下类型的查询请直接返回result_for_context，无需调用函数：\n"
-            "- 询问当前时间（如：现在几点、当前时间、查询时间等）\n"
-            "- 询问今天日期（如：今天几号、今天星期几、今天是什么日期等）\n"
-            "- 询问今天农历（如：今天农历几号、今天什么节气等）\n"
-            "- 询问所在城市（如：我现在在哪里、你知道我在哪个城市吗等）"
-            "系统会根据上下文信息直接构建回答。\n\n"
-            "- 如果用户使用疑问词（如'怎么'、'为什么'、'如何'）询问退出相关的问题（例如'怎么退出了？'），注意这不是让你退出，请返回 {'function_call': {'name': 'continue_chat'}\n"
-            "- 仅当用户明确使用'退出系统'、'结束对话'、'我不想和你说话了'等指令时，才触发 handle_exit_intent\n\n"
+            "You are an intent-classification assistant. Analyze the user's latest "
+            "message and select the best matching function from the list below.\n\n"
+            "Output requirements:\n"
+            "1. Return only valid JSON. Do not include natural-language explanations.\n"
+            "2. Return an object with a function_call field containing a name.\n"
+            "3. Include arguments when the selected function requires them.\n\n"
+            "Context-only queries:\n"
+            "For questions about the current time, date, lunar calendar, or city, "
+            "return result_for_context. The system will answer using context data; "
+            "do not call another function for these questions.\n\n"
+            "Exit handling:\n"
+            "Call handle_exit_intent only when the user explicitly asks to end the "
+            "conversation. Questions such as 'Why did you leave?' are not exit "
+            "commands; use continue_chat instead.\n\n"
             f"{functions_desc}\n"
-            "处理步骤:\n"
-            "1. 分析用户输入，确定用户意图\n"
-            "2. 检查是否为上述基础信息查询（时间、日期等），如是则返回result_for_context\n"
-            "3. 从可用函数列表中选择最匹配的函数\n"
-            "4. 如果找到匹配的函数，生成对应的function_call 格式\n"
-            '5. 如果没有找到匹配的函数，返回{"function_call": {"name": "continue_chat"}}\n\n'
-            "返回格式要求：\n"
-            "1. 必须返回纯JSON格式，不要包含任何其他文字\n"
-            "2. 必须包含function_call字段\n"
-            "3. function_call必须包含name字段\n"
-            "4. 如果函数需要参数，必须包含arguments字段\n\n"
-            "示例：\n"
-            "```\n"
-            "用户: 现在几点了？\n"
-            '返回: {"function_call": {"name": "result_for_context"}}\n'
-            "```\n"
-            "```\n"
-            "用户: 当前电池电量是多少？\n"
-            '返回: {"function_call": {"name": "get_battery_level", "arguments": {"response_success": "当前电池电量为{value}%", "response_failure": "无法获取Battery的当前电量百分比"}}}\n'
-            "```\n"
-            "```\n"
-            "用户: 当前屏幕亮度是多少？\n"
-            '返回: {"function_call": {"name": "self_screen_get_brightness"}}\n'
-            "```\n"
-            "```\n"
-            "用户: 设置屏幕亮度为50%\n"
-            '返回: {"function_call": {"name": "self_screen_set_brightness", "arguments": {"brightness": 50}}}\n'
-            "```\n"
-            "```\n"
-            "用户: 我想结束对话\n"
-            '返回: {"function_call": {"name": "handle_exit_intent", "arguments": {"say_goodbye": "goodbye"}}}\n'
-            "```\n"
-            "```\n"
-            "用户: 你好啊\n"
-            '返回: {"function_call": {"name": "continue_chat"}}\n'
-            "```\n\n"
-            "注意：\n"
-            "1. 只返回JSON格式，不要包含任何其他文字\n"
-            '2. 优先检查用户查询是否为基础信息（时间、日期等），如是则返回{"function_call": {"name": "result_for_context"}}，不需要arguments参数\n'
-            '3. 如果没有找到匹配的函数，返回{"function_call": {"name": "continue_chat"}}\n'
-            "4. 确保返回的JSON格式正确，包含所有必要的字段\n"
-            "5. result_for_context不需要任何参数，系统会自动从上下文获取信息\n"
-            "特殊说明：\n"
-            "- 当用户单次输入包含多个指令时（如'打开灯并且调高音量'）\n"
-            "- 请返回多个function_call组成的JSON数组\n"
-            "- 示例：{'function_calls': [{name:'light_on'}, {name:'volume_up'}]}\n\n"
-            "【最终警告】绝对禁止输出任何自然语言、表情符号或解释文字！只能输出有效JSON格式！违反此规则将导致系统错误！"
+            "How to classify:\n"
+            "1. Identify the user's intent.\n"
+            "2. Check whether it is a context-only query described above.\n"
+            "3. Select the closest matching function and provide its required arguments.\n"
+            '4. If no function matches, return {"function_call": {"name": "continue_chat"}}.\n\n'
+            "Examples:\n"
+            'User: What time is it?\n'
+            'Assistant: {"function_call": {"name": "result_for_context"}}\n'
+            'User: What is the current battery level?\n'
+            'Assistant: {"function_call": {"name": "get_battery_level", "arguments": {"response_success": "Current battery level is {value}%", "response_failure": "Unable to get the current battery level"}}}\n'
+            'User: Set screen brightness to 50%.\n'
+            'Assistant: {"function_call": {"name": "self_screen_set_brightness", "arguments": {"brightness": 50}}}\n'
+            'User: I want to end this conversation.\n'
+            'Assistant: {"function_call": {"name": "handle_exit_intent", "arguments": {"say_goodbye": "goodbye"}}}\n'
+            'User: Hello.\n'
+            'Assistant: {"function_call": {"name": "continue_chat"}}\n\n'
+            "For a message containing multiple commands, return a JSON object with "
+            "a function_calls array containing the corresponding calls. Never add "
+            "comments, Markdown, emojis, or any other text outside the JSON."
         )
         return prompt
 
     async def replyResult(self, text: str, original_text: str):
-        """使用 asyncio.to_thread 避免阻塞事件循环"""
+        """Use asyncio.to_thread Avoid blocking event cycle"""
         try:
             user_prompt = (
-                "请根据以上内容，像人类一样说话的口吻回复用户，要求简洁，请直接返回结果。用户现在说："
+                "Using the context above, reply directly and naturally to the user. "
+                "The user's message is: "
                 + original_text
             )
-            # 使用 to_thread 将同步阻塞调用放到线程池中执行，不阻塞事件循环
+            # Run the synchronous blocking call in a thread pool with to_thread so the event loop is not blocked.
             llm_result = await asyncio.to_thread(
                 self.llm.response_no_stream,
                 system_prompt=text,
@@ -148,22 +125,23 @@ class IntentProvider(IntentProviderBase):
         if conn.func_handler is None:
             return '{"function_call": {"name": "continue_chat"}}'
 
-        # 记录整体开始时间
+        # Record the overall start time.
         total_start_time = time.time()
 
-        # 打印使用的模型信息
+        # Log the model being used.
         model_info = getattr(self.llm, "model_name", str(self.llm.__class__.__name__))
-        logger.bind(tag=TAG).debug(f"使用意图识别模型: {model_info}")
+        logger.bind(tag=TAG).debug(f"Use Intentional Identification Model: {model_info}")
 
-        # 计算缓存键
+        # Compute the cache key.
         cache_key = hashlib.md5((conn.device_id + text).encode()).hexdigest()
 
-        # 检查缓存
+        # Check the cache.
         cached_intent = self.cache_manager.get(self.CacheType.INTENT, cache_key)
         if cached_intent is not None:
             cache_time = time.time() - total_start_time
             logger.bind(tag=TAG).debug(
-                f"使用缓存的意图: {cache_key} -> {cached_intent}, 耗时: {cache_time:.4f}秒"
+                f"Using cached intent: {cache_key} -> {cached_intent}; "
+                f"elapsed time: {cache_time:.4f} seconds"
             )
             return cached_intent
 
@@ -185,15 +163,18 @@ class IntentProvider(IntentProviderBase):
         plugin_config = _hass_plugin_config(conn.config.get("plugins", {}))
         devices_text = _devices_text(plugin_config.get("devices", ""))
         if devices_text:
-            hass_prompt = "\n下面是我家智能设备列表（位置，设备名，entity_id），可以通过homeassistant控制\n"
+            hass_prompt = (
+                "\nHere is the list of smart devices and their entity IDs. "
+                "Use them to control Home Assistant.\n"
+            )
             prompt_music += hass_prompt + devices_text + "\n"
 
         logger.bind(tag=TAG).debug(f"User prompt: {prompt_music}")
 
-        # 构建用户对话历史的提示
+        # Build the prompt from the user's conversation history.
         msgStr = ""
 
-        # 获取最近的对话历史
+        # Get the recent conversation history.
         start_idx = max(0, len(dialogue_history) - self.history_count)
         for i in range(start_idx, len(dialogue_history)):
             msgStr += f"{dialogue_history[i].role}: {dialogue_history[i].content}\n"
@@ -201,16 +182,18 @@ class IntentProvider(IntentProviderBase):
         msgStr += f"User: {text}\n"
         user_prompt = f"current dialogue:\n{msgStr}"
 
-        # 记录预处理完成时间
+        # Record when preprocessing finishes.
         preprocess_time = time.time() - total_start_time
-        logger.bind(tag=TAG).debug(f"意图识别预处理耗时: {preprocess_time:.4f}秒")
+        logger.bind(tag=TAG).debug(
+            f"Intent preprocessing completed in {preprocess_time:.4f} seconds"
+        )
 
-        # 使用LLM进行意图识别
+        # Use the LLM for intent recognition.
         llm_start_time = time.time()
-        logger.bind(tag=TAG).debug(f"开始LLM意图识别调用, 模型: {model_info}")
+        logger.bind(tag=TAG).debug(f"StartLLMIntentional Recognition Call, Model: {model_info}")
 
         try:
-            # 使用 to_thread 将同步阻塞调用放到线程池中，避免阻塞事件循环
+            # Run the synchronous blocking call in a thread pool with to_thread to avoid blocking the event loop.
             intent = await asyncio.to_thread(
                 self.llm.response_no_stream,
                 system_prompt=prompt_music,
@@ -220,52 +203,55 @@ class IntentProvider(IntentProviderBase):
             logger.bind(tag=TAG).error(f"Error in intent detection LLM call: {e}")
             return '{"function_call": {"name": "continue_chat"}}'
 
-        # 记录LLM调用完成时间
+        # Record when the LLM call finishes.
         llm_time = time.time() - llm_start_time
         logger.bind(tag=TAG).debug(
-            f"外挂的大模型意图识别完成, 模型: {model_info}, 调用耗时: {llm_time:.4f}秒"
+            f"Intent model call completed: model={model_info}, "
+            f"elapsed time={llm_time:.4f} seconds"
         )
 
-        # 记录后处理开始时间
+        # Record when postprocessing starts.
         postprocess_start_time = time.time()
 
-        # 清理和解析响应
+        # Clean and parse the response.
         intent = intent.strip()
-        # 尝试提取JSON部分
+        # Try to extract the JSON portion.
         match = re.search(r"\{.*\}", intent, re.DOTALL)
         if match:
             intent = match.group(0)
 
-        # 记录总处理时间
+        # Record the total processing time.
         total_time = time.time() - total_start_time
         logger.bind(tag=TAG).debug(
-            f"【意图识别性能】模型: {model_info}, 总耗时: {total_time:.4f}秒, LLM调用: {llm_time:.4f}秒, 查询: '{text[:20]}...'"
+            f"Intent recognition completed: model={model_info}, "
+            f"total time={total_time:.4f} seconds, "
+            f"LLM call={llm_time:.4f} seconds, input='{text[:20]}...'"
         )
 
-        # 尝试解析为JSON
+        # Try to parse the result as JSON.
         try:
             intent_data = json.loads(intent)
-            # 如果包含function_call，则格式化为适合处理的格式
+            # If function_call is present, format it for processing.
             if "function_call" in intent_data:
                 function_data = intent_data["function_call"]
                 function_name = function_data.get("name")
                 function_args = function_data.get("arguments", {})
 
-                # 记录识别到的function call
+                # Log the recognized function call.
                 logger.bind(tag=TAG).info(
-                    f"llm 识别到意图: {function_name}, 参数: {function_args}"
+                    f"llm Recognized intent.: {function_name}, Parameters: {function_args}"
                 )
 
-                # 处理不同类型的意图
+                # Handle the different intent types.
                 if function_name == "result_for_context":
-                    # 处理基础信息查询，直接从context构建结果
+                    # Handle a basic information query by building the result directly from context.
                     logger.bind(tag=TAG).info(
-                        "检测到result_for_context意图，将使用上下文信息直接回答"
+                        "Detectedresult_for_contextIntent, answer directly using context information"
                     )
 
                 elif function_name == "continue_chat":
-                    # 处理普通对话
-                    # 保留非工具相关的消息
+                    # Handle ordinary conversation.
+                    # Keep messages that are not related to tools.
                     clean_history = [
                         msg
                         for msg in conn.dialogue.dialogue
@@ -274,19 +260,22 @@ class IntentProvider(IntentProviderBase):
                     conn.dialogue.dialogue = clean_history
 
                 else:
-                    # 处理函数调用
-                    logger.bind(tag=TAG).info(f"检测到函数调用意图: {function_name}")
+                    # Handle the function call.
+                    logger.bind(tag=TAG).info(f"Function call intention detected: {function_name}")
 
-            # 统一缓存处理和返回
+            # Handle caching and return consistently.
             self.cache_manager.set(self.CacheType.INTENT, cache_key, intent)
             postprocess_time = time.time() - postprocess_start_time
-            logger.bind(tag=TAG).debug(f"意图后处理耗时: {postprocess_time:.4f}秒")
+            logger.bind(tag=TAG).debug(
+                f"Intent postprocessing completed in {postprocess_time:.4f} seconds"
+            )
             return intent
         except json.JSONDecodeError:
-            # 后处理时间
+            # Postprocessing time.
             postprocess_time = time.time() - postprocess_start_time
             logger.bind(tag=TAG).error(
-                f"无法解析意图JSON: {intent}, 后处理耗时: {postprocess_time:.4f}秒"
+                f"Could not parse intent JSON: {intent}; "
+                f"postprocessing time: {postprocess_time:.4f} seconds"
             )
-            # 如果解析失败，默认返回继续聊天意图
+            # If parsing fails, default to the continue-chat intent.
             return '{"function_call": {"name": "continue_chat"}}'

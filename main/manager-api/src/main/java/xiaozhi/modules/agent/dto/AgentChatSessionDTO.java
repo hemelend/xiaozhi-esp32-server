@@ -5,27 +5,27 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 /**
- * 智能体会话列表DTO
+ * Smart Session ListDTO
  */
 @Data
 public class AgentChatSessionDTO {
     /**
-     * 会话ID
+     * SessionID
      */
     private String sessionId;
 
     /**
-     * 会话时间
+     * Session Time
      */
     private LocalDateTime createdAt;
 
     /**
-     * 聊天条数
+     * Number of chat bars
      */
     private Integer chatCount;
 
     /**
-     * 会话标题
+     * Session Title
      */
     private String title;
 }

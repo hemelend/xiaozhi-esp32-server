@@ -1,24 +1,24 @@
-# 语音盒子主题自定义
+# Voice box theme custom
 
-## 项目概述
+## Project overview
 
-本目录包含从 [xiaozhi-assets-generator](https://github.com/xinnan-tech/xiaozhi-assets-generator) 项目打包的静态文件，用于语音盒子主题的在线自定义与生成。用户可以通过此工具配置唤醒词、字体、表情和聊天背景等元素，并导出为 `assets.bin` 文件。
+This directory contains from [xiaozhi-assets-generator](https://github.com/xinnan-tech/xiaozhi-assets-generator) Still files for packaged projects，Online customisation and generation for voice box themes。Users can use this tool configuration to awaken the word、Fonts、Elements such as expression and chat background，And export as `assets.bin` Documentation。
 
-## 目录结构
+## Contents structure
 
 ```
 generator/
-├── assets/              # 构建生成的资源文件
+├── assets/              # Build-generated assets
 │   ├── ft_render-ByO_jG18.js
 │   ├── index-CYcyz9xb.js
 │   └── index-NXxBVrod.css
-├── static/              # 静态资源目录
-│   ├── charsets/        # 字符集文件
+├── static/              # Static assets
+│   ├── charsets/        # Character set files
 │   │   ├── deepseek.txt
 │   │   ├── gb2312.txt
 │   │   ├── latin1.txt
 │   │   └── qwen18409.txt
-│   ├── fonts/           # 字体资源
+│   ├── fonts/           # Font assets
 │   │   ├── font_noto_qwen_14_1.bin
 │   │   ├── font_noto_qwen_16_4.bin
 │   │   ├── font_noto_qwen_20_4.bin
@@ -29,61 +29,61 @@ generator/
 │   │   ├── font_puhui_deepseek_30_4.bin
 │   │   ├── noto_qwen.ttf
 │   │   └── puhui_deepseek.ttf
-│   ├── multinet_model/  # 自定义唤醒词模型
+│   ├── multinet_model/  # Custom wake-word models
 │   │   ├── fst/
 │   │   ├── mn6_cn/
 │   │   ├── mn6_en/
 │   │   ├── mn7_cn/
 │   │   └── mn7_en/
-│   ├── twemoji32/       # 32x32 表情图片
-│   ├── twemoji64/       # 64x64 表情图片
-│   ├── wakenet_model/   # 预设唤醒词模型
-│   └── README.md        # 静态资源说明
-├── index.html           # 主页面
-└── README.md            # 项目说明文档
+│   ├── twemoji32/       # 32x32 emoji images
+│   ├── twemoji64/       # 64x64 emoji images
+│   ├── wakenet_model/   # Preset wake-word models
+│   └── README.md        # Static asset documentation
+├── index.html           # Main page
+└── README.md            # Project documentation
 ```
 
-## 主要功能
+## Main functions
 
-### 1. 芯片与屏幕配置
-- 支持多种芯片型号：ESP32-S3、ESP32-C3、ESP32-P4、ESP32-C6
-- 灵活的屏幕分辨率设置
-- 支持 RGB565 颜色格式
+### 1. Chip and Screen Configuration
+- Support multiple chip models：ESP32-S3、ESP32-C3、ESP32-P4、ESP32-C6
+- Flexible Screen Resolution Settings
+- Support RGB565 Colour Format
 
-### 2. 唤醒词配置
-- **预设唤醒词**：基于不同芯片支持的 WakeNet 模型
-- **自定义唤醒词**：支持中文和英文命令词，可配置阈值和超时时间
+### 2. Awakening Word Configuration
+- **Preset Awakening**：Based on different chip support WakeNet Model
+- **Custom waking words**：Support Chinese and English command words，Configure thresholds and timeout
 
-### 3. 字体配置
-- 预设多种字体：阿里巴巴普惠体、Noto Qwen 等
-- 支持上传自定义 TTF/WOFF 字体文件
-- 可配置字号和颜色深度（bpp）
+### 3. Font Configuration
+- Preset multiple fonts：Ali Babaphue.、Noto Qwen Wait.
+- Support for upload custom definition TTF/WOFF Font File
+- Configure font and colour depth（bpp）
 
-### 4. 表情集合
-- 提供 21 种基础表情的预设方案（32x32 和 64x64 两种尺寸）
-- 支持自定义表情上传
+### 4. Flaps.
+- Provision 21 Preset for basic expression（32x32 and 64x64 Two dimensions.）
+- Support custom face uploads
 
-### 5. 聊天背景
-- 支持浅色/深色模式切换
-- 可配置纯色背景或图片背景
-- 自动适配屏幕分辨率
+### 5. Chat Background
+- Support Light/Dark Mode Switch
+- Can configure pure colour background or picture background
+- Automatically fit screen resolution
 
-## 使用方法
+## Usage method
 
-1. 以服务方式启动 `index.html` 文件
-2. 选择芯片型号和屏幕配置
-3. 通过不同标签页配置主题元素
-4. 点击生成按钮查看资源清单
-5. 确认后生成并下载 `assets.bin` 文件
+1. Start in service mode `index.html` Documentation
+2. Select Chip Type and Screen Configuration
+3. Configure theme elements through different tabs
+4. Click on the generated button to view the resource list
+5. Generate and download after confirmation `assets.bin` Documentation
 
-## 技术说明
+## Technical Note
 
-- 构建后的静态资源位于 `assets/` 目录
-- 原始模型和资源文件位于 `static/` 目录
-- 支持离线使用，无需额外依赖
+- Build a static resource at `assets/` Contents
+- Original model and resource file in `static/` Contents
+- Support for offline use，There's no need for extra reliance.
 
-## 注意事项
+## Attention
 
-- 本工具为离线使用设计，所有资源已包含在目录中
-- 生成的 `assets.bin` 文件需要与语音盒子硬件配合使用
-- 自定义资源需注意文件格式和大小限制，以确保兼容
+- This tool is designed for offline use，All resources are included in the directory
+- Generated `assets.bin` File needs to be used with voice box hardware
+- Custom resources need to be sensitive to file formats and size limits，To ensure compatibility

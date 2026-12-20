@@ -1,46 +1,46 @@
-本文档是开发类文档，如需部署小智服务端，[点击这里查看部署教程](../../README.md#%E9%83%A8%E7%BD%B2%E6%96%87%E6%A1%A3)
+This document is a development document，If you need to deploy a small mind service，[Click here to see deployment tutorials](../../README.md#%E9%83%A8%E7%BD%B2%E6%96%87%E6%A1%A3)
 
-如需查看一体机数字人落地部署、Kiosk 全屏启动和系统环境配置，[点击这里查看一体机部署指南](../../docs/all-in-one-digital-human-setup.md)
+If you need to view the deployment of one-stop digital personnel、Kiosk Fullscreen start and system environment configuration，[Click here to see the One Flight Deployment Guide](../../docs/all-in-one-digital-human-setup.md)
 
-如需查看唤醒词模型下载、运行时配置和详细使用说明，[点击这里查看唤醒词专题文档](../../docs/digital-human-wakeword.md)
+If you need to view the awakening model download、Run-time configuration and detailed instructions，[Click here to see the awakening theme document](../../docs/digital-human-wakeword.md)
 
-# 项目介绍
+# Project Introduction
 
-digital-human 是独立的数字人测试模块，负责提供本地测试页面、前端交互资源、唤醒词运行时和事件桥能力，用于联调整个数字人交互链路。
+digital-human It's an independent digital test module.，Provides local test pages Noodles.、Front-end interactive resources、Awakening Word Running and Event Bridge，It's used to re-engineer an interactive digital link.。
 
-# 快速启动
+# Quick Start
 
-安装依赖：
+Installation Dependence：
 
 ```bash
 pip install -r wakeword_runtime/requirements.txt
 ```
 
-启动模块：
+Start Module：
 
 ```bash
 python start.py
 ```
 
-# 访问地址
+# Address
 
-启动后可访问：
+Accessible after startup：
 
-- 页面地址：http://127.0.0.1:8006/index.html
-- 事件桥地址：ws://127.0.0.1:8006/wakeword-ws
-- 健康检查：http://127.0.0.1:8006/health
+- Page Address：http://127.0.0.1:8006/index.html
+- Event Bridge Address：ws://127.0.0.1:8006/wakeword-ws
+- Health screening：http://127.0.0.1:8006/health
 
-# 目录说明
+# Contents
 
-- `start.py`：模块启动入口
-- `index.html`：数字人测试页面入口
-- `wakeword_runtime`：本地唤醒词运行时与配置目录
-- `js`、`css`：页面前端脚本与样式
-- `images`、`resources`：页面资源文件
+- `start.py`：Module Launch Entry
+- `index.html`：Digital Test Page Entry
+- `wakeword_runtime`：Local Awakening Word Run and Configure Directory
+- `js`、`css`：Scripts and Styles Before Pages
+- `images`、`resources`：Page Resource File
 
-# 相关文档
+# Relevant documents
 
-- 一体机部署指南：适用于 x86 设备整机落地部署、Kiosk 展示和开机自启动配置
+- Guide to One Flight Deployment：Applicable x86 All equipment deployed on land、Kiosk Show and open self-start configuration
 	[../../docs/all-in-one-digital-human-setup.md](../../docs/all-in-one-digital-human-setup.md)
-- 唤醒词专题文档：适用于唤醒词模型下载、运行时配置和本地调试说明
+- Awakening Word Theme Document：For the Awakening Word Model Download、Runtime Configuration and Local Debug Description
 	[../../docs/digital-human-wakeword.md](../../docs/digital-human-wakeword.md)

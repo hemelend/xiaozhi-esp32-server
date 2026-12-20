@@ -32,7 +32,7 @@ import xiaozhi.modules.sys.vo.SysDictDataItem;
 import xiaozhi.modules.sys.vo.SysDictDataVO;
 
 /**
- * 字典类型
+ * Dictionary Type
  */
 @Service
 @AllArgsConstructor
@@ -54,8 +54,8 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataDao, SysD
 
     private QueryWrapper<SysDictDataEntity> getWrapper(Map<String, Object> params) {
         String dictTypeId = (String) params.get("dictTypeId");
-        String dictLabel = (String) params.get("dictLabel");
-        String dictValue = (String) params.get("dictValue");
+        String dictLabel = (String) params.get("dictlabel");
+        String dictValue = (String) params.get("dictvalue");
 
         QueryWrapper<SysDictDataEntity> wrapper = new QueryWrapper<>();
         wrapper.eq("dict_type_id", Long.parseLong(dictTypeId));
@@ -75,13 +75,13 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataDao, SysD
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void save(SysDictDataDTO dto) {
-        // 相同字典类型的标签不能相同
+        // The label of the same dictionary type cannot be the same
         checkDictValueUnique(dto.getDictTypeId(), dto.getDictValue(), null);
 
         SysDictDataEntity entity = ConvertUtils.sourceToTarget(dto, SysDictDataEntity.class);
 
         insert(entity);
-        // 删除Redis缓存
+        // DeleteRedisCache
         String dictType = baseDao.getTypeByTypeId(dto.getDictTypeId());
         redisUtils.delete(RedisKeys.getDictDataByTypeKey(dictType));
     }
@@ -89,13 +89,13 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataDao, SysD
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void update(SysDictDataDTO dto) {
-        // 相同字典类型的标签不能相同
+        // The label of the same dictionary type cannot be the same
         checkDictValueUnique(dto.getDictTypeId(), dto.getDictValue(), String.valueOf(dto.getId()));
 
         SysDictDataEntity entity = ConvertUtils.sourceToTarget(dto, SysDictDataEntity.class);
 
         updateById(entity);
-        // 删除Redis缓存
+        // DeleteRedisCache
         String dictType = baseDao.getTypeByTypeId(dto.getDictTypeId());
         redisUtils.delete(RedisKeys.getDictDataByTypeKey(dictType));
     }
@@ -105,16 +105,16 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataDao, SysD
     public void delete(Long[] ids) {
         List<Long> idList = Arrays.asList(ids);
         if (CollUtil.isNotEmpty(idList)) {
-            //批量删除redis字典
+            //Batch DeleteredisDictionary
             List<String> redisKeyList = new ArrayList<>();
-            //批量获取字典类型
+            //Batch Access Dictionary Type
             List<String> dictTypeList = Optional.ofNullable(baseDao.getDictTypesByIdList(idList)).orElseGet(ArrayList::new);
             dictTypeList.forEach(dictType -> redisKeyList.add(RedisKeys.getDictDataByTypeKey(dictType)));
             if (CollUtil.isNotEmpty(redisKeyList)) {
-                //清除缓存
+                //Clear Cache
                 redisUtils.delete(redisKeyList);
             }
-            //批量删除字典数据
+            //Batch removal of dictionary data
             deleteBatchIds(Arrays.asList(ids));
         }
     }
@@ -128,19 +128,19 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataDao, SysD
     }
 
     /**
-     * 设置用户名
+     * Set Username
      *
-     * @param sysDictDataList 字典类型集合
+     * @param sysDictDataList Dictionary type collection
      */
     private void setUserName(List<SysDictDataVO> sysDictDataList) {
-        // 收集所有用户 ID
+        // Collect All Users ID
         Set<Long> userIds = sysDictDataList.stream().flatMap(vo -> Stream.of(vo.getCreator(), vo.getUpdater()))
                 .filter(Objects::nonNull).collect(Collectors.toSet());
 
-        // 设置更新者和创建者名称
+        // Setup updateer and creator name
         if (!userIds.isEmpty()) {
             List<SysUserEntity> sysUserEntities = sysUserDao.selectByIds(userIds);
-            // 把List转成Map，Map<Long, String>
+            // PutListConvertMap,Map<Long, String>
             Map<Long, String> userNameMap = sysUserEntities.stream().collect(Collectors.toMap(SysUserEntity::getId,
                     SysUserEntity::getUsername, (existing, replacement) -> existing));
 
@@ -169,17 +169,17 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataDao, SysD
             return null;
         }
 
-        // 先从Redis获取缓存
+        // FirstRedisGet Cache
         String key = RedisKeys.getDictDataByTypeKey(dictType);
         List<SysDictDataItem> cachedData = JsonUtils.toList(redisUtils.get(key), SysDictDataItem.class);
         if (cachedData != null) {
             return cachedData;
         }
 
-        // 如果缓存中没有，则从数据库获取
+        // If there's no Cache,Can not open message
         List<SysDictDataItem> data = baseDao.getDictDataByType(dictType);
 
-        // 存入Redis缓存
+        // DepositRedisCache
         if (data != null) {
             redisUtils.set(key, data);
         }

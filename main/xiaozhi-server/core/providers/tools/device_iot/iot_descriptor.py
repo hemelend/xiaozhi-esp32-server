@@ -1,4 +1,4 @@
-"""IoT设备描述符定义"""
+"""IoTDevice Descriptor Definition"""
 
 from config.logger import setup_logging
 
@@ -7,7 +7,7 @@ logger = setup_logging()
 
 
 class IotDescriptor:
-    """IoT设备描述符"""
+    """IoTDevice Description"""
 
     def __init__(self, name, description, properties, methods):
         self.name = name
@@ -15,7 +15,7 @@ class IotDescriptor:
         self.properties = []
         self.methods = []
 
-        # 根据描述创建属性
+        # Create properties by description
         if properties is not None:
             for key, value in properties.items():
                 property_item = {}
@@ -29,13 +29,13 @@ class IotDescriptor:
                     property_item["value"] = ""
                 self.properties.append(property_item)
 
-        # 根据描述创建方法
+        # Create method by description
         if methods is not None:
             for key, value in methods.items():
                 method = {}
                 method["description"] = value["description"]
                 method["name"] = key
-                # 检查方法是否有参数
+                # Checks if there are parameters in the method
                 if "parameters" in value:
                     method["parameters"] = {}
                     for k, v in value["parameters"].items():

@@ -1,7 +1,7 @@
 package xiaozhi.common.utils;
 
 /**
- * 返回响应体工具类
+ * Returns Response Tool Class
  */
 public class ResultUtils
 {

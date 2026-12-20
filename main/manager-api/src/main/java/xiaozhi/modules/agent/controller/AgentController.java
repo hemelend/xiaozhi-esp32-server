@@ -53,7 +53,7 @@ import xiaozhi.modules.agent.vo.AgentChatHistoryUserVO;
 import xiaozhi.modules.agent.vo.AgentInfoVO;
 import xiaozhi.modules.security.user.SecurityUser;
 
-@Tag(name = "智能体管理")
+@Tag(name = "Agent Management")
 @AllArgsConstructor
 @RestController
 @RequestMapping("/agent")
@@ -92,24 +92,24 @@ public class AgentController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获取用户智能体列表")
+    @Operation(summary = "Get userAgent list")
     @RequiresPermissions("sys:role:normal")
     public Result<List<AgentDTO>> getUserAgents(
-            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "keywordword", required = false) String keyword,
             @RequestParam(value = "searchType", defaultValue = "name") String searchType) {
         UserDetail user = SecurityUser.getUser();
 
-        // 直接调用整合后的getUserAgents方法，无需再区分搜索和普通查询
+        // Directly call after integrationgetUserAgentsMethodology,There is no need to distinguish between search and normal queries
         List<AgentDTO> agents = agentService.getUserAgents(user.getId(), keyword, searchType);
         return new Result<List<AgentDTO>>().ok(agents);
     }
 
     @GetMapping("/all")
-    @Operation(summary = "智能体列表（管理员）")
+    @Operation(summary = "Agent list(Administrator)")
     @RequiresPermissions("sys:role:superAdmin")
     @Parameters({
-            @Parameter(name = Constant.PAGE, description = "当前页码，从1开始", required = true),
-            @Parameter(name = Constant.LIMIT, description = "每页显示记录数", required = true),
+            @Parameter(name = Constant.PAGE, description = "CurrentPage numberfrom1Start", required = true),
+            @Parameter(name = Constant.LIMIT, description = "Per pageShowRecordcount", required = true),
     })
     public Result<PageData<AgentEntity>> adminAgentList(
             @Parameter(hidden = true) @RequestParam Map<String, Object> params) {
@@ -118,7 +118,7 @@ public class AgentController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "获取智能体详情")
+    @Operation(summary = "GetAgent Details")
     @RequiresPermissions("sys:role:normal")
     public Result<AgentInfoVO> getAgentById(@PathVariable("id") String id) {
         AgentInfoVO agent = agentService.getAgentById(id, SecurityUser.getUserId());
@@ -126,7 +126,7 @@ public class AgentController {
     }
 
     @PostMapping
-    @Operation(summary = "创建智能体")
+    @Operation(summary = "CreateAgent")
     @RequiresPermissions("sys:role:normal")
     public Result<String> save(@RequestBody @Valid AgentCreateDTO dto) {
         String agentId = agentService.createAgent(dto);
@@ -134,7 +134,7 @@ public class AgentController {
     }
 
     @PutMapping("/saveMemory/{macAddress}")
-    @Operation(summary = "根据设备id更新智能体")
+    @Operation(summary = "ByDeviceidUpdateAgent")
     @RequiresPermissions("sys:role:normal")
     public Result<Void> updateByDeviceId(@PathVariable String macAddress, @RequestBody @Valid AgentMemoryDTO dto) {
         agentService.updateAgentMemoryByDeviceMacAddress(macAddress, dto, SecurityUser.getUserId());
@@ -142,29 +142,29 @@ public class AgentController {
     }
 
     @PostMapping("/chat-summary/{sessionId}/save")
-    @Operation(summary = "根据会话ID生成聊天记录总结并保存（异步执行）")
+    @Operation(summary = "BySession IDGenerateChat historySummaryandSave(Step execution)")
     public Result<Void> generateAndSaveChatSummary(@PathVariable String sessionId) {
         requireSessionAgent(sessionId);
         try {
-            // 异步执行总结生成任务，立即返回成功响应
+            // Step on the wrap-up generation task,Return to Successful Response Now
             new Thread(() -> {
                 try {
                     agentChatSummaryService.generateAndSaveChatSummary(sessionId);
-                    System.out.println("异步执行会话 " + sessionId + " 的聊天记录总结完成");
+                    System.out.println("Step executionSession " + sessionId + "   Chat historySummaryComplete");
                 } catch (Exception e) {
-                    System.err.println("异步执行会话 " + sessionId + " 的聊天记录总结失败: " + e.getMessage());
+                    System.err.println("Step executionSession " + sessionId + "   Chat historySummaryFailed: " + e.getMessage());
                 }
             }).start();
 
-            // 立即返回成功响应，不等待总结生成完成
+            // Return to Successful Response Now,Do not wait for summary generation to be completed
             return new Result<Void>().ok(null);
         } catch (Exception e) {
-            return new Result<Void>().error("启动异步总结生成任务失败: " + e.getMessage());
+            return new Result<Void>().error("Start a stepSummaryGenerate TasksFailed: " + e.getMessage());
         }
     }
 
     @PostMapping("/chat-title/{sessionId}/generate")
-    @Operation(summary = "根据会话ID生成聊天标题")
+    @Operation(summary = "BySession IDGenerateChatTitle")
     public Result<Void> generateAndSaveChatTitle(@PathVariable String sessionId) {
         requireSessionAgent(sessionId);
         agentChatSummaryService.generateAndSaveChatTitle(sessionId);
@@ -172,7 +172,7 @@ public class AgentController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "更新智能体")
+    @Operation(summary = "UpdateAgent")
     @RequiresPermissions("sys:role:normal")
     public Result<Void> update(@PathVariable String id, @RequestBody @Valid AgentUpdateDTO dto) {
         agentService.updateAgentById(id, dto, SecurityUser.getUserId());
@@ -180,7 +180,7 @@ public class AgentController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "删除智能体")
+    @Operation(summary = "DeleteAgent")
     @RequiresPermissions("sys:role:normal")
     public Result<Void> delete(@PathVariable String id) {
         agentService.deleteAgentById(id, SecurityUser.getUserId());
@@ -188,11 +188,11 @@ public class AgentController {
     }
 
     @GetMapping("/{id}/sessions")
-    @Operation(summary = "获取智能体会话列表")
+    @Operation(summary = "GetAgentSessionlist")
     @RequiresPermissions("sys:role:normal")
     @Parameters({
-            @Parameter(name = Constant.PAGE, description = "当前页码，从1开始", required = true),
-            @Parameter(name = Constant.LIMIT, description = "每页显示记录数", required = true),
+            @Parameter(name = Constant.PAGE, description = "CurrentPage numberfrom1Start", required = true),
+            @Parameter(name = Constant.LIMIT, description = "Per pageShowRecordcount", required = true),
     })
     public Result<PageData<AgentChatSessionDTO>> getAgentSessions(
             @PathVariable("id") String id,
@@ -204,61 +204,61 @@ public class AgentController {
     }
 
     @GetMapping("/{id}/chat-history/{sessionId}")
-    @Operation(summary = "获取智能体聊天记录")
+    @Operation(summary = "GetAgentChat history")
     @RequiresPermissions("sys:role:normal")
     public Result<List<AgentChatHistoryDTO>> getAgentChatHistory(
             @PathVariable("id") String id,
             @PathVariable("sessionId") String sessionId) {
-        // 获取当前用户
+        // Get Current User
         UserDetail user = SecurityUser.getUser();
 
-        // 检查权限
+        // Inspection Permissions
         if (!agentService.checkAgentPermission(id, user.getId())) {
-            return new Result<List<AgentChatHistoryDTO>>().error("没有权限查看该智能体的聊天记录");
+            return new Result<List<AgentChatHistoryDTO>>().error("No permission to view this agent's chat history");
         }
 
-        // 查询聊天记录
+        // Query Chat Record
         List<AgentChatHistoryDTO> result = agentChatHistoryService.getChatHistoryBySessionId(id, sessionId);
         return new Result<List<AgentChatHistoryDTO>>().ok(result);
     }
 
     @GetMapping("/{id}/chat-history/user")
-    @Operation(summary = "获取智能体聊天记录（用户）")
+    @Operation(summary = "GetAgentChat history(User)")
     @RequiresPermissions("sys:role:normal")
     public Result<List<AgentChatHistoryUserVO>> getRecentlyFiftyByAgentId(
             @PathVariable("id") String id) {
-        // 获取当前用户
+        // Get Current User
         UserDetail user = SecurityUser.getUser();
 
-        // 检查权限
+        // Inspection Permissions
         if (!agentService.checkAgentPermission(id, user.getId())) {
-            return new Result<List<AgentChatHistoryUserVO>>().error("没有权限查看该智能体的聊天记录");
+            return new Result<List<AgentChatHistoryUserVO>>().error("No permission to view this agent's chat history");
         }
 
-        // 查询聊天记录
+        // Query Chat Record
         List<AgentChatHistoryUserVO> data = agentChatHistoryService.getRecentlyFiftyByAgentId(id);
         return new Result<List<AgentChatHistoryUserVO>>().ok(data);
     }
 
     @GetMapping("/{id}/chat-history/audio")
-    @Operation(summary = "获取音频内容")
+    @Operation(summary = "GetAudioContent")
     @RequiresPermissions("sys:role:normal")
     public Result<String> getContentByAudioId(
             @PathVariable("id") String id) {
         requireAudioPermission(id);
-        // 查询聊天记录
+        // Query Chat Record
         String data = agentChatHistoryService.getContentByAudioId(id);
         return new Result<String>().ok(data);
     }
 
     @PostMapping("/audio/{audioId}")
-    @Operation(summary = "获取音频下载ID")
+    @Operation(summary = "GetAudioDownloadID")
     @RequiresPermissions("sys:role:normal")
     public Result<String> getAudioId(@PathVariable("audioId") String audioId) {
         requireAudioPermission(audioId);
         byte[] audioData = agentChatAudioService.getAudio(audioId);
         if (audioData == null) {
-            return new Result<String>().error("音频不存在");
+            return new Result<String>().error("Audiodoes not exist");
         }
         String uuid = UUID.randomUUID().toString();
         redisUtils.set(RedisKeys.getAgentAudioIdKey(uuid), audioId, AUDIO_PLAY_TOKEN_EXPIRE_SECONDS);
@@ -266,7 +266,7 @@ public class AgentController {
     }
 
     @GetMapping("/play/{uuid}")
-    @Operation(summary = "播放音频")
+    @Operation(summary = "PlaybackAudio")
     public ResponseEntity<byte[]> playAudio(@PathVariable("uuid") String uuid) {
 
         String audioId = (String) redisUtils.get(RedisKeys.getAgentAudioIdKey(uuid));
@@ -286,19 +286,19 @@ public class AgentController {
     }
 
     @PostMapping("/tag")
-    @Operation(summary = "创建标签")
+    @Operation(summary = "CreateTag")
     @RequiresPermissions("sys:role:normal")
     public Result<AgentTagEntity> createTag(@RequestBody Map<String, String> params) {
-        String tagName = params.get("tagName");
+        String tagName = params.get("tagname");
         if (StringUtils.isBlank(tagName)) {
-            return new Result<AgentTagEntity>().error("标签名称不能为空");
+            return new Result<AgentTagEntity>().error("Tag name cannot be empty");
         }
         AgentTagEntity tag = agentTagService.saveTag(tagName);
         return new Result<AgentTagEntity>().ok(tag);
     }
 
     @GetMapping("/tag/list")
-    @Operation(summary = "获取所有标签列表")
+    @Operation(summary = "GetallTaglist")
     @RequiresPermissions("sys:role:normal")
     public Result<List<AgentTagDTO>> getAllTags() {
         List<AgentTagDTO> tags = agentTagService.getAllTags();
@@ -306,7 +306,7 @@ public class AgentController {
     }
 
     @DeleteMapping("/tag/{id}")
-    @Operation(summary = "删除标签")
+    @Operation(summary = "DeleteTag")
     @RequiresPermissions("sys:role:normal")
     public Result<Void> deleteTag(@PathVariable String id) {
         agentTagService.deleteTag(id);
@@ -314,7 +314,7 @@ public class AgentController {
     }
 
     @GetMapping("/{id}/tags")
-    @Operation(summary = "获取智能体的标签")
+    @Operation(summary = "GetAgent  Tag")
     @RequiresPermissions("sys:role:normal")
     public Result<List<AgentTagDTO>> getAgentTags(@PathVariable String id) {
         requireAgentPermission(id);
@@ -323,12 +323,12 @@ public class AgentController {
     }
 
     @PutMapping("/{id}/tags")
-    @Operation(summary = "保存智能体的标签")
+    @Operation(summary = "SaveAgent  Tag")
     @RequiresPermissions("sys:role:normal")
     public Result<Void> saveAgentTags(@PathVariable String id, @RequestBody Map<String, Object> params) {
         requireAgentPermission(id);
         List<String> tagIds = JsonUtils.toList(params.get("tagIds"), String.class);
-        List<String> tagNames = JsonUtils.toList(params.get("tagNames"), String.class);
+        List<String> tagNames = JsonUtils.toList(params.get("tagnames"), String.class);
         AgentUpdateDTO dto = new AgentUpdateDTO();
         dto.setTagIds(tagIds);
         dto.setTagNames(tagNames);

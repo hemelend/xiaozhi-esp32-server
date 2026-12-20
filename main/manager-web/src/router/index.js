@@ -53,7 +53,7 @@ const routes = [
       return import('../views/retrievePassword.vue')
     }
   },
-  // 设备管理页面路由
+  // Device Management Page Route
   {
     path: '/device-management',
     name: 'DeviceManagement',
@@ -61,7 +61,7 @@ const routes = [
       return import('../views/DeviceManagement.vue')
     }
   },
-  // 添加用户管理路由
+  // Add User Manage Routes
   {
     path: '/user-management',
     name: 'UserManagement',
@@ -132,7 +132,7 @@ const routes = [
       return import('../views/ProviderManagement.vue')
     }
   },
-  // 添加默认角色管理路由
+  // Add Default Role Manager Route
   {
     path: '/agent-template-management',
     name: 'AgentTemplateManagement',
@@ -140,7 +140,7 @@ const routes = [
       return import('../views/AgentTemplateManagement.vue')
     }
   },
-  // 添加模板快速配置路由
+  // Add Template Quick Configure Routes
   {
     path: '/template-quick-config',
     name: 'TemplateQuickConfig',
@@ -148,7 +148,7 @@ const routes = [
       return import('../views/TemplateQuickConfig.vue')
     }
   },
-  // 功能配置页面路由
+  // Functional Configuration Page Route
   {
     path: '/feature-management',
     name: 'FeatureManagement',
@@ -156,7 +156,7 @@ const routes = [
       return import('../views/FeatureManagement.vue')
     }
   },
-  // 替换词管理
+  // Replace Word Management
   {
     path: '/replacement-word-management',
     name: 'ReplacementWordManagement',
@@ -164,7 +164,7 @@ const routes = [
       return import('../views/ReplacementWordManagement.vue')
     }
   },
-  // 通讯录管理页面路由
+  // Address Book Management Page Route
   {
     path: '/address-book-management',
     name: 'AddressBookManagement',
@@ -178,24 +178,24 @@ const router = new VueRouter({
   routes
 })
 
-// 全局处理重复导航，改为刷新页面
+// Global Handle Repeated Navigation as New Page Noodles.
 const originalPush = VueRouter.prototype.push
 VueRouter.prototype.push = function push(location) {
   return originalPush.call(this, location).catch(err => {
     if (err.name === 'NavigationDuplicated') {
-      // 如果是重复导航，刷新页面
+      // Refresh Pages If Repeated Navigation
       window.location.reload()
     } else {
-      // 其他错误正常抛出
+      // Other errors normally thrown
       throw err
     }
   })
 }
 
-// 匿名可访问的路由白名单
+// An anonymous and accessible list of paths
 const anonRouteNames = new Set(['login', 'Register', 'RetrievePassword', 'welcome'])
 
-// 路由守卫
+// Road guards.
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('token');
   const isAnonRoute = anonRouteNames.has(to.name);

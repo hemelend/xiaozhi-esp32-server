@@ -44,10 +44,10 @@ class CorrectWordFileServiceImplTest {
 
     @BeforeAll
     static void registerEntityMetadata() {
-        // 这条用例不起 Spring 上下文，MyBatis-Plus 的实体元数据没人注册，
-        // LambdaQueryWrapper 拼条件时找不到 lambda 缓存就抛异常。
-        // 全量跑的时候是前面的上下文测试顺带注册好的，单独跑就露馅。
-        // 这里自己补上，单独跑和跟着全量跑结果一样。
+        // I can't afford that. Spring Context,MyBatis-Plus No physical metadata registered.,
+        // LambdaQueryWrapper Can not get folder: %s: %s lambda Cache drops anomaly..
+        // The full run was registered with the context test.,Run alone and show off..
+        // Here.,It's the same as a full run..
         TableInfoHelper.initTableInfo(
                 new MapperBuilderAssistant(new MybatisConfiguration(), ""),
                 CorrectWordItemEntity.class);

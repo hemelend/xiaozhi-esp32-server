@@ -4,8 +4,8 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
- * 国际化
- * Copyright (c) 人人开源 All rights reserved.
+ * Internationalization
+ * Copyright (c) Everyone open. All rights reserved.
  * Website: https://www.renren.io
  */
 public class MessageUtils {
@@ -17,8 +17,8 @@ public class MessageUtils {
 
     public static String getMessage(int code, String... params) {
         if (messageSource == null) {
-            // 延迟初始化，确保Spring上下文已完全初始化
-            messageSource = (MessageSource) SpringContextUtils.getBean("messageSource");
+            // Delay Initialization,EnsureSpringContext fully initialized
+            messageSource = (MessageSource) SpringContextUtils.getBean("messagesource");
         }
         return messageSource.getMessage(code + "", params, LocaleContextHolder.getLocale());
     }

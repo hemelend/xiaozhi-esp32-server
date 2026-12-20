@@ -3,26 +3,26 @@ package xiaozhi.modules.agent.dto;
 import lombok.Data;
 
 /**
- * 保存智能体声纹的dto
+ * The one that keeps the smart body.dto
  *
  * @author zjy
  */
 @Data
 public class AgentVoicePrintSaveDTO {
     /**
-     * 关联的智能体id
+     * Associated smart bodyid
      */
     private String agentId;
     /**
-     * 音频文件id
+     * Audio Fileid
      */
     private String audioId;
     /**
-     * 声纹来源的人姓名
+     * Name of person from whose voice it is.
      */
     private String sourceName;
     /**
-     * 描述声纹来源的人
+     * The person who described the origin of the voice.
      */
     private String introduce;
 }

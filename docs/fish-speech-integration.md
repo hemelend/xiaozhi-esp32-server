@@ -1,63 +1,63 @@
-登录AutoDL，租赁镜像
-选择镜像:
+LoginAutoDL，Rental mirror
+Select mirror:
 ```
 PyTorch / 2.1.0 / 3.10(ubuntu22.04) / cuda 12.1
 ```
 
-机器开机后，设置学术加速
+When the machine goes on,，Set Academic Acceleration
 ```
 source /etc/network_turbo
 ```
 
-进入工作目录
+Enter Task Directory
 ```
 cd autodl-tmp/
 ```
 
-拉取项目
+Pull Item
 ```
 git clone https://gitclone.com/github.com/fishaudio/fish-speech.git ; cd fish-speech
 ```
 
-安装依赖
+Installation Dependence
 ```
 pip install -e.
 ```
 
-如果报错，安装portaudio
+If I'm wrong,，Installportaudio
 ```
 apt-get install portaudio19-dev -y
 ```
 
-安装后执行
+Implementation after installation
 ```
 pip install torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cu121
 ```
 
-下载模型
+Download Model
 ```
 cd tools
 python download_models.py 
 ```
 
-下载完模型后运行接口
+Run interface after downloading the model
 ```
 python -m tools.api_server --listen 0.0.0.0:6006 
 ```
 
-然后用浏览器去到autodl实例页面
+Then use the browser to get there.autodlExample Page
 ```
 https://autodl.com/console/instance/list
 ```
 
-如下图点击你刚才机器的`自定义服务`按钮，开启端口转发服务
-![自定义服务](images/fishspeech/autodl-01.png)
+Here's a picture of you clicking on the machine.`Custom services`button，Open port forwarding service
+![Custom services](images/fishspeech/autodl-01.png)
 
-端口转发服务设置完成后，你本地电脑打开网址`http://localhost:6006/`，就可以访问fish-speech的接口了
-![服务预览](images/fishspeech/autodl-02.png)
+Port forwarding service after completion，Your local computer opened the site.`http://localhost:6006/`，You can access it.fish-speechThe interface.
+![Service Preview](images/fishspeech/autodl-02.png)
 
 
-如果你是单模块部署，核心配置如下
+If you're a single-module deployment,，The core configuration is as follows:
 ```
 selected_module:
   TTS: FishSpeech
@@ -69,4 +69,4 @@ TTS:
     api_url: "http://127.0.0.1:6006/v1/tts"
 ```
 
-然后重启服务
+Then we restart the service.

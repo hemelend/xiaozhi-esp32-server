@@ -23,7 +23,7 @@ import xiaozhi.modules.model.entity.ModelConfigEntity;
 import xiaozhi.modules.model.service.ModelConfigService;
 
 /**
- * @description 针对表【ai_agent_plugin_mapping(Agent与插件的唯一映射表)】的数据库操作Service实现
+ * @description For Table[ai_agent_plugin_mapping(AgentOnly map with plugin)]Database OperationsServiceAchieved
  * @createDate 2025-05-25 22:33:17
  */
 @Service
@@ -43,7 +43,7 @@ public class AgentPluginMappingServiceImpl extends CrudRepository<AgentPluginMap
         for (int i = list.size() - 1; i >= 0; i--) {
             AgentPluginMapping mapping = list.get(i);
             if (StringUtils.isBlank(mapping.getProviderCode())) {
-                // 查询知识库插件参数
+                // Query knowledge bank plugin parameters
                 KnowledgeBaseEntity knowledgeBaseEntity = knowledgeBaseService.selectById(mapping.getPluginId());
                 if (knowledgeBaseEntity == null) {
                     list.remove(i);
@@ -81,13 +81,13 @@ public class AgentPluginMappingServiceImpl extends CrudRepository<AgentPluginMap
                 Map<String, Object> paramInfo = new HashMap<>(4);
                 ModelConfigEntity modelConfigEntity = modelConfigMap.get(pluginCode);
                 paramInfo.put("base_url", modelConfigEntity.getConfigJson().getStr("base_url"));
-                paramInfo.put("api_key", modelConfigEntity.getConfigJson().getStr("api_key"));
+                paramInfo.put("api_keyword", modelConfigEntity.getConfigJson().getStr("api_keyword"));
                 paramInfo.put("dataset_ids",
                         knowledgeBaseList.stream().map(KnowledgeBaseEntity::getDatasetId).toList());
 
-                String description = "如果用户询问与【"
+                String description = "such asGo.UserAsk and ["
                         + String.join(",", knowledgeBaseList.stream().map(KnowledgeBaseEntity::getName).toList())
-                        + "】涵盖的主体范围相关内容时应调用本方法，用于查询：" + String.join(",",
+                        + "]Coverage  SubjectrangeMarriageContentIt should be.useBen.Methodused to Query" + String.join(",",
                                 knowledgeBaseList.stream().map(KnowledgeBaseEntity::getDescription).toList());
                 paramInfo.put("description", description);
                 agentPluginMapping.setParamInfo(JsonUtils.toJsonString(paramInfo));

@@ -11,18 +11,18 @@ import xiaozhi.modules.agent.vo.AgentInfoVO;
 @Mapper
 public interface AgentDao extends BaseDao<AgentEntity> {
     /**
-     * 获取智能体的设备数量
+     * Number of devices to acquire intelligence
      * 
-     * @param agentId 智能体ID
-     * @return 设备数量
+     * @param agentId SmartID
+     * @return Number of equipment
      */
     Integer getDeviceCountByAgentId(@Param("agentId") String agentId);
 
     /**
-     * 根据设备MAC地址查询对应设备的默认智能体信息
+     * According to equipmentMACAddress Querying Default Smart Information for Corrupt Devices
      *
-     * @param macAddress 设备MAC地址
-     * @return 默认智能体信息
+     * @param macAddress EquipmentMACAddress
+     * @return Default smart body information
      */
     @Select(" SELECT a.* FROM ai_device d " +
             " LEFT JOIN ai_agent a ON d.agent_id = a.id " +
@@ -31,25 +31,25 @@ public interface AgentDao extends BaseDao<AgentEntity> {
     AgentEntity getDefaultAgentByMacAddress(@Param("macAddress") String macAddress);
 
     /**
-     * 根据id查询agent信息，包括插件信息
+     * Based onidQuestionagentInformation,Include Plugin Information
      *
-     * @param agentId 智能体ID
+     * @param agentId SmartID
      */
     AgentInfoVO selectAgentInfoById(@Param("agentId") String agentId);
 
     /**
-     * 锁定智能体主记录，用于串行化同一智能体的配置写入
+     * Lock in smart master records,Configure writing for serialization of the same smart body
      *
-     * @param agentId 智能体ID
+     * @param agentId SmartID
      */
     AgentEntity selectByIdForUpdate(@Param("agentId") String agentId);
 
     /**
-     * 精确写入快照覆盖的智能体字段，包括目标快照中的 null 值。
-     * 不更新所属用户、创建信息等不属于快照的字段。
+     * Accurately write to the smart body fields covered by the snapshot,Including target snapshots. null Value.
+     * Do not update your user,Create fields other than snapshots.
      *
-     * @param agent 已应用目标快照的智能体
-     * @return 受影响行数
+     * @param agent Target snapshotd smart body applied
+     * @return Lines affected
      */
     int updateSnapshotFields(@Param("agent") AgentEntity agent);
 }

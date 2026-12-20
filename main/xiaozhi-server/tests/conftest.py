@@ -30,7 +30,7 @@ from pathlib import Path
 
 import yaml
 
-# Windows console 默认 GBK 编码；emoji / 中文 print 会炸，强制 UTF-8。
+# Windows consoles default to GBK; printing emoji or Chinese can fail, so force UTF-8.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
@@ -43,15 +43,16 @@ if str(_PROJECT_ROOT) not in sys.path:
 
 
 # ---------------------------------------------------------------------------
-# opuslib_next stub：让 import 链路通；真调音频会失败，测试自行 try/except
+# Stub opuslib_next to keep imports working; real audio processing will fail, so tests handle it with try/except.
 # ---------------------------------------------------------------------------
 try:
     import opuslib_next  # noqa: F401
 except Exception as _opus_import_error:
-    # opuslib_next 是 ctypes 绑定，pip 装上的是纯 Python 包，真正的编解码靠系统里的
-    # libopus.so。runner 上没装 libopus 时 import 会失败，这里换桩顶上。
-    # 桩只能撑住 import 链路，真要编解码得先把 libopus 装上
-    # （apt-get install libopus0，正式镜像 Dockerfile-server-base 里也是这么装的）。
+    # opuslib_next is a ctypes binding. The package installed by pip is pure Python;
+    # actual encoding and decoding use the system's libopus.so. Imports fail on runners
+    # without libopus, so replace it with a stub here. The stub only supports imports;
+    # install libopus to perform real encoding and decoding (apt-get install libopus0;
+    # the production Dockerfile-server-base image installs it as well).
     print(
         f"[conftest] opuslib_next 不可用，改用桩：{_opus_import_error}",
         flush=True,
@@ -79,11 +80,11 @@ except Exception as _opus_import_error:
 
 
 # ---------------------------------------------------------------------------
-# 配置加载：永远走文件合并
+# Configuration loading always merges files.
 # ---------------------------------------------------------------------------
-# 优先级：
-#   1. 环境变量 ``PYTEST_CONFIG_FILE`` 指向的文件（推荐 — 隔离测试配置）
-#   2. data/.config.yaml（生产 / 单模块部署配置）
+# Priority:
+#   1. The file specified by ``PYTEST_CONFIG_FILE`` (recommended for isolated test configuration).
+#   2. data/.config.yaml (production or single-module deployment configuration).
 _DEFAULT_CUSTOM = _PROJECT_ROOT / "data" / ".config.yaml"
 _CUSTOM_CONFIG = Path(os.environ["PYTEST_CONFIG_FILE"]) if os.environ.get(
     "PYTEST_CONFIG_FILE"
@@ -106,8 +107,9 @@ def _load_via_file_merge() -> dict:
     return config
 
 
-# 全模块部署检测（在任何模式下都 fail-fast，避免触发远程 API）。
-# 全模块部署会让 ``load_config`` 走 manager-api 远程拉取，pytest 不应该触发。
+# Detect full-module deployments and fail fast in every mode to avoid calling the remote API.
+# In a full-module deployment, ``load_config`` fetches configuration remotely from manager-api;
+# pytest should not trigger that request.
 if _CUSTOM_CONFIG.exists():
     _raw_custom = yaml.safe_load(_CUSTOM_CONFIG.read_text(encoding="utf-8")) or {}
     _api_cfg = _raw_custom.get("manager-api", {})
@@ -135,15 +137,16 @@ if _CUSTOM_CONFIG.exists():
         sys.exit(2)
 
 
-# 永远走文件合并：单模块直接用
+# Always merge files; use the result directly for single-module deployments.
 CONFIG: dict = _load_via_file_merge()
 
 
 # ---------------------------------------------------------------------------
-# 关键：把 ``load_config`` / ``get_server_config`` 等运行时配置入口替换成
-# 直接返回我们已构建的 CONFIG，避免 ``config.config_loader.load_config`` 在
-# 测试运行期间再次读取 ``data/.config.yaml``（默认是全模块部署配置）并触发
-# manager-api 远程调用。
+# Important: replace runtime configuration entry points such as ``load_config`` and
+# ``get_server_config`` with functions that return the CONFIG we already built. This
+# prevents ``config.config_loader.load_config`` from rereading ``data/.config.yaml``
+# during tests (the default is a full-module deployment configuration) and calling
+# manager-api remotely.
 # ---------------------------------------------------------------------------
 async def _load_config_patched(*_args, **_kwargs):
     return CONFIG
@@ -163,13 +166,13 @@ import config.manage_api_client as _mac  # noqa: E402
 _cl.load_config = _load_config_patched
 _mac.init_service = _init_service_noop
 _mac.get_server_config = _get_server_config_patched
-# 清空 ManageApiClient 单例，避免前面已经被其它代码触发过实例化。
+# Clear the ManageApiClient singleton in case other code instantiated it earlier.
 _mac.ManageApiClient._instance = None
 _mac.ManageApiClient._closed = True
 
 
 # ---------------------------------------------------------------------------
-# 配置访问 helper（test 引用）
+# Configuration-access helper (used by tests).
 # ---------------------------------------------------------------------------
 def get_provider_config(module: str, provider_name: str | None = None) -> dict:
     """拿某个 provider 的 config dict。
@@ -221,16 +224,17 @@ def has_real_key(config: dict, *keys: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# 默认 mock 模式：拦截第三方 HTTP/SDK 网络调用，测试无须真密钥也能跑通
+# Mock mode is enabled by default: intercept third-party HTTP/SDK calls so tests run without real credentials.
 # ---------------------------------------------------------------------------
 LIVE_API_TESTS: bool = os.environ.get("RUN_LIVE_API_TESTS") == "1"
 
-# 第三方 SDK 列表。真实模式下不需要做任何事（保留真实 import）。
-# Mock 模式下把这些名字塞进 sys.modules，并提供异常类 / 客户端占位。
+# Third-party SDK list. No action is needed in live mode; preserve the real imports.
+# In mock mode, add these names to sys.modules and provide placeholder exception and client classes.
 _MOCKED_MODULES: tuple[str, ...] = (
-    # 注：openai / httpx / requests 这些真实第三方包通常已装在 conda 环境，
-    # shim 整个 module 会破坏 ``openai.types`` / ``httpx.AsyncClient`` 等子模块
-    # 解析。仅当对应包没装时才 shim（__getattr__ 仍走真 import 路径）。
+    # Note: third-party packages such as openai, httpx, and requests are usually
+    # installed in the conda environment. Shimming an entire module breaks resolution
+    # of submodules such as ``openai.types`` and ``httpx.AsyncClient``. Shim only when
+    # the corresponding package is missing (``__getattr__`` still uses the real import path).
     "anthropic",
     "dashscope",
     "tencentcloud",
@@ -243,8 +247,9 @@ _MOCKED_MODULES: tuple[str, ...] = (
     "freezegun",
 )
 
-# 这些包即使装了也强制 shim — 它们要么本地模型链 import 时炸
-# (funasr 引 torch、torch DLL 路径长)，要么是 GPU 重型依赖，mock 跑不动。
+# Always shim these packages, even if installed: importing the local model stack may
+# fail (funasr imports torch, which has a long DLL path), or the package may be a
+# heavyweight GPU dependency that cannot run in mock mode.
 _FORCE_SHIM_MODULES: tuple[str, ...] = (
     "funasr",
     "torch",
@@ -334,7 +339,7 @@ def _install_mock_layer() -> None:
         sys.modules[name] = shim
         sys.modules[f"{name}.exceptions"] = shim.exceptions
 
-    # 短化 asyncio.sleep 避免重试循环拖时间。
+    # Shorten asyncio.sleep to keep retry loops from slowing down tests.
     import asyncio
 
     async def _fast_sleep(_seconds):
@@ -342,9 +347,9 @@ def _install_mock_layer() -> None:
 
     asyncio.sleep = _fast_sleep  # type: ignore[assignment]
 
-    # 网络层 mock：如果真实 httpx 已加载，把它的 send 替换成
-    # 立即抛 ConnectError 的桩，触发 ``_should_retry`` 走到 ``raise``，
-    # 但避免真发请求。Live 模式完全不安装这层。
+    # Network-layer mock: if the real httpx is already loaded, replace its send method
+    # with a stub that immediately raises ConnectError. This exercises the ``_should_retry``
+    # path through ``raise`` without making a real request. This layer is not installed in live mode.
     if not LIVE_API_TESTS:
         try:
             import httpx as _httpx
@@ -355,10 +360,11 @@ def _install_mock_layer() -> None:
             def _fake_send(self, request, **kwargs):
                 raise _httpx.ConnectError("MOCK: connect refused")
 
-            # 只换 send 这一个方法，不换整个类。有些库（openai 2.x 的
-            # SyncHttpxClientWrapper）继承 httpx.Client 再自己拼请求，
-            # 整个类被换掉的话它们继承到的是假类，拼请求时直接
-            # AttributeError，报错还完全看不出是 mock 层的问题
+            # Replace only send, not the entire class. Some libraries (such as
+            # openai 2.x's SyncHttpxClientWrapper) subclass httpx.Client and build
+            # requests themselves. Replacing the whole class makes them inherit a
+            # fake class and causes an AttributeError during request construction,
+            # obscuring that the mock is the cause.
             _httpx.AsyncClient.send = _fake_async_send  # type: ignore[assignment]
             _httpx.Client.send = _fake_send  # type: ignore[assignment]
         except ImportError:
@@ -370,7 +376,7 @@ if not LIVE_API_TESTS:
 
 
 # ---------------------------------------------------------------------------
-# Live-mode 启动校验：单模块部署检测已在文件加载早期完成
+# Live-mode startup validation: single-module deployment checks were completed early during file loading.
 # ---------------------------------------------------------------------------
 if LIVE_API_TESTS:
     print("[conftest] OK: 单模块部署（文件合并配置）")
@@ -433,7 +439,7 @@ _check_modules_ready()
 
 
 # ---------------------------------------------------------------------------
-# 显式标记：mock 模式下提示用户当前模式
+# Explicitly mark mock mode so users can see which mode is active.
 # ---------------------------------------------------------------------------
 if not LIVE_API_TESTS:
     print(
@@ -450,5 +456,5 @@ def pytest_collection_modifyitems(config, items):
     """Live 模式下：``live_api`` 标记的测试必须配齐密钥才能跑（否则 skip）。"""
     if LIVE_API_TESTS:
         return
-    # Mock 模式下不强行 skip：测试应该都能跑（用 shim）。
+    # Do not force a skip in mock mode; tests should run using the shims.
     return

@@ -1,9 +1,9 @@
--- 联网搜索插件新增SpecStream搜索源
+-- Add Network Search PluginSpecStreamSearch Source
 
 UPDATE `ai_model_provider`
 SET `fields` = JSON_SET(
     `fields`,
     '$[0].label',
-    '搜索源：metaso / tavily / serply / outcrawl / specstream'
+    'SearchSource：metaso / tavily / serply / outcrawl / specstream'
 )
 WHERE `id` = 'SYSTEM_PLUGIN_WEB_SEARCH';

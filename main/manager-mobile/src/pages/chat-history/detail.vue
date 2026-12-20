@@ -3,7 +3,7 @@
   "layout": "default",
   "style": {
     "navigationStyle": "custom",
-    "navigationBarTitleText": "聊天详情"
+    "navigationBarTitleText": "Chat Detail"
   }
 }
 </route>
@@ -21,7 +21,6 @@ defineOptions({
   name: 'ChatDetail',
 })
 
-// 获取屏幕边界到安全区域距离
 let safeAreaInsets: any
 let systemInfo: any
 
@@ -42,11 +41,9 @@ systemInfo = uni.getSystemInfoSync()
 safeAreaInsets = systemInfo.safeAreaInsets
 // #endif
 
-// 页面参数
 const sessionId = ref('')
 const agentId = ref('')
 
-// 智能体信息（简化）
 const currentAgent = computed(() => {
   return {
     id: agentId.value,
@@ -54,24 +51,20 @@ const currentAgent = computed(() => {
   }
 })
 
-// 聊天数据
 const messageList = ref<ChatMessage[]>([])
 const loading = ref(false)
 
-// 音频播放相关
 const audioContext = ref<UniApp.InnerAudioContext | null>(null)
 const playingAudioId = ref<string | null>(null)
 const expandedToolResults = ref({})
 
-// 返回上一页
 function goBack() {
   uni.navigateBack()
 }
 
-// 加载聊天记录
 async function loadChatHistory() {
   if (!sessionId.value || !agentId.value) {
-    console.error('缺少必要参数')
+    console.error('Missing required parameters')
     return
   }
 
@@ -81,7 +74,7 @@ async function loadChatHistory() {
     messageList.value = response
   }
   catch (error) {
-    console.error('获取聊天记录失败:', error)
+    console.error('Failed to get chat history:', error)
     toast.error(t('chatHistory.loadFailed'))
   }
   finally {
@@ -89,7 +82,6 @@ async function loadChatHistory() {
   }
 }
 
-// 解析用户消息内容
 function parseUserMessage(content: string): UserMessageContent | null {
   try {
     return JSON.parse(content)
@@ -99,20 +91,16 @@ function parseUserMessage(content: string): UserMessageContent | null {
   }
 }
 
-// 获取消息显示内容
 function getMessageContent(message: ChatMessage): string {
   if (message.chatType === 1) {
-    // 用户消息，需要解析JSON
     const parsed = parseUserMessage(message.content)
     return parsed ? parsed.content : message.content
   }
   else {
-    // AI消息，直接显示
     return message.content
   }
 }
 
-// 获取说话人名称
 function getSpeakerName(message: ChatMessage): string {
   if (message.chatType === 1) {
     const parsed = parseUserMessage(message.content)
@@ -123,47 +111,38 @@ function getSpeakerName(message: ChatMessage): string {
   }
 }
 
-// 格式化时间
 function formatTime(timeStr: string) {
   if (!timeStr)
     return t('chatHistory.unknownTime')
 
-  // 处理时间字符串，确保格式正确
-  const date = new Date(timeStr.replace(' ', 'T')) // 转换为ISO格式
+  const date = new Date(timeStr.replace(' ', 'T'))
   const now = new Date()
 
-  // 检查日期是否有效
   if (Number.isNaN(date.getTime())) {
-    return timeStr // 如果解析失败，直接返回原字符串
+    return timeStr
   }
 
   const diff = now.getTime() - date.getTime()
 
-  // 小于1分钟
   if (diff < 60000)
     return t('chatHistory.justNow')
 
-  // 小于1小时
   if (diff < 3600000)
     return t('chatHistory.minutesAgo', { minutes: Math.floor(diff / 60000) })
 
-  // 小于1天（24小时）
   if (diff < 86400000)
     return t('chatHistory.hoursAgo', { hours: Math.floor(diff / 3600000) })
 
-  // 小于7天
   if (diff < 604800000) {
     const days = Math.floor(diff / 86400000)
     return t('chatHistory.daysAgo', { days })
   }
 
-  // 超过7天，显示具体日期
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   const currentYear = now.getFullYear()
 
-  // 如果是当前年份，不显示年份
   if (year === currentYear) {
     return `${month}-${day}`
   }
@@ -171,7 +150,6 @@ function formatTime(timeStr: string) {
   return `${year}-${month}-${day}`
 }
 
-// 播放音频
 const playAudio = debounce(async (audioId: string) => {
   if (!audioId) {
     toast.error(t('chatHistory.invalidAudioId'))
@@ -179,33 +157,26 @@ const playAudio = debounce(async (audioId: string) => {
   }
 
   try {
-    // 如果正在播放其他音频，先停止
     if (audioContext.value) {
       audioContext.value.stop()
     }
-    // 如果当前音频ID与请求ID相同暂停播放
     if (playingAudioId.value === audioId) {
       playingAudioId.value = null
       return
     }
 
-    // 获取音频下载ID
     const downloadId = await getAudioId(audioId)
 
-    // 构造音频播放地址
     const baseUrl = getEnvBaseUrl()
     const audioUrl = `${baseUrl}/agent/play/${downloadId}`
 
-    // 创建音频上下文
     if (!audioContext.value) {
       audioContext.value = uni.createInnerAudioContext()
     }
     audioContext.value.src = audioUrl
 
-    // 设置播放状态
     playingAudioId.value = audioId
 
-    // 监听播放完成
     audioContext.value.onEnded(() => {
       playingAudioId.value = null
       if (audioContext.value) {
@@ -214,9 +185,8 @@ const playAudio = debounce(async (audioId: string) => {
       }
     })
 
-    // 监听播放错误
     audioContext.value.onError((error) => {
-      console.error('音频播放失败:', error)
+      console.error('Audio playback failed:', error)
       toast.error(t('chatHistory.audioPlayFailed'))
       playingAudioId.value = null
       if (audioContext.value) {
@@ -225,11 +195,10 @@ const playAudio = debounce(async (audioId: string) => {
       }
     })
 
-    // 开始播放
     audioContext.value.play()
   }
   catch (error) {
-    console.error('播放音频失败:', error)
+    console.error('Failed to play audio:', error)
     toast.error(t('chatHistory.playAudioFailed'))
     playingAudioId.value = null
   }
@@ -240,25 +209,20 @@ function extractContentFromString(content: string) {
     return content
   }
 
-  // 尝试解析为 JSON
   try {
     const jsonObj = JSON.parse(content)
 
-    // 如果是数组格式（包含 text 和 tool）
     if (Array.isArray(jsonObj)) {
       return jsonObj
     }
 
-    // 如果是对象且有 content 字段
     if (jsonObj && typeof jsonObj === 'object' && jsonObj.content) {
       return jsonObj.content
     }
   }
   catch (e) {
-    // 如果不是有效的 JSON，直接返回原内容
   }
 
-  // 如果不是 JSON 格式或没有 content 字段，直接返回原内容
   return content
 }
 
@@ -269,7 +233,6 @@ function toggleToolResult(messageIndex, itemIndex) {
 
 function isToolResultCollapsed(messageIndex, itemIndex) {
   const key = `${messageIndex}-${itemIndex}`
-  // 默认折叠（true表示折叠）
   return !expandedToolResults.value[key]
 }
 
@@ -287,7 +250,7 @@ onLoad((options) => {
     agentId.value = options.agentId
   }
   else {
-    console.error('缺少必要参数')
+    console.error('Missing required parameters')
     toast.error(t('chatHistory.parameterError'))
   }
 })
@@ -296,7 +259,6 @@ onShow(() => {
   loadChatHistory()
 })
 
-// 页面销毁时清理音频资源
 onUnload(() => {
   if (audioContext.value) {
     audioContext.value.stop()
@@ -308,17 +270,17 @@ onUnload(() => {
 
 <template>
   <view class="h-screen flex flex-col bg-[#f5f7fb]">
-    <!-- 状态栏背景 -->
+
     <view class="w-full bg-white" :style="{ height: `${safeAreaInsets?.top}px` }" />
 
-    <!-- 导航栏 -->
+
     <wd-navbar :title="t('chatHistory.pageTitle')">
       <template #left>
         <wd-icon name="arrow-left" size="18" @click="goBack" />
       </template>
     </wd-navbar>
 
-    <!-- 聊天消息列表 -->
+
     <scroll-view
       scroll-y
       :style="{ height: `calc(100vh - ${safeAreaInsets?.top || 0}px - 120rpx)` }"
@@ -351,7 +313,7 @@ onUnload(() => {
               'tool-message': message.chatType === 3,
             }"
           >
-            <!-- 消息气泡 -->
+
             <view
               class="shadow-message break-words rounded-[20rpx] p-[24rpx] leading-[1.4]"
               :class="{
@@ -387,9 +349,9 @@ onUnload(() => {
                   </div>
                 </div>
               </template>
-              <!-- 内容区域 - 使用flex布局让图标和文本对齐 -->
+
               <view v-else class="flex items-center gap-[12rpx]">
-                <!-- 音频播放图标 -->
+
                 <view
                   v-if="message.audioId"
                   class="flex-shrink-0 cursor-pointer transition-transform duration-200 active:scale-90"
@@ -409,9 +371,9 @@ onUnload(() => {
                   />
                 </view>
 
-                <!-- 消息内容容器 -->
+
                 <view class="min-w-0 flex-1">
-                  <!-- 消息内容 -->
+
                   <text class="block text-[28rpx]">
                     {{ getMessageContent(message) }}
                   </text>
@@ -419,7 +381,7 @@ onUnload(() => {
               </view>
             </view>
 
-            <!-- 说话人信息 -->
+
             <text
               class="mx-[12rpx] text-[22rpx] text-[#9d9ea3]"
               :class="{
@@ -437,7 +399,6 @@ onUnload(() => {
 </template>
 
 <style>
-/* 自定义阴影和动画效果，无法用UnoCSS表示的样式 */
 .shadow-message {
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
 }

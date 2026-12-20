@@ -10,8 +10,8 @@ import org.springframework.util.PathMatcher;
 import jakarta.servlet.DispatcherType;
 
 /**
- * XSS 配置文件
- * Copyright (c) 人人开源 All rights reserved.
+ * XSS Profile
+ * Copyright (c) Everyone open. All rights reserved.
  * Website: https://www.renren.io
  */
 @Configuration
@@ -26,7 +26,7 @@ public class XssConfig {
         bean.setFilter(new XssFilter(properties, pathMatcher));
         bean.addUrlPatterns("/*");
         bean.setOrder(Integer.MAX_VALUE);
-        bean.setName("xssFilter");
+        bean.setName("xssfilter");
 
         return bean;
     }

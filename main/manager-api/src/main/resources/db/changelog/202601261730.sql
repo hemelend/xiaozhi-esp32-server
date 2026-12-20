@@ -1,4 +1,4 @@
--- 更新小智参数中的默认采样率从 16000 改为 24000
+-- Updates the default sampling rate in the applet 16000 For 24000
 UPDATE `sys_params`
 SET `param_value` = '{
   "type": "hello",

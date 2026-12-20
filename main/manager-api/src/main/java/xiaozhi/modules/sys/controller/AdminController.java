@@ -29,7 +29,7 @@ import xiaozhi.modules.sys.service.SysUserService;
 import xiaozhi.modules.sys.vo.AdminPageUserVO;
 
 /**
- * 管理员控制层
+ * Administrator Control Level
  *
  * @author zjy
  * @since 2025-3-25
@@ -37,19 +37,19 @@ import xiaozhi.modules.sys.vo.AdminPageUserVO;
 @AllArgsConstructor
 @RestController
 @RequestMapping("/admin")
-@Tag(name = "管理员管理")
+@Tag(name = "AdministratorManagement")
 public class AdminController {
     private final SysUserService sysUserService;
 
     private final DeviceService deviceService;
 
     @GetMapping("/users")
-    @Operation(summary = "分页查找用户")
+    @Operation(summary = "Search users by page")
     @RequiresPermissions("sys:role:superAdmin")
     @Parameters({
-            @Parameter(name = "mobile", description = "用户手机号码", required = false),
-            @Parameter(name = Constant.PAGE, description = "当前页码，从1开始", required = true),
-            @Parameter(name = Constant.LIMIT, description = "每页显示记录数", required = true),
+            @Parameter(name = "mobile", description = "User mobile number", required = false),
+            @Parameter(name = Constant.PAGE, description = "CurrentPage numberfrom1Start", required = true),
+            @Parameter(name = Constant.LIMIT, description = "Per pageShowRecordcount", required = true),
     })
     public Result<PageData<AdminPageUserVO>> pageUser(
             @Parameter(hidden = true) @RequestParam Map<String, Object> params) {
@@ -63,7 +63,7 @@ public class AdminController {
     }
 
     @PutMapping("/users/{id}")
-    @Operation(summary = "重置密码")
+    @Operation(summary = "Reset password")
     @RequiresPermissions("sys:role:superAdmin")
     public Result<String> update(
             @PathVariable Long id) {
@@ -72,7 +72,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/users/{id}")
-    @Operation(summary = "用户删除")
+    @Operation(summary = "UserDelete")
     @RequiresPermissions("sys:role:superAdmin")
     public Result<Void> delete(@PathVariable Long id) {
         sysUserService.deleteById(id);
@@ -80,26 +80,26 @@ public class AdminController {
     }
 
     @PutMapping("/users/changeStatus/{status}")
-    @Operation(summary = "批量修改用户状态")
+    @Operation(summary = "Batch update user status")
     @RequiresPermissions("sys:role:superAdmin")
-    @Parameter(name = "status", description = "用户状态", required = true)
+    @Parameter(name = "status", description = "UserStatus", required = true)
     public Result<Void> changeStatus(@PathVariable Integer status, @RequestBody String[] userIds) {
         sysUserService.changeStatus(status, userIds);
         return new Result<Void>();
     }
 
     @GetMapping("/device/all")
-    @Operation(summary = "分页查找设备")
+    @Operation(summary = "Search devices by page")
     @RequiresPermissions("sys:role:superAdmin")
     @Parameters({
-            @Parameter(name = "keywords", description = "设备关键词", required = false),
-            @Parameter(name = Constant.PAGE, description = "当前页码，从1开始", required = true),
-            @Parameter(name = Constant.LIMIT, description = "每页显示记录数", required = true),
+            @Parameter(name = "keywordwords", description = "Devicekeywordkeyword", required = false),
+            @Parameter(name = Constant.PAGE, description = "CurrentPage numberfrom1Start", required = true),
+            @Parameter(name = Constant.LIMIT, description = "Per pageShowRecordcount", required = true),
     })
     public Result<PageData<UserShowDeviceListVO>> pageDevice(
             @Parameter(hidden = true) @RequestParam Map<String, Object> params) {
         DevicePageUserDTO dto = new DevicePageUserDTO();
-        dto.setKeywords((String) params.get("keywords"));
+        dto.setKeywords((String) params.get("keywordwords"));
         dto.setLimit((String) params.get(Constant.LIMIT));
         dto.setPage((String) params.get(Constant.PAGE));
         ValidatorUtils.validateEntity(dto);

@@ -3,26 +3,26 @@ package xiaozhi.modules.agent.dto;
 import lombok.Data;
 
 /**
- * 修改智能体声纹的dto
+ * Changed the smart body voice printdto
  *
  * @author zjy
  */
 @Data
 public class AgentVoicePrintUpdateDTO {
     /**
-     * 智能体声纹id
+     * Smart Body Soundprintid
      */
     private String id;
     /**
-     * 音频文件id
+     * Audio Fileid
      */
     private String audioId;
     /**
-     * 声纹来源的人姓名
+     * Name of person from whose voice it is.
      */
     private String sourceName;
     /**
-     * 描述声纹来源的人
+     * The person who described the origin of the voice.
      */
     private String introduce;
 }

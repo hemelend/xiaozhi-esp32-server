@@ -9,7 +9,7 @@ import xiaozhi.modules.sys.dto.SysParamsDTO;
 import xiaozhi.modules.sys.entity.SysParamsEntity;
 
 /**
- * 参数管理
+ * Parameter Management
  */
 public interface SysParamsService extends BaseService<SysParamsEntity> {
 
@@ -26,46 +26,46 @@ public interface SysParamsService extends BaseService<SysParamsEntity> {
     void delete(String[] ids);
 
     /**
-     * 根据参数编码，获取参数的value值
+     * Encoding by Parameters,Retrieving argumentsvalueValue
      *
-     * @param paramCode 参数编码
-     * @param fromCache 是否从缓存中获取
+     * @param paramCode Parameter Encoding
+     * @param fromCache Whether to fetch from cache
      */
     String getValue(String paramCode, Boolean fromCache);
 
     /**
-     * 根据参数编码，获取value的Object对象
+     * Encoding by Parameters,AccessvalueYes.ObjectObject
      *
-     * @param paramCode 参数编码
-     * @param clazz     Object对象
+     * @param paramCode Parameter Encoding
+     * @param clazz     ObjectObject
      */
     <T> T getValueObject(String paramCode, Class<T> clazz);
 
     /**
-     * 根据参数编码，更新value
+     * Encoding by Parameters,Updatevalue
      *
-     * @param paramCode  参数编码
-     * @param paramValue 参数值
+     * @param paramCode  Parameter Encoding
+     * @param paramValue Parameter Value
      */
     int updateValueByCode(String paramCode, String paramValue);
 
     /**
-     * 初始化服务器密钥
+     * Initialise Server Key
      */
     void initServerSecret();
 
     /**
-     * 获取系统功能菜单配置
+     * Get System Functions Menu Configuration
      *
-     * @param fromCache 是否从缓存获取
-     * @return 系统功能菜单配置JSON字符串
+     * @param fromCache Whether to retrieve from cache
+     * @return System Functions Menu ConfigurationJSONString
      */
     String getSystemWebMenu(boolean fromCache);
 
     /**
-     * 更新系统功能菜单配置（自动处理功能相关的插件清理）
+     * Update System Functions Menu Configuration(Autoprocessing related plugin cleanup)
      *
-     * @param configJson 新的系统功能菜单配置JSON
+     * @param configJson New System Functions Menu ConfigurationJSON
      */
     void updateSystemWebMenu(String configJson);
 }

@@ -11,7 +11,7 @@ import './styles/global.scss';
 import { register as registerServiceWorker } from './registerServiceWorker';
 import featureManager from './utils/featureManager';
 
-// 创建事件总线，用于组件间通信
+// Create event bus for inter-component communication
 Vue.prototype.$eventBus = new Vue();
 
 Vue.use(ElementUI);
@@ -19,17 +19,17 @@ locale.i18n((key, value) => i18n.t(key, value))
 
 Vue.config.productionTip = false
 
-// 注册Service Worker
+// Register Service Worker
 registerServiceWorker();
 
-// 应用启动时把 localStorage 里的 token 同步进 store，避免守卫放行后首次请求时
-// httpRequest 读到 state.token=null 而漏带 Authorization 头触发 401 跳登录
+// Apply token of localStorage to sync to store on startup, avoid first request after guard release Time
+// httpRequest read state.token=null while missing the Autoration head trigger 401 jump login
 const cachedToken = localStorage.getItem('token')
 if (cachedToken) {
   store.commit('setToken', cachedToken)
 }
 
-// 创建Vue实例
+// Create example of Vue
 new Vue({
   router,
   store,

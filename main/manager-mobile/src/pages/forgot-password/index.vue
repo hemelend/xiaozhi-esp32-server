@@ -11,20 +11,16 @@
 <script lang="ts" setup>
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
-// 导入API接口
 import { retrievePassword, sendSmsCode } from '@/api/auth'
-// 导入国际化相关功能
 import { initI18n, t } from '@/i18n'
 import { useConfigStore } from '@/store'
 import { getEnvBaseUrl, sm2Encrypt } from '@/utils'
 import { toast } from '@/utils/toast'
 
-// 获取屏幕边界到安全区域距离
 let safeAreaInsets
 let systemInfo
 
 // #ifdef MP-WEIXIN
-// 微信小程序使用新的API
 systemInfo = uni.getWindowInfo()
 safeAreaInsets = systemInfo.safeArea
   ? {
@@ -37,12 +33,10 @@ safeAreaInsets = systemInfo.safeArea
 // #endif
 
 // #ifndef MP-WEIXIN
-// 其他平台继续使用uni API
 systemInfo = uni.getSystemInfoSync()
 safeAreaInsets = systemInfo.safeAreaInsets
 // #endif
 
-// 表单数据
 interface ForgotPasswordData {
   mobile: string
   captcha: string
@@ -63,17 +57,14 @@ const formData = ref<ForgotPasswordData>({
   areaCode: '+86',
 })
 
-// 验证码图片
 const captchaImage = ref('')
 const loading = ref(false)
 
-// 获取配置store
 const configStore = useConfigStore()
 
 // State for area code action sheet
 const showAreaCodeSheet = ref(false)
 const selectedAreaCode = ref('+86')
-// 短信验证码倒计时
 const smsCountdown = ref(0)
 const smsLoading = ref(false)
 const areaCodeList = computed(() =>
@@ -91,29 +82,24 @@ const canSendMobileCaptcha = computed(() => {
   return phoneRegex.test(mobile) && smsCountdown.value === 0
 })
 
-// SM2公钥
 const sm2PublicKey = computed(() => {
   return configStore.config.sm2PublicKey
 })
 
-// 打开区号选择弹窗
 function openAreaCodeSheet() {
   showAreaCodeSheet.value = true
 }
 
-// 选择区号
 function selectAreaCode(item: { value: string, label: string }) {
   selectedAreaCode.value = item.value
   formData.value.areaCode = item.value
   showAreaCodeSheet.value = false
 }
 
-// 关闭区号选择弹窗
 function closeAreaCodeSheet() {
   showAreaCodeSheet.value = false
 }
 
-// 生成UUID
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0
@@ -122,16 +108,13 @@ function generateUUID() {
   })
 }
 
-// 获取图形验证码
 async function refreshCaptcha() {
   const uuid = generateUUID()
   formData.value.captchaId = uuid
   captchaImage.value = `${getEnvBaseUrl()}/user/captcha?uuid=${uuid}&t=${Date.now()}`
 }
 
-// 发送短信验证码
 async function handleSendSmsCode() {
-  // 手机号格式验证
   const phoneRegex = /^1[3-9]\d{9}$/
   if (!phoneRegex.test(formData.value.mobile)) {
     toast.warning(t('retrievePassword.inputCorrectMobile'))
@@ -145,9 +128,7 @@ async function handleSendSmsCode() {
 
   try {
     smsLoading.value = true
-    // 将手机号转换为国际格式
     const internationalPhone = formData.value.areaCode + formData.value.mobile
-    // 调用发送短信验证码API
     await sendSmsCode({
       phone: internationalPhone,
       captcha: formData.value.captcha,
@@ -156,7 +137,6 @@ async function handleSendSmsCode() {
 
     toast.success(t('retrievePassword.captchaSendSuccess'))
 
-    // 开始倒计时
     smsCountdown.value = 60
     const timer = setInterval(() => {
       smsCountdown.value--
@@ -166,11 +146,9 @@ async function handleSendSmsCode() {
     }, 1000)
   }
   catch (error: any) {
-    // 处理验证码错误
-    if (error.message.includes('请求错误[10067]')) {
+    if (error.message.includes('Request error [10067]')) {
       toast.warning(t('login.captchaError'))
     }
-    // 发送失败重新获取图形验证码
     refreshCaptcha()
   }
   finally {
@@ -178,22 +156,18 @@ async function handleSendSmsCode() {
   }
 }
 
-// 重置密码
 async function handleResetPassword() {
-  // 表单验证
   if (!formData.value.mobile) {
     toast.warning(t('retrievePassword.mobileRequired'))
     return
   }
 
-  // 手机号格式验证
   const phoneRegex = /^1[3-9]\d{9}$/
   if (!phoneRegex.test(formData.value.mobile)) {
     toast.warning(t('retrievePassword.inputCorrectMobile'))
     return
   }
 
-  // 将手机号转换为国际格式
   const internationalPhone = formData.value.areaCode + formData.value.mobile
 
   if (!formData.value.captcha) {
@@ -224,26 +198,22 @@ async function handleResetPassword() {
   try {
     loading.value = true
 
-    // 检查SM2公钥是否配置
     if (!sm2PublicKey.value) {
       toast.warning(t('sm2.publicKeyNotConfigured'))
       return
     }
 
-    // 加密密码
     let encryptedPassword
     try {
-      // 拼接图形验证码和新密码进行加密
       const captchaAndPassword = formData.value.captcha + formData.value.newPassword
       encryptedPassword = sm2Encrypt(sm2PublicKey.value, captchaAndPassword)
     }
     catch (error) {
-      console.error('密码加密失败:', error)
+      console.error('Password encryption failed:', error)
       toast.warning(t('sm2.encryptionFailed'))
       return
     }
 
-    // 调用重置密码API
     await retrievePassword({
       phone: internationalPhone,
       code: formData.value.mobileCaptcha,
@@ -253,7 +223,6 @@ async function handleResetPassword() {
 
     toast.success(t('retrievePassword.passwordUpdateSuccess'))
 
-    // 跳转到登录页
     setTimeout(() => {
       uni.redirectTo({
         url: '/pages/login/index',
@@ -261,11 +230,9 @@ async function handleResetPassword() {
     }, 1000)
   }
   catch (error: any) {
-    // 处理验证码错误
-    if (error.message.includes('请求错误[10067]')) {
+    if (error.message.includes('Request error [10067]')) {
       toast.warning(t('login.captchaError'))
     }
-    // 重置失败重新获取验证码
     refreshCaptcha()
   }
   finally {
@@ -273,29 +240,25 @@ async function handleResetPassword() {
   }
 }
 
-// 返回登录
 function goBack() {
   uni.redirectTo({
     url: '/pages/login/index',
   })
 }
 
-// 页面加载时获取验证码
 onLoad(() => {
   refreshCaptcha()
 })
 
-// 组件挂载时确保配置已加载
 onMounted(async () => {
   if (!configStore.config.name) {
     try {
       await configStore.fetchPublicConfig()
     }
     catch (error) {
-      console.error('获取配置失败:', error)
+      console.error('Failed to fetch configuration:', error)
     }
   }
-  // 初始化国际化
   initI18n()
 })
 </script>
@@ -322,7 +285,7 @@ onMounted(async () => {
 
     <view class="form-container">
       <view class="form">
-        <!-- 手机号输入 -->
+
         <view class="input-group">
           <view class="input-wrapper mobile-wrapper">
             <view class="area-code-selector" @click="openAreaCodeSheet">
@@ -344,7 +307,7 @@ onMounted(async () => {
           </view>
         </view>
 
-        <!-- 图形验证码 -->
+
         <view class="input-group">
           <view class="input-wrapper captcha-wrapper">
             <wd-input
@@ -360,7 +323,7 @@ onMounted(async () => {
           </view>
         </view>
 
-        <!-- 短信验证码 -->
+
         <view class="input-group">
           <view class="input-wrapper sms-wrapper">
             <wd-input
@@ -382,7 +345,7 @@ onMounted(async () => {
           </view>
         </view>
 
-        <!-- 新密码 -->
+
         <view class="input-group">
           <view class="input-wrapper">
             <wd-input
@@ -396,7 +359,7 @@ onMounted(async () => {
           </view>
         </view>
 
-        <!-- 确认新密码 -->
+
         <view class="input-group">
           <view class="input-wrapper">
             <wd-input
@@ -410,12 +373,12 @@ onMounted(async () => {
           </view>
         </view>
 
-        <!-- 重置密码按钮 -->
+
         <view class="reset-btn" @click="handleResetPassword">
           {{ loading ? t("common.loading") : t("retrievePassword.resetButton") }}
         </view>
 
-        <!-- 返回登录链接 -->
+
         <view class="back-login-hint" @click="goBack">
           <text class="hint-text">
             {{ t("retrievePassword.goToLogin") }}
@@ -424,7 +387,7 @@ onMounted(async () => {
       </view>
     </view>
 
-    <!-- 区号选择弹窗 -->
+
     <wd-action-sheet
       v-model="showAreaCodeSheet"
       :title="t('login.selectCountry')"
@@ -750,7 +713,6 @@ onMounted(async () => {
   }
 }
 
-// 区号选择弹窗样式
 .area-code-sheet {
   background: #ffffff;
   border-radius: 24rpx 24rpx 0 0;

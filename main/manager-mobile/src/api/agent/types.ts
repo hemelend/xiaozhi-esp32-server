@@ -1,4 +1,3 @@
-// 智能体列表数据类型
 export interface Agent {
   id: string
   agentName: string
@@ -14,12 +13,10 @@ export interface Agent {
   tags: Record<string, string>[]
 }
 
-// 智能体创建数据类型
 export interface AgentCreateData {
   agentName: string
 }
 
-// 智能体详情数据类型
 export interface AgentDetail {
   id: string
   userId: string
@@ -122,7 +119,6 @@ export interface TtsVoice {
   isClone?: boolean | null
 }
 
-// 角色模板数据类型
 export interface RoleTemplate {
   id: string
   agentCode: string
@@ -148,7 +144,6 @@ export interface RoleTemplate {
   updatedAt: string
 }
 
-// 模型选项数据类型
 export interface ModelOption {
   id: string
   modelName: string
@@ -168,7 +163,7 @@ export interface PluginDefinition {
   modelType: string
   providerCode: string
   name: string
-  fields: PluginField[] // 注意：原始是字符串，需要先 JSON.parse
+  fields: PluginField[]
   sort: number
   updater: string
   updateDate: string

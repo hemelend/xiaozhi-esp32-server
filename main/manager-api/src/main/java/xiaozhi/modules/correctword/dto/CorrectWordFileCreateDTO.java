@@ -8,17 +8,17 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 @Data
-@Schema(description = "创建替换词文件DTO")
+@Schema(description = "CreateReplacement wordsFileDTO")
 public class CorrectWordFileCreateDTO {
 
-    @NotBlank(message = "文件名不能为空")
-    @Schema(description = "文件名")
+    @NotBlank(message = "File nameCannot be empty")
+    @Schema(description = "File name")
     private String fileName;
 
-    @NotEmpty(message = "替换词内容不能为空")
-    @Schema(description = "替换词内容，每条格式：原词|替换词")
+    @NotEmpty(message = "Replacement wordsContentCannot be empty")
+    @Schema(description = "Replacement content, one entry per line in original-term|replacement format")
     private List<String> content;
 
-    @Schema(description = "文件大小（字节），不能超过1MB")
+    @Schema(description = "File size in bytes; cannot exceed 1 MB")
     private Long fileSize;
 }

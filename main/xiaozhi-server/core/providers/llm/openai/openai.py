@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 TAG = __name__
 logger = setup_logging()
 
-# 需要禁用思考模式的平台域名及其对应参数（默认关闭思考模式）
+# Platform domain name that needs to be disabled for thinking mode and its parameters (default to close think mode)）
 THINKING_DISABLED_DOMAINS = {
     "aliyuncs.com": {"enable_thinking": False},
     "deepseek.com": {"thinking": {"type": "disabled"}},
@@ -19,7 +19,7 @@ THINKING_DISABLED_DOMAINS = {
     "modelarts-maas.com": {"thinking": {"type": "disabled"}},
 }
 
-# 域名规则的模型名豁免表: 强制思考模型不接受该参数注入(如 MaaS glm-5.3 传 thinking 必 400)
+# Model name waiver for domain name rules: Forced thinking model does not accept input of this parameter(Like MaaS glm-5.3 Pass thinking Yeah. 400)
 THINKING_DISABLED_MODEL_EXCLUSIONS = {
     "modelarts-maas.com": ("glm-5.3",),
 }
@@ -28,17 +28,17 @@ THINKING_DISABLED_MODEL_EXCLUSIONS = {
 class LLMProvider(LLMProviderBase):
     def __init__(self, config):
         self.model_name = config.get("model_name")
-        # 可选实例级思考强度: off/disabled/none/disable | low/medium/high | 空/其他=按域名默认
+        # Optional instance-level thinking intensity: off/disabled/none/disable | low/medium/high | Empty/Other=Default by domain name
         self.thinking_mode = str(config.get("thinking") or "").strip().lower()
         self.api_key = config.get("api_key")
         if "base_url" in config:
             self.base_url = config.get("base_url")
         else:
             self.base_url = config.get("url")
-        
+
         timeout_config = config.get("timeout")
         if isinstance(timeout_config, dict):
-            # 细粒度超时配置
+            # Timeout Configuration for Particle Size
             custom_timeout = httpx.Timeout(
                 pool=timeout_config.get("pool", 2.0),
                 connect=timeout_config.get("connect", 3.0),
@@ -46,10 +46,10 @@ class LLMProvider(LLMProviderBase):
                 read=timeout_config.get("read", 60.0)
             )
         elif isinstance(timeout_config, (int, float)) and timeout_config > 0:
-            # 兼容旧的单一超时配置（整数或浮点数）
+            # Compatible old single timeout configuration (integer or floating point)）
             custom_timeout = httpx.Timeout(timeout_config)
         else:
-            # 未配置或配置无效，使用默认值
+            # No configuration or configuration invalid, use default
             custom_timeout = httpx.Timeout(300)
 
         param_defaults = {
@@ -71,7 +71,7 @@ class LLMProvider(LLMProviderBase):
                 setattr(self, param, None)
 
         logger.debug(
-            f"意图识别参数初始化: {self.temperature}, {self.max_tokens}, {self.top_p}, {self.frequency_penalty}"
+            f"Intentional recognition parameter initialization: {self.temperature}, {self.max_tokens}, {self.top_p}, {self.frequency_penalty}"
         )
 
         model_key_msg = check_model_key("LLM", self.api_key)
@@ -81,26 +81,26 @@ class LLMProvider(LLMProviderBase):
 
     @staticmethod
     def normalize_dialogue(dialogue):
-        """自动修复 dialogue 中缺失 content 的消息"""
+        """Autofix dialogue Missing content Message"""
         for msg in dialogue:
             if "role" in msg and "content" not in msg:
                 msg["content"] = ""
         return dialogue
 
     def _apply_thinking_disabled(self, request_params: dict):
-        """思考模式控制: 实例配置(thinking)优先, 否则按域名默认表"""
+        """Think mode control: Example Configuration(thinking)Priority, Default table by domain name"""
         mode = getattr(self, "thinking_mode", "")
         if mode in ("keep", "passthrough", "default"):
-            # 不干预: 既不发 thinking 参数也不查域名表(适用于强制思考/拒绝该参数的模型, 如 MaaS glm-5.3)
+            # No intervention: No hair. thinking And don't check domain names.(Applies to forced thinking/Model to reject this parameter, Like MaaS glm-5.3)
             return
         if mode in ("off", "disabled", "none", "disable"):
             request_params.setdefault("extra_body", {}).update({"thinking": {"type": "disabled"}})
-            logger.bind(tag=TAG).info("思考强度=off: 已禁用思考模式(实例配置)")
+            logger.bind(tag=TAG).info("Think strength.=off: Think mode disabled(Example Configuration)")
             return
         if mode in ("low", "medium", "high"):
             request_params.setdefault("extra_body", {}).update(
                 {"reasoning_effort": mode, "thinking": {"type": "enabled"}})
-            logger.bind(tag=TAG).info(f"思考强度={mode}: reasoning_effort 已设置(实例配置)")
+            logger.bind(tag=TAG).info(f"Think strength.={mode}: reasoning_effort Set(Example Configuration)")
             return
         parsed_url = urlparse(self.base_url)
         domain = parsed_url.netloc
@@ -111,10 +111,10 @@ class LLMProvider(LLMProviderBase):
             exclusions = THINKING_DISABLED_MODEL_EXCLUSIONS.get(disabled_domain, ())
             if any(ex in model_name for ex in exclusions):
                 logger.bind(tag=TAG).info(
-                    f"域名 {domain} 命中禁思考规则, 但模型 {self.model_name} 强制思考且拒绝该参数, 跳过注入")
+                    f"Domain Name {domain} It's against the rules of thought., But the model. {self.model_name} Forced thinking and rejecting the parameter, Skip Injection")
                 break
             request_params.setdefault("extra_body", {}).update(params)
-            logger.bind(tag=TAG).info(f"为域名 {domain} 禁用思考模式，参数: {params}")
+            logger.bind(tag=TAG).info(f"Domain Name {domain} Disable think mode, arguments: {params}")
             break
 
     def response(self, session_id, dialogue, **kwargs):
@@ -126,7 +126,7 @@ class LLMProvider(LLMProviderBase):
             "stream": True,
         }
 
-        # 添加可选参数,只有当参数不为None时才添加
+        # Add optional parameters,Only if the parameter is notNoneOther Organiser
         optional_params = {
             "max_tokens": kwargs.get("max_tokens", self.max_tokens),
             "temperature": kwargs.get("temperature", self.temperature),
@@ -138,13 +138,13 @@ class LLMProvider(LLMProviderBase):
             if value is not None:
                 request_params[key] = value
 
-        # 禁用思考模式
+        # Disable think mode
         self._apply_thinking_disabled(request_params)
 
         responses = self.client.chat.completions.create(**request_params)
 
         is_active = True
-        try:            
+        try:
             for chunk in responses:
                 try:
                     delta = chunk.choices[0].delta if getattr(chunk, "choices", None) else None
@@ -184,7 +184,7 @@ class LLMProvider(LLMProviderBase):
             if value is not None:
                 request_params[key] = value
 
-        # 禁用思考模式
+        # Disable think mode
         self._apply_thinking_disabled(request_params)
 
         stream = self.client.chat.completions.create(**request_params)
@@ -199,9 +199,9 @@ class LLMProvider(LLMProviderBase):
                 elif isinstance(getattr(chunk, "usage", None), CompletionUsage):
                     usage_info = getattr(chunk, "usage", None)
                     logger.bind(tag=TAG).info(
-                        f"Token 消耗：输入 {getattr(usage_info, 'prompt_tokens', '未知')}，"
-                        f"输出 {getattr(usage_info, 'completion_tokens', '未知')}，"
-                        f"共计 {getattr(usage_info, 'total_tokens', '未知')}"
+                        f"Token Consumption: Input {getattr(usage_info, 'prompt_tokens', 'Unknown')}，"
+                        f"Output {getattr(usage_info, 'completion_tokens', 'Unknown')}，"
+                        f"Total {getattr(usage_info, 'total_tokens', 'Unknown')}"
                     )
         finally:
             stream.close()

@@ -1,39 +1,39 @@
 """
-时间工具模块
-提供统一的时间获取功能
+Time Tool Module
+Provide uniform time access functionality
 """
 
 import cnlunar
 from datetime import datetime
 
 WEEKDAY_MAP = {
-    "Monday": "星期一",
-    "Tuesday": "星期二", 
-    "Wednesday": "星期三",
-    "Thursday": "星期四",
-    "Friday": "星期五",
-    "Saturday": "星期六",
-    "Sunday": "星期日",
+    "Monday": "Monday",
+    "Tuesday": "Tuesday",
+    "Wednesday": "Wednesday",
+    "Thursday": "Thursday",
+    "Friday": "Friday",
+    "Saturday": "Saturday",
+    "Sunday": "Sunday",
 }
 
 
 def get_current_time() -> str:
     """
-    获取当前时间字符串 (格式: HH:MM)
+    Get Current Time String (Format: HH:MM)
     """
     return datetime.now().strftime("%H:%M")
 
 
 def get_current_date() -> str:
     """
-    获取今天日期字符串 (格式: YYYY-MM-DD)
+    Get today's date string (Format: YYYY-MM-DD)
     """
     return datetime.now().strftime("%Y-%m-%d")
 
 
 def get_current_weekday() -> str:
     """
-    获取今天星期几
+    Get what day of today
     """
     now = datetime.now()
     return WEEKDAY_MAP[now.strftime("%A")]
@@ -41,7 +41,7 @@ def get_current_weekday() -> str:
 
 def get_current_lunar_date() -> str:
     """
-    获取农历日期字符串
+    Fetching a calendar date string
     """
     try:
         now = datetime.now()
@@ -52,17 +52,17 @@ def get_current_lunar_date() -> str:
             today_lunar.lunarDayCn,
         )
     except Exception:
-        return "农历获取失败"
+        return "Failed to acquire a calendar"
 
 
 def get_current_time_info() -> tuple:
     """
-    获取当前时间信息
-    返回: (当前时间字符串, 今天日期, 今天星期, 农历日期)
+    Get Current Time Information
+    Back: (Current Time String, Date, This week., Calendar date)
     """
     current_time = get_current_time()
     today_date = get_current_date()
     today_weekday = get_current_weekday()
     lunar_date = get_current_lunar_date()
-    
+
     return current_time, today_date, today_weekday, lunar_date

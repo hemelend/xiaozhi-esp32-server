@@ -4,12 +4,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
-@Schema(description = "替换词精简VO（设备端使用）")
+@Schema(description = "Replacement wordsStreamliningVO(DeviceAmbassadoruse)")
 public class CorrectWordSimpleVO {
 
-    @Schema(description = "原词")
+    @Schema(description = "Original term")
     private String sourceWord;
 
-    @Schema(description = "替换词")
+    @Schema(description = "Replacement words")
     private String targetWord;
 }

@@ -1,92 +1,94 @@
-# 上下文源使用教程
+# Context Provider Integration Guide
 
-## 概述
+## Overview
 
-`上下文源`，就是为小智系统提示词的上下文添加【数据源】。
+Context providers supply external data to the system prompt when Xiaozhi wakes up.
 
-`上下文源` 在小智在唤醒那一刻，获取外部系统的数据，并将其动态注入到大模型的系统提示词（System Prompt）中。
-让其做到唤醒时感知世界某个事物的状态。
+When Xiaozhi wakes up, the system requests data from configured external services and injects the results into the LLM's system prompt.
 
-它和MCP、记忆有本质的区别：`上下文源`是强制让小智感知世界的数据；`记忆(Mem)`是让他知道之前聊了什么内容；`MCP(function_call)`是当需要调用某项能力/知识的时候使用调用。
+The features serve different purposes:
+- **Context providers** give the assistant information about the current state of the world.
+- **Memory** retains relevant information from previous conversations.
+- **MCP and function calling** let the assistant invoke tools when it needs to perform an action or retrieve specific information.
 
-通过这个功能，在小智唤醒的一刹那，“感知”到：
-- 人体健康传感器状态（体温、血压、血氧状态等）
-- 业务系统的实时数据（服务器负载、待办数据、股票信息等）
-- 任何可以通过 HTTP API 获取的文本信息
+Context providers can expose data such as:
+- Health sensor readings, such as body temperature, blood pressure, and oxygen level
+- Live operational data, such as server load, to-do items, and stock information
+- Other information available through an HTTP API
 
-**注意**：该功能只是方便小智在唤醒的时候感知事物的状态，而如果想要小智唤醒后实时获取事物的状态，建议在此功能上再结合MCP工具的调用。
+> **Note:** Context providers supply information when Xiaozhi wakes up. To fetch data on demand during a conversation, combine them with MCP tools.
 
-## 工作原理
+## Rationale
 
-1. **配置源**：用户配置一个或多个 HTTP API 地址。
-2. **触发请求**：当系统构建 Prompt 时，如果发现模板中包含 `{{ dynamic_context }}` 占位符，会请求所有配置的 API。
-3. **自动注入**：系统会自动将 API 返回的数据格式化为 Markdown 列表，替换 `{{ dynamic_context }}` 占位符。
+1. **Configure sources:** Add one or more HTTP API URLs.
+2. **Request data:** When building the prompt, the system requests each configured API if the prompt template contains the `{{ dynamic_context }}` placeholder.
+3. **Inject the results:** API responses are formatted as Markdown lists and inserted in place of `{{ dynamic_context }}`.
 
-## 接口规范
+## Interface specification
 
-为了让小智正确解析数据，您的 API 需要满足以下规范：
+Your API must meet the following requirements:
 
-- **请求方式**：`GET`
-- **请求头**：系统会自动添加 `device-id` 字段到 Request Header。
-- **响应格式**：必须返回 JSON 格式，且包含 `code` 和 `data` 字段。
+- **HTTP method:** `GET`
+- **Request header:** The system automatically adds a `device-id` header.
+- **Response format:** JSON containing `code` and `data` fields.
 
-### 响应示例
+### Response Example
 
-**情况 1：返回键值对**
+**Example 1: Return an object**
 ```json
 {
   "code": 0,
   "msg": "success",
   "data": {
-    "客厅温度": "26℃",
-    "客厅湿度": "45%",
-    "大门状态": "已关闭"
+    "Living room temperature": "26 C",
+    "Living room humidity": "45%",
+    "Front door": "Closed"
   }
 }
 ```
-*注入效果：*
+*Injected prompt content:*
 ```markdown
 <context>
-- **客厅温度：** 26℃
-- **客厅湿度：** 45%
-- **大门状态：** 已关闭
+- **Living room temperature:** 26 C
+- **Living room humidity:** 45%
+- **Front door:** Closed
 </context>
 ```
 
-**情况 2：返回列表**
+**Example 2: Return a list**
 ```json
 {
   "code": 0,
   "data": [
-    "您有10个待办事项",
-    "当前汽车的行驶速度是100km每小时"
+    "You have 10 items on your to-do list.",
+    "The car is currently traveling at 100 km/h."
   ]
 }
 ```
-*注入效果：*
+*Injected prompt content:*
 ```markdown
 <context>
-- 您有10个待办事项
-- 当前汽车的行驶速度是100km每小时
+- You have 10 items on your to-do list.
+- The car is currently traveling at 100 km/h.
 </context>
 ```
 
-## 配置指南
+## Configuration
 
-### 方式 1：智控台配置（全模块部署）
+### Option 1: Configure in the Smart Console (full-module deployment)
 
-1. 登录智控台，进入**角色配置**页面。
-2. 找到**上下文源**配置项（点击“编辑源”按钮）。
-3. 点击**添加**，输入您的 API 地址。
-4. 如果 API 需要鉴权，可以在**请求头**部分添加 `Authorization` 或其他 Header。
-5. 保存配置。
+1. Sign in to the Smart Console and open **Agent Configuration**.
+2. Find the **Context Providers** setting and click **Edit Sources**.
+3. Click **Add** and enter the API URL.
+4. If the API requires authentication, add an `Authorization` or other header in **Request Headers**.
+5. Save the configuration.
 
-### 方式 2：配置文件配置（单模块部署）
+### Option 2: Configure in a file (single-module deployment)
 
-编辑 `xiaozhi-server/data/.config.yaml` 文件，添加 `context_providers` 配置段：
+Edit `xiaozhi-server/data/.config.yaml` and add a `context_providers` section:
 
 ```yaml
-# 上下文源配置
+# Context provider configuration
 context_providers:
   - url: "http://api.example.com/data"
     headers:
@@ -94,27 +96,27 @@ context_providers:
   - url: "http://another-api.com/data"
 ```
 
-## 启用功能
+## Enable functionality
 
-默认情况下，系统的提示词模板文件（`data/.agent-base-prompt.txt`）中已经预置了 `{{ dynamic_context }}` 占位符，您无需手动添加。
+The default system prompt template (`data/.agent-base-prompt.txt`) already contains the `{{ dynamic_context }}` placeholder. You do not need to add it yourself.
 
-**示例：**
+**Example:**
 
 ```markdown
 <context>
-【重要！以下信息已实时提供，无需调用工具查询，请直接使用：】
-- **设备ID：** {{device_id}}
-- **当前时间：** {{current_time}}
+The following information is current. Use it directly; do not call a tool to retrieve it:
+- **Device ID:** {{device_id}}
+- **Current time:** {{current_time}}
 ...
 {{ dynamic_context }}
 </context>
 ```
 
-**注意**：如果您不需要使用此功能，可以选择**不配置任何上下文源**，也可以从提示词模板文件中**删除** `{{ dynamic_context }}` 占位符。
+> **Note:** To disable this feature, remove all context provider configurations or delete the `{{ dynamic_context }}` placeholder from the prompt template.
 
-## 附录：Mock 测试服务示例
+## Appendix: Mock API server for testing
 
-为了方便您测试和开发，我们提供了一个简单的 Python Mock Server 脚本。您可以运行此脚本在本地模拟 API 接口。
+Use this Python mock server to test the API locally during development.
 
 **mock_api_server.py**
 
@@ -124,12 +126,12 @@ import socketserver
 import json
 from urllib.parse import urlparse, parse_qs
 
-# 设置端口号
+# Set the port number.
 PORT = 8081
 
 class MockRequestHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
-        # 解析路径和参数
+        # Parse the path and query parameters.
         parsed_path = urlparse(self.path)
         path = parsed_path.path
         query = parse_qs(parsed_path.query)
@@ -137,11 +139,11 @@ class MockRequestHandler(http.server.SimpleHTTPRequestHandler):
         response_data = {}
         status_code = 200
 
-        print(f"收到请求: {path}, 参数: {query}")
+        print(f"Received request: {path}, parameters: {query}")
 
-        # Case 1: 模拟健康数据 (返回字典 Dict)
-        # 路径参数风格: /health
-        # device_id 从 Header 获取
+        # Case 1: Simulate health data (return a dictionary).
+        # Endpoint: /health
+        # Read device_id from the request header.
         if path == "/health":
             device_id = self.headers.get("device-id", "unknown_device")
             print(f"device_id: {device_id}")
@@ -149,76 +151,76 @@ class MockRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "code": 0,
                 "msg": "success",
                 "data": {
-                    "测试设备ID": device_id,
-                    "心率": "80 bpm",
-                    "血压": "120/80 mmHg",
-                    "状态": "良好"
+                    "Test device ID": device_id,
+                    "Heart rate": "80 bpm",
+                    "Blood pressure": "120/80 mmHg",
+                    "Status": "Good"
                 }
             }
 
-        # Case 2: 模拟新闻列表 (返回列表 List)
-        # 无参数: /news/list
+        # Case 2: Simulate a news list.
+        # Endpoint: /news/list
         elif path == "/news/list":
             response_data = {
                 "code": 0,
                 "msg": "success",
                 "data": [
-                    "今日头条：Python 3.14 发布",
-                    "科技新闻：AI 助手改变生活",
-                    "本地新闻：明日有大雨，记得带伞"
+                    "Top story: Python 3.14 released",
+                    "Technology: AI assistants are changing daily life",
+                    "Local news: Heavy rain is expected tomorrow; bring an umbrella"
                 ]
             }
 
-        # Case 3: 模拟天气简报 (返回字符串 String)
-        # 无参数: /weather/simple
+        # Case 3: Simulate a weather summary.
+        # Endpoint: /weather/simple
         elif path == "/weather/simple":
             response_data = {
                 "code": 0,
                 "msg": "success",
-                "data": "今日晴转多云，气温 20-25 度，空气质量优，适合出行。"
+                "data": "Sunny becoming cloudy today, with temperatures of 20-25 C. Air quality is good; it is a nice day to go out."
             }
 
-        # Case 4: 模拟设备详情 (Query参数风格)
-        # 参数风格: /device/info
-        # device_id 从 Header 获取
+        # Case 4: Simulate device details.
+        # Endpoint: /device/info
+        # Read device_id from the request header.
         elif path == "/device/info":
             device_id = self.headers.get("device-id", "unknown_device")
             response_data = {
                 "code": 0,
                 "msg": "success",
                 "data": {
-                    "查询方式": "Header参数",
-                    "设备ID": device_id,
-                    "电量": "85%",
-                    "固件": "v2.0.1"
+                    "Query method": "Request header",
+                    "Device ID": device_id,
+                    "Battery": "85%",
+                    "Firmware": "v2.0.1"
                 }
             }
         
-        # Case 5: 404 Not Found
+        # Case 5: Return 404 for unknown endpoints.
         else:
             status_code = 404
-            response_data = {"error": "接口不存在"}
+            response_data = {"error": "Endpoint not found"}
 
-        # 发送响应
+        # Send the response.
         self.send_response(status_code)
         self.send_header('Content-type', 'application/json; charset=utf-8')
         self.end_headers()
         self.wfile.write(json.dumps(response_data, ensure_ascii=False).encode('utf-8'))
 
-# 启动服务
-# 允许地址重用，防止快速重启报错
+# Start the server.
+# Allow address reuse to avoid errors during quick restarts.
 socketserver.TCPServer.allow_reuse_address = True
 with socketserver.TCPServer(("", PORT), MockRequestHandler) as httpd:
     print(f"==================================================")
-    print(f"Mock API Server 已启动: http://localhost:{PORT}")
-    print(f"可用接口列表:")
-    print(f"1. [字典] http://localhost:{PORT}/health")
-    print(f"2. [列表] http://localhost:{PORT}/news/list")
-    print(f"3. [文本] http://localhost:{PORT}/weather/simple")
-    print(f"4. [参数] http://localhost:{PORT}/device/info")
+    print(f"Mock API server started: http://localhost:{PORT}")
+    print(f"Available endpoints:")
+    print(f"1. [Object] http://localhost:{PORT}/health")
+    print(f"2. [List] http://localhost:{PORT}/news/list")
+    print(f"3. [Text] http://localhost:{PORT}/weather/simple")
+    print(f"4. [Device info] http://localhost:{PORT}/device/info")
     print(f"==================================================")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        print("\n服务已停止")
+        print("\nServer stopped")
 ```

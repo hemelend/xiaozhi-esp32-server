@@ -1,4 +1,4 @@
--- 修正、添加Minimax流式TTS音色
+-- Amendments、AddMiniMaxStreaming TTSSound
 delete from `ai_tts_voice` where tts_model_id = 'TTS_MinimaxStreamTTS';
 
 INSERT INTO `ai_tts_voice` VALUES ('TTS_MinimaxStreamTTS_0001', 'TTS_MinimaxStreamTTS', '少女音', 'female-shaonv', '普通话', NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, NULL);

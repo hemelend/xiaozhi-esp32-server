@@ -16,9 +16,9 @@ public interface AgentTagDao extends BaseDao<AgentTagEntity> {
 
     List<AgentTagEntity> selectAll();
 
-    List<String> selectAgentIdsByTagName(@Param("tagName") String tagName);
+    List<String> selectAgentIdsByTagName(@Param("tagname") String tagName);
 
-    List<AgentTagEntity> selectByTagNames(@Param("tagNames") List<String> tagNames);
+    List<AgentTagEntity> selectByTagNames(@Param("tagnames") List<String> tagNames);
 
     int batchInsert(@Param("list") List<AgentTagEntity> tagList);
 }

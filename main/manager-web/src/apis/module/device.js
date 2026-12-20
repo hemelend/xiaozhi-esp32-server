@@ -2,7 +2,6 @@ import { getServiceUrl } from '../api';
 import RequestService from '../httpRequest';
 
 export default {
-    // 已绑设备
     getAgentBindDevices(agentId, callback, failCallback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/device/bind/${agentId}`)
@@ -18,13 +17,12 @@ export default {
                 }
             })
             .networkFail((err) => {
-                console.error('获取设备列表失败:', err);
+                console.error('Failed to get device list:', err);
                 RequestService.reAjaxFun(() => {
                     this.getAgentBindDevices(agentId, callback, failCallback);
                 });
             }).send();
     },
-    // 解绑设备
     unbindDevice(device_id, callback, failCallback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/device/unbind`)
@@ -41,13 +39,12 @@ export default {
                 }
             })
             .networkFail((err) => {
-                console.error('解绑设备失败:', err);
+                console.error('Failed to unbind device:', err);
                 RequestService.reAjaxFun(() => {
                     this.unbindDevice(device_id, callback, failCallback);
                 });
             }).send();
     },
-    // 绑定设备
     bindDevice(agentId, deviceCode, callback, failCallback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/device/bind/${agentId}/${deviceCode}`)
@@ -63,7 +60,7 @@ export default {
                 }
             })
             .networkFail((err) => {
-                console.error('绑定设备失败:', err);
+                console.error('Failed to bind device:', err);
                 RequestService.reAjaxFun(() => {
                     this.bindDevice(agentId, deviceCode, callback, failCallback);
                 });
@@ -85,14 +82,13 @@ export default {
                 }
             })
             .networkFail((err) => {
-                console.error('更新OTA状态失败:', err)
-                this.$message.error(err.msg || '更新OTA状态失败')
+                console.error('Failed to update OTA status:', err)
+                this.$message.error(err.msg || 'Failed to update OTA status')
                 RequestService.reAjaxFun(() => {
                     this.updateDeviceInfo(id, payload, callback, failCallback)
                 })
             }).send()
     },
-    // 手动添加设备
     manualAddDevice(params, callback, failCallback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/device/manual-add`)
@@ -109,18 +105,17 @@ export default {
                 }
             })
             .networkFail((err) => {
-                console.error('手动添加设备失败:', err);
+                console.error('Failed to manually add device:', err);
                 RequestService.reAjaxFun(() => {
                     this.manualAddDevice(params, callback, failCallback);
                 });
             }).send();
     },
-    // 获取设备状态
     getDeviceStatus(agentId, callback, failCallback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/device/bind/${agentId}`)
             .method('POST')
-            .data({}) // 发送空对象作为请求体
+            .data({})
             .success((res) => {
                 RequestService.clearRequestTime();
                 callback(res);
@@ -132,7 +127,7 @@ export default {
                 }
             })
             .networkFail((err) => {
-                console.error('获取设备状态失败:', err);
+                console.error('Failed to get device status:', err);
                 RequestService.reAjaxFun(() => {
                     this.getDeviceStatus(agentId, callback, failCallback);
                 });

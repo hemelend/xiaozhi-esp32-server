@@ -14,7 +14,7 @@ import xiaozhi.modules.agent.entity.AgentEntity;
 public enum AgentSnapshotField {
     AGENT_CODE("agentCode", AgentSnapshotDataDTO::getAgentCode, AgentUpdateDTO::getAgentCode,
             (agent, data) -> agent.setAgentCode(data.getAgentCode())),
-    AGENT_NAME("agentName", AgentSnapshotDataDTO::getAgentName, AgentUpdateDTO::getAgentName,
+    AGENT_NAME("agentname", AgentSnapshotDataDTO::getAgentName, AgentUpdateDTO::getAgentName,
             (agent, data) -> agent.setAgentName(data.getAgentName())),
     ASR_MODEL_ID("asrModelId", AgentSnapshotDataDTO::getAsrModelId, AgentUpdateDTO::getAsrModelId,
             (agent, data) -> agent.setAsrModelId(data.getAsrModelId())),
@@ -42,7 +42,7 @@ public enum AgentSnapshotField {
             (agent, data) -> agent.setMemModelId(data.getMemModelId())),
     INTENT_MODEL_ID("intentModelId", AgentSnapshotDataDTO::getIntentModelId, AgentUpdateDTO::getIntentModelId,
             (agent, data) -> agent.setIntentModelId(data.getIntentModelId())),
-    CHAT_HISTORY_CONF("chatHistoryConf", AgentSnapshotDataDTO::getChatHistoryConf, AgentUpdateDTO::getChatHistoryConf,
+    CHAT_HISTORY_CONF("chathistoryConf", AgentSnapshotDataDTO::getChatHistoryConf, AgentUpdateDTO::getChatHistoryConf,
             (agent, data) -> agent.setChatHistoryConf(data.getChatHistoryConf())),
     SYSTEM_PROMPT("systemPrompt", AgentSnapshotDataDTO::getSystemPrompt, AgentUpdateDTO::getSystemPrompt,
             (agent, data) -> agent.setSystemPrompt(data.getSystemPrompt())),
@@ -59,7 +59,7 @@ public enum AgentSnapshotField {
             AgentUpdateDTO::getContextProviders, null),
     CORRECT_WORD_FILE_IDS("correctWordFileIds", AgentSnapshotDataDTO::getCorrectWordFileIds,
             AgentUpdateDTO::getCorrectWordFileIds, null),
-    TAG_NAMES("tagNames", AgentSnapshotDataDTO::getTagNames, AgentUpdateDTO::getTagNames, null);
+    TAG_NAMES("tagnames", AgentSnapshotDataDTO::getTagNames, AgentUpdateDTO::getTagNames, null);
 
     private final String fieldName;
     private final Function<AgentSnapshotDataDTO, Object> snapshotGetter;

@@ -42,7 +42,7 @@ final class MqttGatewayAuthorization {
 
     static List<String> generateDailyTokens(String signatureKey, Instant now) {
         if (isMissingSignatureKey(signatureKey)) {
-            throw new GatewayRequestException("MQTT Gateway signature key is empty", null);
+            throw new GatewayRequestException("MQTT Gateway signature keyword is empty", null);
         }
 
         LocalDate utcDate = now.atZone(ZoneOffset.UTC).toLocalDate();

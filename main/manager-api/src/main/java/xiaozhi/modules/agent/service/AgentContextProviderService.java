@@ -5,21 +5,21 @@ import xiaozhi.modules.agent.entity.AgentContextProviderEntity;
 
 public interface AgentContextProviderService extends BaseService<AgentContextProviderEntity> {
     /**
-     * 根据智能体ID获取上下文源配置
-     * @param agentId 智能体ID
-     * @return 上下文源配置实体
+     * By Smart BodyIDGet Context Source Configuration
+     * @param agentId SmartID
+     * @return Context Source Configuration Entity
      */
     AgentContextProviderEntity getByAgentId(String agentId);
 
     /**
-     * 保存或更新上下文源配置
-     * @param entity 实体
+     * Save or update context source configuration
+     * @param entity Entities
      */
     void saveOrUpdateByAgentId(AgentContextProviderEntity entity);
 
     /**
-     * 根据智能体ID删除上下文源配置
-     * @param agentId 智能体ID
+     * By Smart BodyIDDelete Context Source Configuration
+     * @param agentId SmartID
      */
     void deleteByAgentId(String agentId);
 }

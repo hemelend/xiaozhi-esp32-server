@@ -8,17 +8,17 @@ import java.util.Map;
 import xiaozhi.common.validator.AssertUtils;
 
 /**
- * 树形结构工具类，如：菜单、部门等
- * Copyright (c) 人人开源 All rights reserved.
+ * Tree Structure Toolbar,Like:Menu,Sector, etc.
+ * Copyright (c) Everyone open. All rights reserved.
  * Website: https://www.renren.io
  */
 public class TreeUtils {
 
     /**
-     * 根据pid，构建树节点
+     * Based onpid,Build Tree Nodes
      */
     public static <T extends TreeNode<T>> List<T> build(List<T> treeNodes, Long pid) {
-        // pid不能为空
+        // pidCan't be empty.
         AssertUtils.isNull(pid, "pid");
 
         List<T> treeList = new ArrayList<>();
@@ -32,7 +32,7 @@ public class TreeUtils {
     }
 
     /**
-     * 查找子节点
+     * Find subpoints
      */
     private static <T extends TreeNode<T>> T findChildren(List<T> treeNodes, T rootNode) {
         for (T treeNode : treeNodes) {
@@ -44,12 +44,12 @@ public class TreeUtils {
     }
 
     /**
-     * 构建树节点
+     * Build Tree Nodes
      */
     public static <T extends TreeNode<T>> List<T> build(List<T> treeNodes) {
         List<T> result = new ArrayList<>();
 
-        // list转map
+        // listTurnmap
         Map<Long, T> nodeMap = new LinkedHashMap<>(treeNodes.size());
         for (T treeNode : treeNodes) {
             nodeMap.put(treeNode.getId(), treeNode);

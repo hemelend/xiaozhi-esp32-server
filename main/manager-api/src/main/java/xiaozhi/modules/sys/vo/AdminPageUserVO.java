@@ -6,26 +6,26 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 管理员分页展示用户的VO
+ * The administrator page shows the user'sVO
  * @ zjy
- * 
+ *
  * @since 2025-3-25
  */
 @Data
 public class AdminPageUserVO {
 
-    @Schema(description = "设备数量")
+    @Schema(description = "Devicecount")
     private String deviceCount;
 
-    @Schema(description = "手机号码")
+    @Schema(description = "Mobile numberCode")
     private String mobile;
 
-    @Schema(description = "状态")
+    @Schema(description = "Status")
     private Integer status;
 
-    @Schema(description = "用户id")
+    @Schema(description = "Userid")
     private String userid;
 
-    @Schema(description = "注册时间")
+    @Schema(description = "RegistrationTime")
     private Date createDate;
 }

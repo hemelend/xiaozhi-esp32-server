@@ -6,20 +6,20 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 令牌信息
+ * token information
  *
  * @author Jack
  */
 @Data
-@Schema(description = "令牌信息")
+@Schema(description = "tokenInformation")
 public class TokenDTO implements Serializable {
 
-    @Schema(description = "密码")
+    @Schema(description = "Password")
     private String token;
 
-    @Schema(description = "过期时间")
+    @Schema(description = "ExpirationTime")
     private int expire;
 
-    @Schema(description = "客户端指纹")
+    @Schema(description = "Client fingerprint")
     private String clientHash;
 }

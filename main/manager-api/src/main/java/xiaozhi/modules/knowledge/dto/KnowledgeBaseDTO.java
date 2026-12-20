@@ -8,66 +8,66 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
-@Schema(description = "知识库知识库")
+@Schema(description = "Knowledge baseKnowledge base")
 public class KnowledgeBaseDTO implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @Schema(description = "唯一标识")
+    @Schema(description = "Unique identifier")
     private String id;
 
-    @Schema(description = "知识库ID")
+    @Schema(description = "Knowledge baseID")
     private String datasetId;
 
-    @Schema(description = "RAG模型配置ID")
+    @Schema(description = "RAGModel configurationID")
     private String ragModelId;
 
-    @Schema(description = "知识库名称")
+    @Schema(description = "Knowledge base name")
     private String name;
 
-    @Schema(description = "知识库头像(Base64)")
+    @Schema(description = "Knowledge baseAvatar(Base64)")
     private String avatar;
 
-    @Schema(description = "知识库描述")
+    @Schema(description = "Knowledge baseDescription")
     private String description;
 
-    @Schema(description = "嵌入模型名称")
+    @Schema(description = "EmbeddingModel name")
     private String embeddingModel;
 
-    @Schema(description = "权限设置: me/team")
+    @Schema(description = "PermissionSet: me/team")
     private String permission;
 
-    @Schema(description = "分块方法")
+    @Schema(description = "Chunking method")
     private String chunkMethod;
 
-    @Schema(description = "解析器配置(JSON String)")
+    @Schema(description = "ParseParserConfiguration(JSON String)")
     private String parserConfig;
 
-    @Schema(description = "分块总数")
+    @Schema(description = "ChunkingTotalcount")
     private Long chunkCount;
 
-    @Schema(description = "总Token数")
+    @Schema(description = "Totaltokencount")
     private Long tokenNum;
 
-    @Schema(description = "状态(0:禁用 1:启用)")
+    @Schema(description = "Status(0:disabled 1:Enable)")
     private Integer status;
 
-    @Schema(description = "创建者")
+    @Schema(description = "Created by")
     private Long creator;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "Created at")
     private Date createdAt;
 
-    @Schema(description = "更新者")
+    @Schema(description = "Updated by")
     private Long updater;
 
-    @Schema(description = "更新时间")
+    @Schema(description = "Updated at")
     private Date updatedAt;
 
-    @Schema(description = "文档数量")
+    @Schema(description = "Documentcount")
     private Integer documentCount;
 
-    @Schema(description = "异常提示")
+    @Schema(description = "ExceptionHint")
     private String errorMessage;
 }

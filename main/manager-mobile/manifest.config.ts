@@ -4,13 +4,11 @@ import process from 'node:process'
 import { defineManifestConfig } from '@uni-helper/vite-plugin-uni-manifest'
 import { loadEnv } from 'vite'
 
-// 手动解析命令行参数获取 mode
 function getMode() {
   const args = process.argv.slice(2)
   const modeFlagIndex = args.findIndex(arg => arg === '--mode')
-  return modeFlagIndex !== -1 ? args[modeFlagIndex + 1] : args[0] === 'build' ? 'production' : 'development' // 默认 development
+  return modeFlagIndex !== -1 ? args[modeFlagIndex + 1] : args[0] === 'build' ? 'production' : 'development'
 }
-// 获取环境变量的范例
 const env = loadEnv(getMode(), path.resolve(process.cwd(), 'env'))
 const {
   VITE_APP_TITLE,
@@ -33,7 +31,6 @@ export default defineManifestConfig({
       // base: VITE_APP_PUBLIC_BASE,
     },
   },
-  /* 5+App特有相关 */
   'app-plus': {
     usingComponents: true,
     nvueStyleCompiler: 'uni-app',
@@ -47,11 +44,8 @@ export default defineManifestConfig({
       autoclose: true,
       delay: 0,
     },
-    /* 模块配置 */
     modules: {},
-    /* 应用发布信息 */
     distribute: {
-      /* android打包配置 */
       android: {
         minSdkVersion: 30,
         targetSdkVersion: 30,
@@ -76,11 +70,8 @@ export default defineManifestConfig({
           '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>',
         ],
       },
-      /* ios打包配置 */
       ios: {},
-      /* SDK配置 */
       sdkConfigs: {},
-      /* 图标配置 */
       icons: {
         android: {
           hdpi: 'unpackage/res/icons/72x72.png',
@@ -115,14 +106,11 @@ export default defineManifestConfig({
       },
     },
   },
-  /* 快应用特有相关 */
   'quickapp': {},
-  /* 小程序特有相关 */
   'mp-weixin': {
     appid: VITE_WX_APPID,
     setting: {
       urlCheck: false,
-      // 是否启用 ES6 转 ES5
       es6: true,
       minified: true,
     },
@@ -133,7 +121,7 @@ export default defineManifestConfig({
     // __usePrivacyCheck__: true,
     permission: {
       'scope.userLocation': {
-        desc: 'WiFi配网功能需要获取位置权限',
+        desc: 'WiFi provisioning requires location permission',
       },
     },
     requiredPrivateInfos: ['getLocation'],

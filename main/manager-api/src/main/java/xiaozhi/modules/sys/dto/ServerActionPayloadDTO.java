@@ -6,21 +6,21 @@ import xiaozhi.modules.sys.enums.ServerActionEnum;
 import java.util.Map;
 
 /**
- * 服务端动作DTO
+ * Service ActionsDTO
  */
 @Data
 public class ServerActionPayloadDTO
 {
     /**
-    * 类型（智控台发往服务端的都是server）
+    * Type(IQC sent it to the service.server)
     */
     private String type;
     /**
-    * 动作
+    * Actions
     */
     private ServerActionEnum action;
     /**
-    * 内容
+    * Contents
     */
     private Map<String, Object> content;
 
@@ -31,6 +31,6 @@ public class ServerActionPayloadDTO
         serverActionPayloadDTO.setType("server");
         return serverActionPayloadDTO;
     }
-    // 私有化
+    // Privatization
     private ServerActionPayloadDTO() {}
 }

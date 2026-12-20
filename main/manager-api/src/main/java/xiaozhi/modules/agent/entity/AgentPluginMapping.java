@@ -11,42 +11,42 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * Agent与插件的唯一映射表
- * 
+ * AgentOnly map with plugin
+ *
  * @TableName ai_agent_plugin_mapping
  */
 @Data
 @TableName(value = "ai_agent_plugin_mapping")
-@Schema(description = "Agent与插件的唯一映射表")
+@Schema(description = "Agent and Plugin  UniqueMappingTable")
 public class AgentPluginMapping implements Serializable {
     /**
-     * 主键
+     * Primary Key
      */
     @TableId(type = IdType.ASSIGN_ID)
-    @Schema(description = "映射信息主键ID")
+    @Schema(description = "MappingInformationPrimary keywordID")
     private Long id;
 
     /**
-     * 智能体ID
+     * SmartID
      */
-    @Schema(description = "智能体ID")
+    @Schema(description = "AgentID")
     private String agentId;
 
     /**
-     * 插件ID
+     * PluginID
      */
-    @Schema(description = "插件ID")
+    @Schema(description = "PluginID")
     private String pluginId;
 
     /**
-     * 插件参数(Json)格式
+     * Plugin Parameter(Json)Format
      */
-    @Schema(description = "插件参数(Json)格式")
+    @Schema(description = "Pluginparameters(Json)Format")
     private String paramInfo;
 
-    // 冗余字段，用于方便在根据id查询插件时，对照查出插件的Provider_code,详见dao层xml文件
+    // Redundancy Fields,For ease of referenceidWhen querying plugins,Checking out the plugin.Provider_code,For more details.daoLayerxmlDocumentation
     @TableField(exist = false)
-    @Schema(description = "插件provider_code, 对应表ai_model_provider")
+    @Schema(description = "Pluginprovider_code, CorrespondingTableai_model_provider")
     private String providerCode;
 
     @TableField(exist = false)

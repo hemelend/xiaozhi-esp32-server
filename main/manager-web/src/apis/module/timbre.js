@@ -2,7 +2,6 @@ import { getServiceUrl } from '../api';
 import RequestService from '../httpRequest';
 
 export default {
-    // 获取音色
     getVoiceList(params, callback) {
         const queryParams = new URLSearchParams({
             ttsModelId: params.ttsModelId,
@@ -19,13 +18,12 @@ export default {
                 callback(res.data || []);
             })
             .networkFail((err) => {
-                console.error('获取音色列表失败:', err);
+                console.error('Failed to get voice list:', err);
                 RequestService.reAjaxFun(() => {
                     this.getVoiceList(params, callback);
                 });
             }).send();
     },
-    // 音色保存
     saveVoice(params, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/ttsVoice`)
@@ -45,13 +43,12 @@ export default {
                 callback(res.data);
             })
             .networkFail((err) => {
-                console.error('保存音色失败:', err);
+                console.error('Failed to save voice:', err);
                 RequestService.reAjaxFun(() => {
                     this.saveVoice(params, callback);
                 });
             }).send();
     },
-    // 音色删除
     deleteVoice(ids, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/ttsVoice/delete`)
@@ -62,13 +59,12 @@ export default {
                 callback(res);
             })
             .networkFail((err) => {
-                console.error('删除音色失败:', err);
+                console.error('Failed to delete voice:', err);
                 RequestService.reAjaxFun(() => {
                     this.deleteVoice(ids, callback);
                 });
             }).send();
     },
-    // 音色修改
     updateVoice(params, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/ttsVoice/${params.id}`)
@@ -88,7 +84,7 @@ export default {
                 callback(res.data);
             })
             .networkFail((err) => {
-                console.error('修改音色失败:', err);
+                console.error('Failed to update voice:', err);
                 RequestService.reAjaxFun(() => {
                     this.updateVoice(params, callback);
                 });

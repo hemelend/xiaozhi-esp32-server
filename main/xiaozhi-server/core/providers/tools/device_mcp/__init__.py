@@ -1,4 +1,4 @@
-"""设备端MCP工具模块"""
+"""Device EndMCPTool Module"""
 
 from .mcp_client import MCPClient
 from .mcp_handler import (

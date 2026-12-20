@@ -11,86 +11,87 @@ import xiaozhi.modules.correctword.vo.CorrectWordSimpleVO;
 public interface CorrectWordFileService {
 
     /**
-     * 创建替换词文件
+     * Create a word-replacement file.
      *
-     * @param dto 创建参数
-     * @return 文件VO
+     * @param dto Creation parameters.
+     * @return File VO.
      */
     CorrectWordFileVO createFile(CorrectWordFileCreateDTO dto);
 
     /**
-     * 修改替换词文件（全量替换词条）
+     * Update a word-replacement file (replace all entries).
      *
-     * @param fileId 文件ID
-     * @param dto    修改参数
+     * @param fileId File ID.
+     * @param dto    Update parameters.
      */
     void updateFile(String fileId, CorrectWordFileCreateDTO dto);
 
     /**
-     * 获取当前用户的替换词文件列表
+     * Get the current user's word-replacement file list.
      *
-     * @param params 分页参数
-     * @return 分页数据
+     * @param params Pagination parameters.
+     * @return Paginated data.
      */
     PageData<CorrectWordFileVO> listFiles(Map<String, Object> params);
 
     /**
-     * 获取当前用户的替换词文件列表（不分页，用于下拉选择）
+     * Get the current user's word-replacement files without pagination (for dropdowns).
      *
-     * @return 文件列表
+     * @return File list.
      */
     List<CorrectWordFileVO> listAllFiles();
 
     /**
-     * 获取文件原始内容（用于下载）
+     * Get the original file content (for download).
      *
-     * @param fileId 文件ID
-     * @return 文件实体
+     * @param fileId File ID.
+     * @return File entity.
      */
     CorrectWordFileVO getFileContent(String fileId);
 
     /**
-     * 删除替换词文件及其所有词条和关联记录
+     * Delete a word-replacement file, all its entries, and related records.
      *
-     * @param fileId 文件ID
+     * @param fileId File ID.
      */
     void deleteFile(String fileId);
 
     /**
-     * 删除智能体关联的替换词文件关联记录（不删文件本身）
+     * Delete the association between an agent and a word-replacement file without
+     * deleting the file itself.
      *
-     * @param agentId 智能体ID
+     * @param agentId Agent ID.
      */
     void deleteMappingsByAgentId(String agentId);
 
     /**
-     * 获取智能体的所有替换词条（精简版，供设备端使用）
+     * Get all word-replacement entries for an agent in a compact format for devices.
      *
-     * @param agentId 智能体ID
-     * @return 替换词列表
+     * @param agentId Agent ID.
+     * @return Word-replacement list.
      */
     List<CorrectWordSimpleVO> getAllItemsByAgentId(String agentId);
 
     /**
-     * 获取智能体关联的替换词文件ID列表
+     * Get the IDs of word-replacement files associated with an agent.
      *
-     * @param agentId 智能体ID
-     * @return 文件ID列表
+     * @param agentId Agent ID.
+     * @return File ID list.
      */
     List<String> getAgentCorrectWordFileIds(String agentId);
 
     /**
-     * 保存智能体关联的替换词文件（全量替换）
+     * Save the word-replacement files associated with an agent (replace all associations).
      *
-     * @param agentId 智能体ID
-     * @param fileIds 文件ID列表
+     * @param agentId Agent ID.
+     * @param fileIds File ID list.
      */
     void saveAgentCorrectWords(String agentId, List<String> fileIds);
 
     /**
-     * 批量删除替换词文件
+     * Delete multiple word-replacement files.
      *
-     * @param fileIds 文件ID列表
+     * @param fileIds File ID list.
      */
     void batchDeleteFiles(List<String> fileIds);
 }

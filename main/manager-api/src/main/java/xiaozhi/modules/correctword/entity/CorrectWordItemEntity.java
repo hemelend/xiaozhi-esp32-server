@@ -9,19 +9,19 @@ import lombok.Data;
 
 @Data
 @TableName("ai_agent_correct_word_item")
-@Schema(description = "替换词词条")
+@Schema(description = "Replacement wordsEntry")
 public class CorrectWordItemEntity {
 
     @TableId(type = IdType.ASSIGN_UUID)
-    @Schema(description = "词条ID")
+    @Schema(description = "EntryID")
     private String id;
 
-    @Schema(description = "所属文件ID")
+    @Schema(description = "Belongs toFileID")
     private String fileId;
 
-    @Schema(description = "原词")
+    @Schema(description = "Original term")
     private String sourceWord;
 
-    @Schema(description = "替换词")
+    @Schema(description = "Replacement words")
     private String targetWord;
 }

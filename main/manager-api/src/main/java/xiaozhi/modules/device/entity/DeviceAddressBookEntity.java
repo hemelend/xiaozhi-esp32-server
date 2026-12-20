@@ -15,35 +15,35 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @TableName("ai_device_address_book")
-@Schema(description = "设备通讯录")
+@Schema(description = "DeviceAddress book")
 public class DeviceAddressBookEntity {
 
     @TableId(type = IdType.INPUT)
-    @Schema(description = "本设备MAC地址")
+    @Schema(description = "Local device MAC address")
     private String macAddress;
 
-    @Schema(description = "对方设备MAC地址")
+    @Schema(description = "Remote device MAC address")
     private String targetMac;
 
-    @Schema(description = "我对对方的称呼")
+    @Schema(description = "name assigned to the remote device")
     private String alias;
 
-    @Schema(description = "是否有权限呼叫")
+    @Schema(description = "Whether calls are permitted")
     private Boolean hasPermission;
 
     @TableField(fill = FieldFill.INSERT)
-    @Schema(description = "创建人")
+    @Schema(description = "Created by")
     private Long creator;
 
     @TableField(fill = FieldFill.INSERT)
-    @Schema(description = "创建时间")
+    @Schema(description = "Created at")
     private Date createDate;
 
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    @Schema(description = "更新人")
+    @Schema(description = "Updated by")
     private Long updater;
 
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    @Schema(description = "更新时间")
+    @Schema(description = "Updated at")
     private Date updateDate;
 }

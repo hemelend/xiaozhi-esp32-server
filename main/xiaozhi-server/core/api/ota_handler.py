@@ -11,6 +11,7 @@ from aiohttp import web
 
 from core.auth import AuthManager
 from core.utils.util import get_local_ip, get_vision_url
+from config.validation import is_placeholder
 from core.api.base_handler import BaseHandler
 
 TAG = __name__
@@ -135,7 +136,7 @@ class OTAHandler(BaseHandler):
         server_config = self.config["server"]
         websocket_config = server_config.get("websocket", "")
 
-        if "Yours." not in websocket_config:
+        if not is_placeholder(websocket_config):
             return websocket_config
         else:
             return f"ws://{local_ip}:{port}/xiaozhi/v1/"

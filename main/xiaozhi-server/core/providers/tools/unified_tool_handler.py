@@ -3,6 +3,7 @@
 import json
 from typing import Dict, List, Any, Optional
 from config.logger import setup_logging
+from config.validation import is_placeholder
 from plugins_func.loadplugins import auto_import_modules
 
 from .base import ToolType
@@ -88,7 +89,7 @@ class UnifiedToolHandler:
 
             if (
                 mcp_endpoint_url
-                and "Yours." not in mcp_endpoint_url
+                and not is_placeholder(mcp_endpoint_url)
                 and mcp_endpoint_url != "null"
             ):
                 self.logger.info(f"InitializingMCPAccess points: {mcp_endpoint_url}")

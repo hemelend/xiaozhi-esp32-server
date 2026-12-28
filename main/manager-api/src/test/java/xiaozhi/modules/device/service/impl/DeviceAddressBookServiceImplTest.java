@@ -41,7 +41,7 @@ class DeviceAddressBookServiceImplTest {
     private static final String MAC = "00:11:22:33:44:55";
     private static final String OTHER_MAC = "00:11:22:33:44:66";
     private static final String THIRD_MAC = "00:11:22:33:44:77";
-    // 纯数字的 MAC 大小写化后跟原来一模一样，拿它造不出"只差大小写"的两行
+    // Pure numbers. MAC It's exactly what it looks like.,It can't be built."Caseless"Two lines
     private static final String HEX_MAC = "00:11:22:33:44:ab";
 
     @Test
@@ -85,7 +85,7 @@ class DeviceAddressBookServiceImplTest {
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
         DeviceAddressBookEntity entity = entityCaptor.getValue();
         assertNotNull(entity.getAlias());
-        assertEquals("尾号为66的设备", entity.getAlias());
+        assertEquals("The tail number is66Equipment", entity.getAlias());
         assertTrue(entity.getHasPermission());
         verify(deviceService, never()).getOwnedDeviceByMacAddress(anyString());
     }
@@ -110,8 +110,8 @@ class DeviceAddressBookServiceImplTest {
 
         ArgumentCaptor<DeviceAddressBookEntity> entityCaptor = ArgumentCaptor.forClass(DeviceAddressBookEntity.class);
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
-        assertEquals("尾号为66的设备", entityCaptor.getValue().getAlias(),
-                "登记了但没起名的设备落个空名，缓存刷新会跳过这条，对方永远呼不过来");
+        assertEquals("The tail number is66Equipment", entityCaptor.getValue().getAlias(),
+                "The equipment that was registered but not named was empty.,Cache refresh will skip this.,They never get through.");
         verify(deviceService, never()).getDeviceByMacAddress(anyString());
         verify(deviceService, never()).getOwnedDeviceByMacAddress(anyString());
     }
@@ -128,7 +128,7 @@ class DeviceAddressBookServiceImplTest {
         when(addressBookDao.selectList(null)).thenReturn(List.of());
         DeviceEntity theirs = new DeviceEntity();
         theirs.setMacAddress(OTHER_MAC);
-        theirs.setAlias("老王的音响");
+        theirs.setAlias("Wang's stereo.");
         when(deviceService.getDeviceByMacAddress(OTHER_MAC)).thenReturn(theirs);
         when(deviceService.getOwnedDeviceByMacAddress(OTHER_MAC)).thenReturn(theirs);
 
@@ -136,8 +136,8 @@ class DeviceAddressBookServiceImplTest {
 
         ArgumentCaptor<DeviceAddressBookEntity> entityCaptor = ArgumentCaptor.forClass(DeviceAddressBookEntity.class);
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
-        assertEquals("尾号为66的设备", entityCaptor.getValue().getAlias(),
-                "对方在智控台上给这台设备起的名字被抄进了调用方的通讯录");
+        assertEquals("The tail number is66Equipment", entityCaptor.getValue().getAlias(),
+                "The name given to the device on the board was copied into the caller's communication. CONTENTS");
         verify(deviceService, never()).getDeviceByMacAddress(anyString());
         verify(deviceService, never()).getOwnedDeviceByMacAddress(anyString());
     }
@@ -154,15 +154,15 @@ class DeviceAddressBookServiceImplTest {
         when(addressBookDao.selectList(null)).thenReturn(List.of());
         DeviceEntity mine = new DeviceEntity();
         mine.setMacAddress(MAC);
-        mine.setAlias("我的书房");
+        mine.setAlias("My study.");
         when(deviceService.getOwnedDeviceByMacAddress(MAC)).thenReturn(mine);
 
         service.saveOrUpdate(MAC, MAC, null, true);
 
         ArgumentCaptor<DeviceAddressBookEntity> entityCaptor = ArgumentCaptor.forClass(DeviceAddressBookEntity.class);
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
-        assertEquals("我的书房", entityCaptor.getValue().getAlias(),
-                "给自己那台设备起名，用的就是自己设备表里的名字");
+        assertEquals("My study.", entityCaptor.getValue().getAlias(),
+                "Name your equipment.,It's the name on your own device.");
     }
 
     @Test
@@ -184,8 +184,8 @@ class DeviceAddressBookServiceImplTest {
 
         ArgumentCaptor<DeviceAddressBookEntity> entityCaptor = ArgumentCaptor.forClass(DeviceAddressBookEntity.class);
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
-        assertEquals("尾号为55的设备", entityCaptor.getValue().getAlias(),
-                "自己的设备在设备表里也没起名，落个空名的话缓存刷新会跳过这条");
+        assertEquals("The tail number is55Equipment", entityCaptor.getValue().getAlias(),
+                "Their own equipment doesn't have a name on the equipment list.,If you lose a name, the cache will skip this.");
     }
 
     @Test
@@ -198,21 +198,21 @@ class DeviceAddressBookServiceImplTest {
                 addressBookDao, redisUtils, deviceService, sysParamsService);
         when(addressBookDao.selectOne(any())).thenReturn(null);
         when(addressBookDao.selectList(null)).thenReturn(List.of());
-        // 设备表里同一个 MAC 有两行只差大小写，一次只准取一条的那种查法会直接抛异常
+        // It's the same device. MAC Two lines short of case,The kind that allows one at a time to go straight out of the ordinary.
         when(deviceService.getDeviceByMacAddress(anyString()))
-                .thenThrow(new TooManyResultsException("selectOne 撞上两行只差大小写的数据"));
+                .thenThrow(new TooManyResultsException("selectOne Collapse two lines of caseless data"));
         DeviceEntity first = new DeviceEntity();
         first.setMacAddress(MAC);
-        first.setAlias("我的书房");
+        first.setAlias("My study.");
         when(deviceService.getOwnedDeviceByMacAddress(MAC)).thenReturn(first);
 
         assertDoesNotThrow(() -> service.saveOrUpdate(MAC, MAC, null, true),
-                "同 MAC 有两行只差大小写时，取名不能把整个接口带崩");
+                "Same MAC When two lines are short,You can't bring down the entire interface.");
 
         ArgumentCaptor<DeviceAddressBookEntity> entityCaptor = ArgumentCaptor.forClass(DeviceAddressBookEntity.class);
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
-        assertEquals("我的书房", entityCaptor.getValue().getAlias(),
-                "撞行时按 id 取第一条那条的名字");
+        assertEquals("My study.", entityCaptor.getValue().getAlias(),
+                "Press it when you hit it. id Take the first one.");
     }
 
     @Test
@@ -227,15 +227,15 @@ class DeviceAddressBookServiceImplTest {
         when(addressBookDao.selectList(null)).thenReturn(List.of());
         DeviceEntity mine = new DeviceEntity();
         mine.setMacAddress(HEX_MAC);
-        mine.setAlias("我的书房");
+        mine.setAlias("My study.");
         when(deviceService.getOwnedDeviceByMacAddress(HEX_MAC)).thenReturn(mine);
 
         service.saveOrUpdate(HEX_MAC, HEX_MAC.toUpperCase(), null, true);
 
         ArgumentCaptor<DeviceAddressBookEntity> entityCaptor = ArgumentCaptor.forClass(DeviceAddressBookEntity.class);
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
-        assertEquals("我的书房", entityCaptor.getValue().getAlias(),
-                "同一个地址写成大小写两种样子，就被当成别人的设备了");
+        assertEquals("My study.", entityCaptor.getValue().getAlias(),
+                "The same address is both case and case.,It's like someone else's equipment.");
     }
 
     @Test
@@ -249,12 +249,12 @@ class DeviceAddressBookServiceImplTest {
         when(addressBookDao.selectOne(any())).thenReturn(null);
         when(addressBookDao.selectList(null)).thenReturn(List.of());
 
-        service.saveOrUpdate(MAC, OTHER_MAC, "客厅", true);
+        service.saveOrUpdate(MAC, OTHER_MAC, "Living room", true);
 
         ArgumentCaptor<DeviceAddressBookEntity> entityCaptor = ArgumentCaptor.forClass(DeviceAddressBookEntity.class);
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
-        assertEquals("客厅", entityCaptor.getValue().getAlias(),
-                "自己给别人的设备起名是通讯录的本意，不能被兜底逻辑改掉");
+        assertEquals("Living room", entityCaptor.getValue().getAlias(),
+                "It's the address book.,We can't let the logic change.");
         verify(deviceService, never()).getDeviceByMacAddress(anyString());
         verify(deviceService, never()).getOwnedDeviceByMacAddress(anyString());
     }
@@ -272,11 +272,11 @@ class DeviceAddressBookServiceImplTest {
         when(deviceService.getOwnedDeviceByMacAddress(anyString())).thenReturn(null);
 
         assertDoesNotThrow(() -> service.saveOrUpdate(MAC, OTHER_MAC, null, true),
-                "目标设备没登记时接口得正常返回，不能抛异常");
+                "If the target device is not registered, the interface will return to normal.,We can't throw out the anomaly.");
 
         ArgumentCaptor<DeviceAddressBookEntity> entityCaptor = ArgumentCaptor.forClass(DeviceAddressBookEntity.class);
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
-        assertEquals("尾号为66的设备", entityCaptor.getValue().getAlias());
+        assertEquals("The tail number is66Equipment", entityCaptor.getValue().getAlias());
     }
 
     @Test
@@ -290,8 +290,8 @@ class DeviceAddressBookServiceImplTest {
         service.refreshCache();
 
         Map<String, String> book = cachedBook(service, redisUtils).get(MAC);
-        assertNotNull(book, "空别名整条被跳过，这条设备就再也呼不过来了");
-        assertEquals(OTHER_MAC + "|1", book.get("尾号为66的设备"));
+        assertNotNull(book, "Empty aliases were skipped,This device will never be able to page again.");
+        assertEquals(OTHER_MAC + "|1", book.get("The tail number is66Equipment"));
     }
 
     @Test
@@ -299,50 +299,50 @@ class DeviceAddressBookServiceImplTest {
         DeviceAddressBookDao addressBookDao = mock(DeviceAddressBookDao.class);
         RedisUtils redisUtils = mock(RedisUtils.class);
         when(addressBookDao.selectList(null)).thenReturn(List.of(
-                row(MAC, OTHER_MAC, "客厅"),
-                row(MAC, THIRD_MAC, "客厅")));
+                row(MAC, OTHER_MAC, "Living room"),
+                row(MAC, THIRD_MAC, "Living room")));
         DeviceAddressBookServiceImpl service = new DeviceAddressBookServiceImpl(
                 addressBookDao, redisUtils, mock(DeviceService.class), mock(SysParamsService.class));
 
         service.refreshCache();
 
         Map<String, String> book = cachedBook(service, redisUtils).get(MAC);
-        assertEquals(2, book.size(), "撞名的两台设备只留得下一台：" + book);
-        assertEquals(OTHER_MAC + "|1", book.get("客厅"));
-        assertEquals(THIRD_MAC + "|1", book.get("客厅1"));
+        assertEquals(2, book.size(), "There's only one of the two devices that's known for the crash.:" + book);
+        assertEquals(OTHER_MAC + "|1", book.get("Living room"));
+        assertEquals(THIRD_MAC + "|1", book.get("Living room1"));
     }
 
     @Test
     void refreshCacheGivesTheSameResultWhateverOrderRowsComeBackIn() {
-        DeviceAddressBookEntity first = row(MAC, OTHER_MAC, "客厅");
-        DeviceAddressBookEntity second = row(MAC, THIRD_MAC, "客厅");
+        DeviceAddressBookEntity first = row(MAC, OTHER_MAC, "Living room");
+        DeviceAddressBookEntity second = row(MAC, THIRD_MAC, "Living room");
 
         Map<String, String> inOrder = refreshAndRead(List.of(first, second));
         Map<String, String> reversed = refreshAndRead(List.of(second, first));
 
-        assertEquals(inOrder, reversed, "同样的数据两次刷新结果不一样，缓存里的称呼会来回变");
+        assertEquals(inOrder, reversed, "The same data has different results.,The name in the cache changes.");
     }
 
     /**
-     * 库里能同时存在两条 owner 只差大小写的行：表是 utf8mb4_0900_ai_ci，
-     * 主键 (mac_address, target_mac) 大小写不敏感，target 不同就不会撞。
-     * 这是同一个人，算称呼和写缓存都得按小写归成一本
+     * There are two of them. owner Only sizeless rows:Here we go. utf8mb4_0900_ai_ci,
+     * Primary Key (mac_address, target_mac) Case insensitive,target It's different..
+     * This is the same guy.,You'll have to put it in a lower-case form.
      */
     @Test
     void ownersDifferingOnlyInCaseShareOneBook() {
         String upper = HEX_MAC.toUpperCase();
-        assertNotEquals(HEX_MAC, upper, "这个用例得真的造出大小写差异才有效");
+        assertNotEquals(HEX_MAC, upper, "It's only effective if it actually creates a case difference.");
 
         Map<String, Map<String, String>> books = refreshAndReadAll(List.of(
-                row(upper, OTHER_MAC, "客厅"),
-                row(HEX_MAC, THIRD_MAC, "客厅")));
+                row(upper, OTHER_MAC, "Living room"),
+                row(HEX_MAC, THIRD_MAC, "Living room")));
 
         Map<String, String> book = books.get(HEX_MAC);
-        assertNotNull(book, "同一个人被算成了两个人：" + books.keySet());
-        assertEquals(2, book.size(), "两台设备只剩一台，另一台从缓存里消失了：" + book);
-        assertEquals(OTHER_MAC + "|1", book.get("客厅"));
-        assertEquals(THIRD_MAC + "|1", book.get("客厅1"));
-        assertEquals(1, books.size(), "两种写法的地址被拆成了两本：" + books.keySet());
+        assertNotNull(book, "The same person is counted as two.:" + books.keySet());
+        assertEquals(2, book.size(), "There's only one device left.,The other one disappeared from the cache.:" + book);
+        assertEquals(OTHER_MAC + "|1", book.get("Living room"));
+        assertEquals(THIRD_MAC + "|1", book.get("Living room1"));
+        assertEquals(1, books.size(), "The addresses of both forms were split into two.:" + books.keySet());
     }
 
     @Test
@@ -351,15 +351,15 @@ class DeviceAddressBookServiceImplTest {
         DeviceAddressBookDao addressBookDao = mock(DeviceAddressBookDao.class);
         RedisUtils redisUtils = mock(RedisUtils.class);
         when(addressBookDao.getAddressBookList(upper)).thenReturn(new ArrayList<>(List.of(
-                row(upper, OTHER_MAC, "客厅"), row(HEX_MAC, THIRD_MAC, "客厅"))));
+                row(upper, OTHER_MAC, "Living room"), row(HEX_MAC, THIRD_MAC, "Living room"))));
         when(addressBookDao.selectList(null)).thenReturn(List.of(
-                row(upper, OTHER_MAC, "客厅"), row(HEX_MAC, THIRD_MAC, "客厅")));
+                row(upper, OTHER_MAC, "Living room"), row(HEX_MAC, THIRD_MAC, "Living room")));
         DeviceAddressBookServiceImpl service = new DeviceAddressBookServiceImpl(
                 addressBookDao, redisUtils, mock(DeviceService.class), mock(SysParamsService.class));
 
         Map<String, String> shownToConsole = namesByTargetMac(service.getAddressBookList(upper));
         assertEquals(2, shownToConsole.size(),
-                "接口按原值分组，同一个人的两台设备被算成一个，前端只能看到一台：" + shownToConsole);
+                "Interfaces grouped by original values,Two devices of the same person were counted as one.,There's only one at the front end.:" + shownToConsole);
 
         service.refreshCache();
         Map<String, String> callableNames = new HashMap<>();
@@ -367,22 +367,22 @@ class DeviceAddressBookServiceImplTest {
                 .forEach((name, macAndPerm) -> callableNames.put(name, macAndPerm.split("\\|")[0]));
 
         assertEquals(shownToConsole, callableNames,
-                "接口按原值分组、缓存按小写分组，用户照前端看到的名字呼，命中的不是同一台设备");
+                "Interfaces grouped by original values,Cache by lowercase grouping,User pager with the name you see in front,It wasn't the same device.");
     }
 
     @Test
     void nameAssignmentDoesNotDependOnWhichSpellingOfTheOwnerCameBack() {
         String upper = HEX_MAC.toUpperCase();
-        Map<String, String> expected = Map.of("客厅", OTHER_MAC + "|1", "客厅1", THIRD_MAC + "|1");
+        Map<String, String> expected = Map.of("Living room", OTHER_MAC + "|1", "Living room1", THIRD_MAC + "|1");
 
         Map<String, String> lowerFirst = refreshAndRead(HEX_MAC, List.of(
-                row(HEX_MAC, OTHER_MAC, "客厅"), row(upper, THIRD_MAC, "客厅")));
+                row(HEX_MAC, OTHER_MAC, "Living room"), row(upper, THIRD_MAC, "Living room")));
         Map<String, String> upperFirst = refreshAndRead(HEX_MAC, List.of(
-                row(upper, THIRD_MAC, "客厅"), row(HEX_MAC, OTHER_MAC, "客厅")));
+                row(upper, THIRD_MAC, "Living room"), row(HEX_MAC, OTHER_MAC, "Living room")));
 
         assertEquals(expected, lowerFirst,
-                "同一个人的称呼取决于库里哪种写法先返回，刷新一次就换一次名字");
-        assertEquals(expected, upperFirst, "顺序反过来结果就该不一样：" + upperFirst);
+                "The name of the same person depends on what's written in the library first.,You can change your name once.");
+        assertEquals(expected, upperFirst, "The order should be different.:" + upperFirst);
     }
 
     @SuppressWarnings("unchecked")
@@ -430,12 +430,12 @@ class DeviceAddressBookServiceImplTest {
     void listAndCacheHandOutTheSameNameForCollidingEntries() {
         DeviceAddressBookDao addressBookDao = mock(DeviceAddressBookDao.class);
         RedisUtils redisUtils = mock(RedisUtils.class);
-        // 两次 DAO 调用各给一份新行：取名会写回实体，共用同一份的话第二遍读到的是算过的名字
-        // 用可变列表，跟 MyBatis 实际返回的一致，免得排序那步先炸掉、断言根本没跑到
+        // Twice. DAO Call one new line each:Name returns to entity,The second time you read the same one was a count.
+        // Use variable list,Call. MyBatis Consistency of actual return,Before you blow it up.,The assertion never came.
         when(addressBookDao.getAddressBookList(MAC)).thenReturn(
-                new ArrayList<>(List.of(row(MAC, OTHER_MAC, "客厅"), row(MAC, THIRD_MAC, "客厅"))));
+                new ArrayList<>(List.of(row(MAC, OTHER_MAC, "Living room"), row(MAC, THIRD_MAC, "Living room"))));
         when(addressBookDao.selectList(null)).thenReturn(List.of(
-                row(MAC, OTHER_MAC, "客厅"), row(MAC, THIRD_MAC, "客厅")));
+                row(MAC, OTHER_MAC, "Living room"), row(MAC, THIRD_MAC, "Living room")));
         DeviceAddressBookServiceImpl service = new DeviceAddressBookServiceImpl(
                 addressBookDao, redisUtils, mock(DeviceService.class), mock(SysParamsService.class));
 
@@ -446,26 +446,26 @@ class DeviceAddressBookServiceImplTest {
                 .forEach((name, macAndPerm) -> callableNames.put(name, macAndPerm.split("\\|")[0]));
 
         assertEquals(callableNames, shownToConsole,
-                "接口和缓存给的是两个名字，用户照前端看到的那个名字呼叫，命中的不是同一台设备");
+                "The interface and the cache are two names.,User's on the front page.,It wasn't the same device.");
     }
 
     @Test
     void theCallableEntryKeepsThePlainNameWhenTwoCollide() {
         DeviceAddressBookDao addressBookDao = mock(DeviceAddressBookDao.class);
         RedisUtils redisUtils = mock(RedisUtils.class);
-        // OTHER_MAC 的 target_mac 排在前面，没权限的那条会先占住原名
+        // OTHER_MAC Yes. target_mac Get in front.,The unauthorised one will take over first.
         when(addressBookDao.selectList(null)).thenReturn(List.of(
-                row(MAC, OTHER_MAC, "客厅", Boolean.FALSE),
-                row(MAC, THIRD_MAC, "客厅", Boolean.TRUE)));
+                row(MAC, OTHER_MAC, "Living room", Boolean.FALSE),
+                row(MAC, THIRD_MAC, "Living room", Boolean.TRUE)));
         DeviceAddressBookServiceImpl service = new DeviceAddressBookServiceImpl(
                 addressBookDao, redisUtils, mock(DeviceService.class), mock(SysParamsService.class));
 
         service.refreshCache();
 
         Map<String, String> book = cachedBook(service, redisUtils).get(MAC);
-        assertEquals(THIRD_MAC + "|1", book.get("客厅"),
-                "能呼的那台被挤到后缀名上了，用户照前端看到的名字点，界面只会说没权限");
-        assertEquals(OTHER_MAC + "|0", book.get("客厅1"));
+        assertEquals(THIRD_MAC + "|1", book.get("Living room"),
+                "The pager was squeezed into a suffix.,The user takes the name point from the front.,The interface will only say no.");
+        assertEquals(OTHER_MAC + "|0", book.get("Living room1"));
     }
 
     @Test
@@ -478,17 +478,17 @@ class DeviceAddressBookServiceImplTest {
 
         List<DeviceAddressBookEntity> rows = service.getAddressBookList(MAC);
 
-        assertEquals("尾号为66的设备", rows.get(0).getAlias(),
-                "空别名原样返回的话前端回落显示设备名，用户照着那个名字呼叫却只会说找不到备注");
+        assertEquals("The tail number is66Equipment", rows.get(0).getAlias(),
+                "Front-end return display device if empty aliases return First Name,Users call by that name and say they can't find a note.");
     }
 
     @Test
     void anUppercaseMacGetsTheSameNameWhicheverPathAddsItToTheBook() {
-        // 兜底称呼只有这一处算法：存进去的时候算一次，之后接口和缓存里显示的
-        // 都是同一个字符串。不跟着小写化的话同一个地址在两条路径上算出两个称呼，
-        // 用户照着看到的名字呼过去，命中的不是自己刚存的那台
+        // That's the only algorithm you call yourself.:Once when you put it in.,The interfaces and caches that follow
+        // It's all the same string..If you don't lower-case, the same address calculates two names on two paths.,
+        // Users paged as they saw it.,It wasn't the one you just saved.
         //
-        // 运行期这一侧：saveOrUpdate 传的是 DTO 原样过来的地址，大小写没归一
+        // This side of the running period:saveOrUpdate Here's the thing. DTO The address you came to.,It's not one.
         DeviceAddressBookDao addressBookDao = mock(DeviceAddressBookDao.class);
         RedisUtils redisUtils = mock(RedisUtils.class);
         DeviceService deviceService = mock(DeviceService.class);
@@ -502,27 +502,27 @@ class DeviceAddressBookServiceImplTest {
 
         ArgumentCaptor<DeviceAddressBookEntity> entityCaptor = ArgumentCaptor.forClass(DeviceAddressBookEntity.class);
         verify(addressBookDao).insertAddressBook(entityCaptor.capture());
-        assertEquals("尾号为ab的设备", entityCaptor.getValue().getAlias(),
-                "MAC 大小写不区分，末尾两位要跟着小写化，否则接口和呼叫那边算出来的称呼对不上");
+        assertEquals("The tail number isabEquipment", entityCaptor.getValue().getAlias(),
+                "MAC Caseless,At the end of the line, you two need to keep it down.,Otherwise, the interface doesn't match what the call says.");
     }
 
     /**
-     * 接口按最近改过的排前面
+     * The interface presses the recently modified front row.
      *
      * <p>
-     * 智控台那条 Vue 是按 targetMac 把 alias 合进 allDevices 的，接口顺序被丢掉了，
-     * 这条现在对 console 没有效果。用例留着是把这个契约钉住：哪天当无用代码删了，
-     * 会有用例报出来，而不是静悄悄换掉接口的返回顺序
+     * The one from the smart console. Vue Yes. targetMac Put alias Join allDevices Yes.,The interface sequence was lost.,
+     * This one's right. console No effect.For example, we'll nail this contract.:When is the last time the code is deleted?,
+     * It'll be a good example.,Instead of quietly changing the back order of the interface.
      */
     @Test
     void listPutsTheMostRecentlyTouchedEntryFirst() {
         DeviceAddressBookDao addressBookDao = mock(DeviceAddressBookDao.class);
         RedisUtils redisUtils = mock(RedisUtils.class);
-        DeviceAddressBookEntity older = row(MAC, OTHER_MAC, "客厅");
+        DeviceAddressBookEntity older = row(MAC, OTHER_MAC, "Living room");
         older.setUpdateDate(new Date(1767321840000L));
-        DeviceAddressBookEntity newer = row(MAC, THIRD_MAC, "书房");
+        DeviceAddressBookEntity newer = row(MAC, THIRD_MAC, "The study.");
         newer.setUpdateDate(new Date(1778000000000L));
-        DeviceAddressBookEntity neverTouched = row(MAC, "00:11:22:33:44:88", "阳台");
+        DeviceAddressBookEntity neverTouched = row(MAC, "00:11:22:33:44:88", "The balcony.");
         when(addressBookDao.getAddressBookList(MAC)).thenReturn(
                 new ArrayList<>(List.of(older, neverTouched, newer)));
         DeviceAddressBookServiceImpl service = new DeviceAddressBookServiceImpl(
@@ -530,8 +530,8 @@ class DeviceAddressBookServiceImplTest {
 
         List<DeviceAddressBookEntity> rows = service.getAddressBookList(MAC);
 
-        assertEquals(List.of("书房", "客厅", "阳台"), rows.stream().map(DeviceAddressBookEntity::getAlias).toList(),
-                "最近改过的应该排前面，没改过的排最后");
+        assertEquals(List.of("The study.", "Living room", "The balcony."), rows.stream().map(DeviceAddressBookEntity::getAlias).toList(),
+                "I think we've changed it recently.,I've never changed the last row.");
     }
 
 
@@ -561,7 +561,7 @@ class DeviceAddressBookServiceImplTest {
         when(sysParamsService.getValue("server.mqtt_manager_api", true)).thenReturn("127.0.0.1:1883");
         when(sysParamsService.getValue(Constant.SERVER_MQTT_SECRET, true)).thenReturn("gateway-key");
 
-        // 网关是真的 http 调用，桩掉它，否则测试会往 127.0.0.1:1883 真发请求
+        // The gateway is real. http Call,Put it down.,Or the test will go. 127.0.0.1:1883 That's a real request.
         AtomicReference<String> sentUrl = new AtomicReference<>();
         AtomicReference<String> sentBody = new AtomicReference<>();
         Map<String, Object> result;
@@ -578,7 +578,7 @@ class DeviceAddressBookServiceImplTest {
 
         assertEquals("success", result.get("status"));
         assertEquals("http://127.0.0.1:1883/api/call/request", sentUrl.get());
-        assertTrue(sentBody.get().contains("尾号为55的设备"),
-                "主叫方没登记也没起名时该退回尾号称呼：" + sentBody.get());
+        assertTrue(sentBody.get().contains("The tail number is55Equipment"),
+                "The main caller should return the last name when he's not registered or named.:" + sentBody.get());
     }
 }

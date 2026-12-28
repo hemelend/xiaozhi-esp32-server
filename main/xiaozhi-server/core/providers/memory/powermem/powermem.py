@@ -124,19 +124,19 @@ class MemoryProvider(MemoryProviderBase):
             if self.enable_user_profile:
                 from powermem import UserMemory
                 self.memory_client = UserMemory(config=powermem_config)
-                memory_mode = "UserMemory (用户画像模式)"
+                memory_mode = "UserMemory (User Image Mode)"
             else:
                 from powermem import AsyncMemory
                 self.memory_client = AsyncMemory(config=powermem_config)
-                memory_mode = "AsyncMemory (普通记忆模式)"
+                memory_mode = "AsyncMemory (Normal Memory Mode)"
 
             self.use_powermem = True
 
             logger.bind(tag=TAG).info(
                 f"PowerMem initialized successfully: mode={memory_mode}, "
                 f"database={powermem_config['vector_store']['provider']}, llm={powermem_config['llm']['provider']}, embedding={powermem_config['embedder']['provider']}"
-            )            
-            
+            )
+
         except ImportError as e:
             logger.bind(tag=TAG).error(
                 f"PowerMem not installed. Please install with: pip install powermem. Error: {e}"
@@ -251,7 +251,7 @@ class MemoryProvider(MemoryProviderBase):
             if self.enable_user_profile:
                 profile = await self.get_user_profile()
                 if profile:
-                    result_parts.append(f"【用户画像】\n{profile}")
+                    result_parts.append(f"【User Image】\n{profile}")
 
             # Search memories using PowerMem SDK
             if self.enable_user_profile:
@@ -308,7 +308,7 @@ class MemoryProvider(MemoryProviderBase):
                 # Extract only the formatted strings
                 if memories:
                     memories_str = "\n".join(f"- {memory[1]}" for memory in memories)
-                    result_parts.append(f"【相关记忆】\n{memories_str}")
+                    result_parts.append(f"【Relevant memory】\n{memories_str}")
 
             final_result = "\n\n".join(result_parts)
             logger.bind(tag=TAG).debug(f"Query results: {final_result}")

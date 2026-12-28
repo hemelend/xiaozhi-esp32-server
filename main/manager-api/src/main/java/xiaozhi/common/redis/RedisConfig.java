@@ -10,8 +10,8 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 import jakarta.annotation.Resource;
 
 /**
- * Redis配置
- * Copyright (c) 人人开源 All rights reserved.
+ * RedisConfigure
+ * Copyright (c) Everyone open. All rights reserved.
  * Website: https://www.renren.io
  */
 @Configuration

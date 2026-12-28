@@ -15,53 +15,53 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @TableName("ai_device")
-@Schema(description = "设备信息")
+@Schema(description = "Device information")
 public class DeviceEntity {
 
     @TableId(type = IdType.ASSIGN_UUID)
     @Schema(description = "ID")
     private String id;
 
-    @Schema(description = "关联用户ID")
+    @Schema(description = "Associated withUser ID")
     private Long userId;
 
-    @Schema(description = "MAC地址")
+    @Schema(description = "MACAddress")
     private String macAddress;
 
-    @Schema(description = "最后连接时间")
+    @Schema(description = "Last connected at")
     private Date lastConnectedAt;
 
-    @Schema(description = "自动更新开关(0关闭/1开启)")
+    @Schema(description = "Automatic update switch (0: disabled / 1: enabled)")
     private Integer autoUpdate;
 
-    @Schema(description = "设备硬件型号")
+    @Schema(description = "Device hardware model")
     private String board;
 
-    @Schema(description = "设备别名")
+    @Schema(description = "DeviceAlias")
     private String alias;
 
-    @Schema(description = "智能体ID")
+    @Schema(description = "AgentID")
     private String agentId;
 
-    @Schema(description = "固件版本号")
+    @Schema(description = "Firmware version")
     private String appVersion;
 
-    @Schema(description = "排序")
+    @Schema(description = "Sort")
     private Integer sort;
 
-    @Schema(description = "更新者")
+    @Schema(description = "Updated by")
     @TableField(fill = FieldFill.UPDATE)
     private Long updater;
 
-    @Schema(description = "更新时间")
+    @Schema(description = "Updated at")
     @TableField(fill = FieldFill.UPDATE)
     private Date updateDate;
 
-    @Schema(description = "创建者")
+    @Schema(description = "Created by")
     @TableField(fill = FieldFill.INSERT)
     private Long creator;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "Created at")
     @TableField(fill = FieldFill.INSERT)
     private Date createDate;
 }

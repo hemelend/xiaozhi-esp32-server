@@ -13,14 +13,14 @@ TAG = __name__
 
 
 class TextMessageHandlerRegistry:
-    """消息处理器注册表"""
+    """Message Processor Registration Form"""
 
     def __init__(self):
         self._handlers: Dict[str, TextMessageHandler] = {}
         self._register_default_handlers()
 
     def _register_default_handlers(self) -> None:
-        """注册默认的消息处理器"""
+        """Register Default Message Processor"""
         handlers = [
             HelloTextMessageHandler(),
             AbortTextMessageHandler(),
@@ -35,13 +35,13 @@ class TextMessageHandlerRegistry:
             self.register_handler(handler)
 
     def register_handler(self, handler: TextMessageHandler) -> None:
-        """注册消息处理器"""
+        """Register Message Processor"""
         self._handlers[handler.message_type.value] = handler
 
     def get_handler(self, message_type: str) -> Optional[TextMessageHandler]:
-        """获取消息处理器"""
+        """Get Message Processor"""
         return self._handlers.get(message_type)
 
     def get_supported_types(self) -> list:
-        """获取支持的消息类型"""
+        """Can not open message"""
         return list(self._handlers.keys())

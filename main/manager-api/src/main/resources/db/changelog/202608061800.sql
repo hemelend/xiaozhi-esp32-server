@@ -9,11 +9,11 @@ UPDATE `ai_model_config`
 SET `remark` = REPLACE(
     REPLACE(
         `remark`,
-        '开通Doubao-1.5-pro服务',
-        '开通 Doubao-Seed-2.0-Lite 服务'
+        'OpenDoubao-1.5-proService',
+        'Open Doubao-Seed-2.0-Lite Service'
     ),
-    '当前建议使用doubao-1-5-pro-32k-250115',
-    '当前建议使用 doubao-seed-2-0-lite-260215'
+    'CurrentRecommendeddoubao-1-5-pro-32k-250115',
+    'CurrentRecommended doubao-seed-2-0-lite-260215'
 )
 WHERE `id` = 'LLM_DoubaoLLM'
   AND (

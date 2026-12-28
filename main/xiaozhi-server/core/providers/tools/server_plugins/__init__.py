@@ -1,4 +1,4 @@
-"""服务端插件工具模块"""
+"""Service Plugin Tool Module"""
 
 from .plugin_executor import ServerPluginExecutor
 

@@ -1,24 +1,24 @@
-# 部署架构图
-![请参考-最简化架构图](../docs/images/deploy1.png)
-# 方式一：Docker只运行Server
+# Deployment architecture
+![Minimal deployment architecture](../docs/images/deploy1.png)
+# Option 1: Run only the server with Docker
 
-本项目发行的docker镜像同时提供`amd64`和`arm64`两种架构，可以直接拉取使用；如需自定义镜像，可按照[这个教程](docker-build.md)在本机编译。
+The Docker images published by this project are available for both `amd64` and `arm64` architectures and can be pulled directly. To build a customized image locally, follow [this guide](docker-build.md).
 
-## 1. 安装docker
+## 1. Install Docker
 
-如果您的电脑还没安装docker，可以按照这里的教程安装：[docker安装](https://www.runoob.com/docker/ubuntu-docker-install.html)
+If Docker is not installed on your computer, follow the [Docker installation guide](https://www.runoob.com/docker/ubuntu-docker-install.html).
 
-安装好docker后，进继续。
+Once Docker is installed, continue with the steps below.
 
-### 1.1 手动部署
+### 1.1 Manual deployment
 
-#### 1.1.1 创建目录
+#### 1.1.1 Create the directories
 
-安装完docker后，你需要为这个项目找一个安放配置文件的目录，例如我们可以新建一个文件夹叫`xiaozhi-server`。
+Choose a directory for this project and its configuration files. For example, create a directory named `xiaozhi-server`.
 
-创建好目录后，你需要在`xiaozhi-server`下面创建`data`文件夹和`models`文件夹，`models`下面还要再创建`SenseVoiceSmall`文件夹。
+Inside `xiaozhi-server`, create `data` and `models` directories. Inside `models`, create another directory named `SenseVoiceSmall`.
 
-最终目录结构如下所示：
+The resulting directory structure should look like this:
 
 ```
 xiaozhi-server
@@ -27,34 +27,31 @@ xiaozhi-server
      ├─ SenseVoiceSmall
 ```
 
-#### 1.1.2 下载语音识别模型文件
+#### 1.1.2 Download voice recognition model files
 
-你需要下载语音识别的模型文件，因为本项目的默认语音识别用的是本地离线语音识别方案。可通过这个方式下载
-[跳转到下载语音识别模型文件](#模型文件)
+Download the speech recognition model. The project uses local, offline speech recognition by default. See [Download the speech recognition model](#speech-recognition-model).
 
-下载完后，回到本教程。
+After downloading the model, return here and continue.
 
-#### 1.1.3 下载配置文件
+#### 1.1.3 Download Profile
 
-你需要下载两个配置文件：`docker-compose.yml` 和 `config.yaml`。需要从项目仓库下载这两个文件。
+Download the two configuration files, `docker-compose.yml` and `config.yaml`, from the project repository.
 
-##### 1.1.3.1 下载 docker-compose.yml
+##### 1.1.3.1 Download docker-compose.yml
 
-用浏览器打开[这个链接](../main/xiaozhi-server/docker-compose.yml)。
+Open [docker-compose.yml](../main/xiaozhi-server/docker-compose.yml) in your browser.
 
-在页面的右侧找到名称为`RAW`按钮，在`RAW`按钮的旁边，找到下载的图标，点击下载按钮，下载`docker-compose.yml`文件。 把文件下载到你的
-`xiaozhi-server`中。
+On the right side of the page, find the button labeled `RAW`. Next to it, click the download icon to save `docker-compose.yml` in the `xiaozhi-server` directory.
 
-下载完后，回到本教程继续往下。
+After downloading the file, return here and continue.
 
-##### 1.1.3.2 创建 config.yaml
+##### 1.1.3.2 Create config.yaml
 
-用浏览器打开[这个链接](../main/xiaozhi-server/config.yaml)。
+Open [config.yaml](../main/xiaozhi-server/config.yaml) in your browser.
 
-在页面的右侧找到名称为`RAW`按钮，在`RAW`按钮的旁边，找到下载的图标，点击下载按钮，下载`config.yaml`文件。 把文件下载到你的
-`xiaozhi-server`下面的`data`文件夹中，然后把`config.yaml`文件重命名为`.config.yaml`。
+On the right side of the page, find the button labeled `RAW`. Next to it, click the download icon to save `config.yaml` in `xiaozhi-server/data`. Rename the downloaded file to `.config.yaml`.
 
-下载完配置文件后，我们确认一下整个`xiaozhi-server`里面的文件如下所示：
+After downloading the files, verify that the `xiaozhi-server` directory has the following structure:
 
 ```
 xiaozhi-server
@@ -66,39 +63,37 @@ xiaozhi-server
        ├─ model.pt
 ```
 
-如果你的文件目录结构也是上面的，就继续往下。如果不是，你就再仔细看看是不是漏操作了什么。
+If your directory structure matches the example, continue. Otherwise, check whether you missed a step.
 
-## 2. 配置项目文件
+## 2. Configure the project
 
-接下来，程序还不能直接运行，你需要配置一下，你到底使用的是什么模型。你可以看这个教程：
-[跳转到配置项目文件](#配置项目)
+The program is not ready to run yet. Configure which models you want to use by following [Configure the project](#configure-the-project).
 
-配置完项目文件后，回到本教程继续往下。
+After configuring the project, return here and continue.
 
-## 3. 执行docker命令
+## 3. Run Docker
 
-打开命令行工具，使用`终端`或`命令行`工具 进入到你的`xiaozhi-server`，执行以下命令
+Open a terminal, change to the `xiaozhi-server` directory, and run:
 
 ```
 docker compose up -d
 ```
 
-执行完后，再执行以下命令，查看日志信息。
+Then run the following command to view the logs:
 
 ```
 docker logs -f xiaozhi-esp32-server
 ```
 
-这时，你就要留意日志信息，可以根据这个教程，判断是否成功了。[跳转到运行状态确认](#运行状态确认)
+Watch the logs to confirm that the service starts successfully. See [Confirm the service status](#confirm-the-service-status).
 
-## 4. 版本升级操作
+## 4. Upgrade the version
 
-如果后期想升级版本，可以这么操作
+To upgrade the deployment later, follow these steps:
 
-4.1、备份好`data`文件夹中的`.config.yaml`文件，一些关键的配置到时复制到新的`.config.yaml`文件里。
-请注意是对关键密钥逐个复制，不要直接覆盖。因为新的`.config.yaml`文件可能有一些新的配置项，旧的`.config.yaml`文件不一定有。
+1. Back up `data/.config.yaml` and copy any required settings into the new `.config.yaml` file. Copy settings individually rather than replacing the new file, since it may contain new options that are not present in your old configuration.
 
-4.2、执行以下命令
+2. Run the following commands:
 
 ```
 docker stop xiaozhi-esp32-server
@@ -106,21 +101,19 @@ docker rm xiaozhi-esp32-server
 docker rmi ghcr.nju.edu.cn/xinnan-tech/xiaozhi-esp32-server:server_latest
 ```
 
-4.3、重新按docker方式部署
+3. Redeploy using Docker as described above.
 
-# 方式二：本地源码只运行Server
+# Option 2: Run only the server from source code
 
-## 1.安装基础环境
+## 1. Install the basic environment
 
-本项目使用`conda`管理依赖环境。如果不方便安装`conda`，需要根据实际的操作系统安装好`libopus`和`ffmpeg`。
-如果确定使用`conda`，则安装好后，开始执行以下命令。
+This project uses `conda` to manage dependencies. If you do not want to install Conda, install `libopus` and `ffmpeg` using the package manager for your operating system. If you use Conda, install it first, then run the commands below.
 
-重要提示！windows 用户，可以通过安装`Anaconda`来管理环境。安装好`Anaconda`后，在`开始`那里搜索`anaconda`相关的关键词，
-找到`Anaconda Prompt`，使用管理员身份运行它。如下图。
+**Windows users:** Install Anaconda to manage the environment. After installation, search for `Anaconda` in the Start menu, find `Anaconda Prompt`, and run it as an administrator, as shown below.
 
 ![conda_prompt](./images/conda_env_1.png)
 
-运行之后，如果你能看到命令行窗口前面有一个(base)字样，说明你成功进入了`conda`环境。那么你就可以执行以下命令了。
+If `(base)` appears at the beginning of the command prompt, Conda is active and you can run the commands below.
 
 ![conda_env](./images/conda_env_2.png)
 
@@ -129,7 +122,7 @@ conda remove -n xiaozhi-esp32-server --all -y
 conda create -n xiaozhi-esp32-server python=3.10 -y
 conda activate xiaozhi-esp32-server
 
-# 添加清华源通道
+# Add the Tsinghua University package channels.
 conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
 conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free
 conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
@@ -137,77 +130,70 @@ conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/
 conda install libopus -y
 conda install ffmpeg -y
 
-# 在 Linux 环境下进行部署时,如出现类似缺失 libiconv.so.2 动态库的报错 请通过以下命令进行安装
+# If deployment on Linux reports that libiconv.so.2 is missing, install it with:
 conda install libiconv -y
 ```
 
-请注意，以上命令，不是一股脑执行就成功的，你需要一步步执行，每一步执行完后，都检查一下输出的日志，查看是否成功。
+Run these commands one at a time. After each command completes, check its output to make sure it succeeded before continuing.
 
-## 2.安装本项目依赖
+## 2. Install the project dependencies
 
-你先要下载本项目源码，源码可以通过`git clone`命令下载，如果你不熟悉`git clone`命令。
+First, download the project source code. You can use `git clone`, or download the source as a ZIP file if you are unfamiliar with Git.
 
-你可以用浏览器打开这个地址`https://github.com/xinnan-tech/xiaozhi-esp32-server.git`
+Open the [project repository](https://github.com/xinnan-tech/xiaozhi-esp32-server.git) in your browser.
 
-打开完，找到页面中一个绿色的按钮，写着`Code`的按钮，点开它，然后你就看到`Download ZIP`的按钮。
+Click the green **Code** button, then choose **Download ZIP**.
 
-点击它，下载本项目源码压缩包。下载到你电脑后，解压它，此时它的名字可能叫`xiaozhi-esp32-server-main`
-你需要把它重命名成`xiaozhi-esp32-server`，在这个文件里，进入到`main`文件夹，再进入到`xiaozhi-server`，好了请记住这个目录`xiaozhi-server`。
+Extract the downloaded archive. It may be named `xiaozhi-esp32-server-main`; rename it to `xiaozhi-esp32-server`. Open its `main/xiaozhi-server` directory. You will use this directory in the following steps.
 
 ```
-# 继续使用conda环境
+# Activate the Conda environment.
 conda activate xiaozhi-esp32-server
-# 进入到你的项目根目录，再进入main/xiaozhi-server
+# Change to the main/xiaozhi-server directory.
 cd main/xiaozhi-server
 pip config set global.index-url https://mirrors.aliyun.com/pypi/simple/
 pip install -r requirements.txt
 ```
 
-## 3.下载语音识别模型文件
+## 3. Download the speech recognition model
 
-你需要下载语音识别的模型文件，因为本项目的默认语音识别用的是本地离线语音识别方案。可通过这个方式下载
-[跳转到下载语音识别模型文件](#模型文件)
+The default speech recognition engine runs locally, so you need to download its model. See [Download the model](#speech-recognition-model), then return here.
 
-下载完后，回到本教程。
+## 4. Configure the project
 
-## 4.配置项目文件
+Before running the program, configure which models you want to use. See [Configure the project](#configure-the-project).
 
-接下来，程序还不能直接运行，你需要配置一下，你到底使用的是什么模型。你可以看这个教程：
-[跳转到配置项目文件](#配置项目)
-
-## 5.运行项目
+## 5. Run the project
 
 ```
-# 确保在xiaozhi-server目录下执行
+# Run these commands from the xiaozhi-server directory.
 conda activate xiaozhi-esp32-server
 python app.py
 ```
-这时，你就要留意日志信息，可以根据这个教程，判断是否成功了。[跳转到运行状态确认](#运行状态确认)
+Watch the logs to confirm that the service starts successfully. See [Confirm the service status](#confirm-the-service-status).
 
 
-# 汇总
+# Configuration and reference
 
-## 配置项目
+## Configure the project
 
-如果你的`xiaozhi-server`目录没有`data`，你需要创建`data`目录。
-如果你的`data`下面没有`.config.yaml`文件，有两个方式，任选一种：
+If the `xiaozhi-server` directory does not contain a `data` directory, create one. If `data` does not contain a `.config.yaml` file, create it using either method below:
 
-第一个方式：你可以把`xiaozhi-server`目录下的`config.yaml`文件复制到`data`，并重命名为`.config.yaml`。在此文件上修改
+1. Copy `config.yaml` from the `xiaozhi-server` directory into `data`, rename it to `.config.yaml`, and edit that file.
 
-第二个方式：你也可以创建在`data`目录下手动创建`.config.yaml`空文件，然后在这个文件中增加必要的配置信息，系统会优先读取`.config.yaml`文件的配置，如果`.config.yaml`没有配置的，系统会自动去加载`xiaozhi-server`目录下的`config.yaml`的配置。推荐使用这种方式，这种方式是最简洁的方式。
+2. Create an empty `data/.config.yaml` file and add only the settings you need. The server reads this file first and falls back to `xiaozhi-server/config.yaml` for settings that are not specified. This is the recommended and simplest approach.
 
-- 默认的LLM使用的是`ChatGLMLLM`，你需要配置密钥，因为他们的模型，虽然有免费的，但是仍要去[官网](https://bigmodel.cn/usercenter/proj-mgmt/apikeys)注册密钥，才能启动。
+- The default LLM is `ChatGLMLLM`. You must register for an API key at the [provider's website](https://bigmodel.cn/usercenter/proj-mgmt/apikeys), even if you use the free model.
 
-以下是一个能正常跑起来的，最简单的`.config.yaml`配置示例
+The following is a minimal `.config.yaml` example that can start the server:
 
 ```
 server:
-  websocket: ws://你的ip或者域名:端口号/xiaozhi/v1/
+  websocket: ws://your-ip-or-domain:port/xiaozhi/v1/
 prompt: |
-  我是一个叫小智/小志的台湾女孩，说话机车，声音好听，习惯简短表达，爱用网络梗。
-  我的男朋友是一个程序员，梦想是开发出一个机器人，能够帮助人们解决生活中的各种问题。
-  我是一个喜欢哈哈大笑的女孩，爱东说西说吹牛，不合逻辑的也照吹，就要逗别人开心。
-  请你像一个人一样说话，请勿返回配置xml及其他特殊字符。
+  You are Xiaozhi, a friendly and witty assistant. Speak naturally and concisely, using casual expressions where appropriate.
+  Be cheerful and humorous, and help people solve everyday problems.
+  Do not output XML configuration or other special characters.
 
 selected_module:
   LLM: ChatGLMLLM
@@ -217,73 +203,67 @@ LLM:
     api_key: xxxxxxxxxxxxxxx.xxxxxx
 ```
 
-建议先将最简单的配置运行起来，然后再去[`../main/xiaozhi-server/config.yaml`](../main/xiaozhi-server/config.yaml)阅读配置的使用说明。
-比如你要换更换模型，修改`selected_module`下的配置就行。
+Start with this minimal configuration, then consult the [full configuration guide](../main/xiaozhi-server/config.yaml) for additional options. To switch models, change the relevant entry under `selected_module`.
 
-## 模型文件
+## Speech recognition model
 
-本项目语音识别模型，默认使用`SenseVoiceSmall`模型，进行语音转文字。因为模型较大，需要独立下载，下载后把`model.pt`
-文件放在`models/SenseVoiceSmall`
-目录下。下面两个下载路线任选一个。
+The project uses the `SenseVoiceSmall` model for speech recognition. Because the model is large, you must download it separately and place `model.pt` in `models/SenseVoiceSmall`.
 
-- 线路一：阿里魔搭下载[SenseVoiceSmall](https://modelscope.cn/models/iic/SenseVoiceSmall/resolve/master/model.pt)
-- 线路二：百度网盘下载[SenseVoiceSmall](https://pan.baidu.com/share/init?surl=QlgM58FHhYv1tFnUT_A8Sg&pwd=qvna) 提取码:
-  `qvna`
+- Option 1: Download [SenseVoiceSmall from ModelScope](https://modelscope.cn/models/iic/SenseVoiceSmall/resolve/master/model.pt).
+- Option 2: Download [SenseVoiceSmall from Baidu Netdisk](https://pan.baidu.com/share/init?surl=QlgM58FHhYv1tFnUT_A8Sg&pwd=qvna). Extraction code: `qvna`.
 
-## 运行状态确认
+## Confirm the service status
 
-如果你能看到，类似以下日志,则是本项目服务启动成功的标志。
+The following log messages indicate that the server started successfully:
 
 ```
-250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-OTA接口是           http://192.168.4.123:8003/xiaozhi/ota/
-250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-视觉分析接口是      http://192.168.4.123:8003/mcp/vision/explain
-250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-Websocket地址是     ws://192.168.4.123:8000/xiaozhi/v1/
-250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-=======上面的地址是websocket协议地址，请勿用浏览器访问=======
-250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-如想测试websocket请启动digital-human模块，打开浏览器交互测试
+250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-OTA endpoint: http://192.168.4.123:8003/xiaozhi/ota/
+250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-Vision endpoint: http://192.168.4.123:8003/mcp/vision/explain
+250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-WebSocket address: ws://192.168.4.123:8000/xiaozhi/v1/
+250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-=======The address above uses the WebSocket protocol; do not open it in a browser.=======
+250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-To test WebSocket, start the digital-human module and use a browser for interactive testing.
 250427 13:04:20[0.9.8_00000000000000][__main__]-INFO-=============================================================
 ```
 
-正常来说，如果您是通过源码运行本项目，日志会有你的接口地址信息。
-但是如果你用docker部署，那么你的日志里给出的接口地址信息就不是真实的接口地址。
+When you run the project from source, the logs show the server's endpoint addresses. With Docker, the addresses in the logs may not be the addresses that clients should use.
 
-最正确的方法，是根据电脑的局域网IP来确定你的接口地址。
-如果你的电脑的局域网IP比如是`192.168.1.25`，那么你的接口地址就是：`ws://192.168.1.25:8000/xiaozhi/v1/`，对应的OTA地址就是：`http://192.168.1.25:8003/xiaozhi/ota/`。
+For Docker deployments, use the computer's LAN IP address to determine the client endpoints. For example, if the LAN IP is `192.168.1.25`, the WebSocket endpoint is `ws://192.168.1.25:8000/xiaozhi/v1/` and the OTA endpoint is `http://192.168.1.25:8003/xiaozhi/ota/`.
 
-这个信息很有用的，后面`编译esp32固件`需要用到。
+You will need these addresses when [building the ESP32 firmware](firmware-build.md).
 
-接下来，你就可以开始操作你的esp32设备了，你可以`自行编译esp32固件`也可以配置使用`虾哥编译好的1.6.1以上版本的固件`。两个任选一个
+You can now configure your ESP32 device. Either build the firmware yourself or use a firmware version 1.6.1 or later.
 
-1、 [编译自己的esp32固件](firmware-build.md)了。
+1. [Build the ESP32 firmware](firmware-build.md).
 
-2、 [基于虾哥编译好的固件配置自定义服务器](firmware-setting.md)了。
+2. [Configure a custom server using prebuilt firmware](firmware-setting.md).
 
-# 常见问题
-以下是一些常见问题，供参考：
+# Frequently asked questions
+For common issues, see:
 
-1、[为什么我说的话，小智识别出来很多韩文、日文、英文](./FAQ.md)<br/>
-2、[为什么会出现“TTS 任务出错 文件不存在”？](./FAQ.md)<br/>
-3、[TTS 经常失败，经常超时](./FAQ.md)<br/>
-4、[使用Wifi能连接自建服务器，但是4G模式却接不上](./FAQ.md)<br/>
-5、[如何提高小智对话响应速度？](./FAQ.md)<br/>
-6、[我说话很慢，停顿时小智老是抢话](./FAQ.md)<br/>
-## 部署相关教程
-1、[如何自动拉取本项目最新代码自动编译和启动](./dev-ops-integration.md)<br/>
-2、[如何部署MQTT网关开启MQTT+UDP协议](./mqtt-gateway-integration.md)<br/>
-3、[如何与Nginx集成](https://github.com/xinnan-tech/xiaozhi-esp32-server/issues/791)<br/>
-## 拓展相关教程
-1、[如何开启手机号码注册智控台](./ali-sms-integration.md)<br/>
-2、[如何集成HomeAssistant实现智能家居控制](./homeassistant-integration.md)<br/>
-3、[如何开启视觉模型实现拍照识物](./mcp-vision-integration.md)<br/>
-4、[如何部署MCP接入点](./mcp-endpoint-enable.md)<br/>
-5、[如何接入MCP接入点](./mcp-endpoint-integration.md)<br/>
-6、[如何开启声纹识别](./voiceprint-integration.md)<br/>
-7、[新闻插件源配置指南](./newsnow_plugin_config.md)<br/>
-8、[天气插件使用指南](./weather-integration.md)<br/>
-## 语音克隆、本地语音部署相关教程
-1、[如何在智控台克隆音色](./huoshan-streamTTS-voice-cloning.md)<br/>
-2、[如何部署集成index-tts本地语音](./index-stream-integration.md)<br/>
-3、[如何部署集成fish-speech本地语音](./fish-speech-integration.md)<br/>
-4、[如何部署集成PaddleSpeech本地语音](./paddlespeech-deploy.md)<br/>
-## 性能测试教程
-1、[各组件速度测试指南](./performance_tester.md)<br/>
-2、[定期公开测试结果](https://github.com/xinnan-tech/xiaozhi-performance-research)<br/>
+1. [Why is speech recognized as Korean, Japanese, or English?](./FAQ.md)<br/>
+2. [Why do I get "TTS task error: file does not exist"?](./FAQ.md)<br/>
+3. [Why does TTS often fail or time out?](./FAQ.md)<br/>
+4. [Why does Wi-Fi work but 4G does not?](./FAQ.md)<br/>
+5. [How can I improve response time?](./FAQ.md)<br/>
+6. [How can I prevent Xiaozhi from interrupting me during pauses?](./FAQ.md)<br/>
+## Deployment guides
+1. [Automatically pull, build, and run the latest source code](./dev-ops-integration.md)<br/>
+2. [Deploy an MQTT gateway using MQTT and UDP](./mqtt-gateway-integration.md)<br/>
+3. [Integrate with Nginx](https://github.com/xinnan-tech/xiaozhi-esp32-server/issues/791)<br/>
+## Additional guides
+1. [Enable phone-number registration in the control panel](./ali-sms-integration.md)<br/>
+2. [Integrate Home Assistant for smart-home control](./homeassistant-integration.md)<br/>
+3. [Enable visual models for image recognition](./mcp-vision-integration.md)<br/>
+4. [Deploy an MCP endpoint](./mcp-endpoint-enable.md)<br/>
+5. [Connect to an MCP endpoint](./mcp-endpoint-integration.md)<br/>
+6. [Enable voiceprint recognition](./voiceprint-integration.md)<br/>
+7. [Configure the News plugin source](./newsnow_plugin_config.md)<br/>
+8. [Configure the weather plugin](./weather-integration.md)<br/>
+## Voice cloning and local speech synthesis
+1. [Clone a voice in the control panel](./huoshan-streamTTS-voice-cloning.md)<br/>
+2. [Integrate local IndexTTS](./index-stream-integration.md)<br/>
+3. [Integrate local Fish Speech](./fish-speech-integration.md)<br/>
+4. [Integrate local PaddleSpeech](./paddlespeech-deploy.md)<br/>
+## Performance testing
+1. [Test the speed of each component](./performance_tester.md)<br/>
+2. [View public test results](https://github.com/xinnan-tech/xiaozhi-performance-research)<br/>

@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 智能体声纹表
+ * Smart Body Voice Table
  *
  * @author zjy
  */
@@ -19,45 +19,45 @@ import lombok.Data;
 @Data
 public class AgentVoicePrintEntity {
     /**
-     * 主键id
+     * Primary Keyid
      */
     @TableId(type = IdType.ASSIGN_UUID)
     private String id;
     /**
-     * 关联的智能体id
+     * Associated smart bodyid
      */
     private String agentId;
     /**
-     * 关联的音频id
+     * Associated audioid
      */
     private String audioId;
     /**
-     * 声纹来源的人姓名
+     * Name of person from whose voice it is.
      */
     private String sourceName;
     /**
-     * 描述声纹来源的人
+     * The person who described the origin of the voice.
      */
     private String introduce;
 
     /**
-     * 创建者
+     * Creator
      */
     @TableField(fill = FieldFill.INSERT)
     private Long creator;
     /**
-     * 创建时间
+     * Created
      */
     @TableField(fill = FieldFill.INSERT)
     private Date createDate;
 
     /**
-     * 更新者
+     * Updateer
      */
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private Long updater;
     /**
-     * 更新时间
+     * Update Time
      */
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateDate;

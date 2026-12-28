@@ -1,4 +1,4 @@
-"""设备端MCP客户端定义"""
+"""Device EndMCPClient Definition"""
 
 import asyncio
 from concurrent.futures import Future
@@ -10,7 +10,7 @@ logger = setup_logging()
 
 
 class MCPClient:
-    """设备端MCP客户端，用于管理MCP状态和工具"""
+    """Device EndMCPClient, for managementMCPStatus and Tools"""
 
     def __init__(self):
         self.tools = {}  # sanitized_name -> tool_data

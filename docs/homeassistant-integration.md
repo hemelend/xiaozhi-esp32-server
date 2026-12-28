@@ -1,210 +1,226 @@
-# 小智ESP32-开源服务端与HomeAssistant集成指南
+# Xiaozhi ESP32: Home Assistant Integration
 
 [TOC]
 
 -----
 
-## 简介
+## Introduction
 
-本文档将指导您如何将ESP32设备与HomeAssistant进行集成。
+This guide explains how to connect Xiaozhi ESP32 devices to Home Assistant.
 
-## 前提条件
+## Prerequisites
 
-- 已安装并配置好`HomeAssistant`
-- 本次我选择的模型是：免费的ChatGLM，它支持functioncall函数调用
+- Home Assistant is installed and configured.
+- The selected model supports function calling. This example uses the free ChatGLM model.
 
-## 开始前的操作（必要）
+## Before you start
 
-### 1. 获取HA的网络网络地址信息
+### 1. Find the Home Assistant address
 
-请访问你Home Assistant的网络地址，例如，我的HA的地址是192.168.4.7，端口则是默认的8123，则在浏览器打开
+Open the Home Assistant web interface. For example, the HA address in this guide is `192.168.4.7`, using the default port `8123`:
 
-```
+```text
 http://192.168.4.7:8123
 ```
 
-> 手动查询 HA 的 IP 地址方法**（仅限小智esp32-server和HA部署在同一个网络设备[例如同一个wifi]下）**：
->
-> 1. 进入 Home Assistant（前端）。
->
-> 2. 点击左下角 **设置（Settings）** → **系统（System）** → **网络（Network）**。
->
-> 3. 滑到最底部`Home Assistant 网址(Home Assistant website)`区域，在`本地网络(local network)`中，点击`眼睛`按钮，可以看到当前使用的 IP 地址（如 `192.168.1.10`）和网络接口。点击`复制连接(copy link)`可以直接复制。
->
->    ![image-20250504051716417](images/image-ha-integration-01.png)
+To find the local HA address when both xiaozhi-esp32-server and Home Assistant are on the same local network:
 
-或，您已经设置了直接可以访问的Home Assistant的OAuth地址，您也可以在浏览器内直接访问
+1. Open the Home Assistant frontend.
+2. Click **Settings** → **System** → **Network** in the lower-left area.
+3. Scroll to **Home Assistant website**.
+4. In **Local Network**, click the eye icon to reveal the IP address and network interface, or click **Copy link** to copy the address.
 
-```
+![image-20250504051716417](images/image-ha-integration-01.png)
+
+If you use a public Home Assistant address or `homeassistant.local`, you can also open it directly:
+
+```text
 http://homeassistant.local:8123
 ```
 
-### 2. 登录`Home Assistant`拿到开发密钥
+### 2. Create a Home Assistant access token
 
-登录`HomeAssistant`，点击`左下角头像 -> 个人`，切换`安全`导航栏，划到底部`长期访问令牌`生成api_key，并复制保存，后续的方法都需要使用这个api key且仅出现一次（小tips: 您可以保存生成的二维码图像，后续可以扫描二维码再此提取api key）。
+1. Sign in to Home Assistant.
+2. Click **Profile** in the lower-left menu.
+3. Open **Security** in the navigation bar.
+4. Scroll to **Long-Lived Access Tokens**.
+5. Create and copy a token. This value is shown only once.
 
-## 方法1：小智社区共建的HA调用功能
+## Method 1: Use the Xiaozhi community Home Assistant function
 
-### 功能描述
+### Behavior
 
-- 如您后续需要增加新的设备，该方法需要手动重启`xiaozhi-esp32-server服务端`以此更新设备信息**（重要**）。
+- After adding or changing devices in Home Assistant, restart `xiaozhi-esp32-server` to refresh the device list.
+- Configure the **Xiaomi Home** integration and import Xiaomi devices into Home Assistant.
+- Keep the xiaozhi-esp32-server control panel running.
+- In this example, the control panel and Home Assistant run on the same machine. The control panel is available at:
 
-- 需要您确保已经在HomeAssistant中集成`Xiaomi Home`，并将米家的设备导入进`HomeAssistant`。
-
-- 需要您确保`xiaozhi-esp32-server智控台`能正常使用。
-
-- 我的`xiaozhi-esp32-server智控台`和`HomeAssistant`部署在同一台机器的另一个端口，版本是`0.3.10`
-
-  ```
+  ```text
   http://192.168.4.7:8002
   ```
 
+### Configuration
 
-### 配置步骤
+#### 1. Build the entity list
 
-#### 1. 登录`HomeAssistant`整理需要控制的设备清单
+1. Sign in to Home Assistant.
+2. Open **Settings** → **Devices & services**.
+3. Open **Entities**.
+4. Search for the switches or devices you want to control.
+5. Open an entity and test its on/off control to verify that it works.
+6. Open the entity settings and copy its **Entity ID**.
 
-登录`HomeAssistant`，点击`左下角的设置`，然后进入`设备与服务`，再点击顶部的`实体`。
+Use one row per entity:
 
-然后在实体中搜索你相关控制的开关，结果出来后，在列表中，点击其中一个结果，这是会出现一个开关的界面。
-
-在开关的界面，我们尝试点击开关，看看是否会随着我们的点击开/关。如果能操作，说明是正常联网的。
-
-接着在开关面板找到设置按钮，点击后，可以查看这个开关的`实体标识符`。
-
-我们打开一个记事本，按照这样格式整理一条数据：
-
-位置+英文逗号+设备名称+英文逗号+`实体标识符`+英文分号
-
-例如，我在公司，我有一个玩具灯，他的标识符是switch.cuco_cn_460494544_cp1_on_p_2_1，那么就这个写这一条数据
-
-```
-公司,玩具灯,switch.cuco_cn_460494544_cp1_on_p_2_1;
+```text
+Location,Device name,entity_id;
 ```
 
-当然最后我可能要操作两个灯，我的最终的结果是：
+For example:
 
+```text
+Office,Toy lamp,switch.cuco_cn_460494544_cp1_on_p_2_1;
 ```
-公司,玩具灯,switch.cuco_cn_460494544_cp1_on_p_2_1;
-公司,台灯,switch.iot_cn_831898993_socn1_on_p_2_1;
+
+The location and device names are sample labels. Replace them with names that match how you refer to your devices.
+
+For multiple devices:
+
+```text
+Office,Toy lamp,switch.cuco_cn_460494544_cp1_on_p_2_1;
+Office,Desk lamp,switch.iot_cn_831898993_socn1_on_p_2_1;
 ```
 
-这段字符，我们称为“设备清单字符”需要保存好，等一下有用。
+The entity IDs must remain exact. Save this complete device-list string because it is used in the next step.
 
-#### 2. 登录`智控台`
+#### 2. Configure the control panel
 
-![image-20250504051716417](images/image-ha-integration-06.png)
+1. Sign in to the control panel with an administrator account.
+2. Open **Agent Management**, select an agent, and click **Configure Roles**.
+3. Set intent recognition to **External Large Model** or **Large Model Autonomous Function Call**.
+4. Click **Edit Functions** on the right.
+5. In **Function Management**, enable:
+   - **Home Assistant device status query**
+   - **Home Assistant device status modification**
+6. Configure the selected functions with:
+   - The Home Assistant address
+   - The long-lived access token
+   - The device-list string created above
+7. Save the function configuration and agent configuration.
+8. Restart or reinitialize the device, then test it.
 
-使用管理员账号，登录`智控台`。在`智能体管理`，找到你的智能体，再点击`配置角色`。
+Example voice command:
 
-将意图识别设置成`外挂的大模型意图识别`或`大模型自主函数调用`。这时你会看到右侧有一个`编辑功能`。点击`编辑功能`按钮，会弹出`功能管理`的框。
+```text
+Turn on the XXX light
+```
 
-在`功能管理`的框里，你需要勾选`HomeAssistant设备状态查询`和`HomeAssistant设备状态修改`。
+## Method 2: Use Home Assistant as an LLM tool
 
-勾选后，在`已选功能`点击`HomeAssistant设备状态查询`，然后在`参数配置`里配置你的`HomeAssistant`地址、密钥、设备清单字符。
+### Behavior
 
-编辑好后，点击`保存配置`，这时`功能管理`的框会隐藏，这时你再点击保存智能体配置。
+This method transfers intent recognition to Home Assistant rather than handling function calls in the open-source environment. It uses Home Assistant's original operations and Xiaozhi's conversational ability.
 
-保存成功后，即可唤醒设备操作。
+To use open-source function-calling plugins and select from multiple supported LLM providers, use [Method 3](#method-3-use-the-home-assistant-mcp-service-recommended).
 
-#### 3. 唤醒设备进行控制
+### Configuration
 
-尝试和esp32说，“打开XXX灯”
+#### 1. Configure a Home Assistant voice assistant
 
-## 方法2：小智将Home Assistant的语音助手作为LLM工具
+Create or configure a voice assistant or a large-model tool in Home Assistant.
 
-### 功能描述
+#### 2. Obtain the conversation agent ID
 
-- 该方法有一个比较严重的缺点——**该方法无法使用小智开源生态的function_call插件功能的能力**，因为使用Home Assistant作为小智的LLM工具会将意图识别能力转让给Home Assistant。但是**这个方法是能体验到原生的Home Assistant操作功能，且小智的聊天能力不变**。如实在介意可以使用同样是Home Assistant支持的[方法3](##方法3：使用Home Assistant的MCP服务（推荐）)，能够最大程度体验到Home Assistant的功能。
-
-### 配置步骤：
-
-#### 1. 配置Home Assistant的大模型语音助手。
-
-**需要您提前配置好Home Assistant的语音助手或大模型工具。**
-
-#### 2. 获取Home Assistant的语言助手的Agent ID.
-
-1. 进入Home Assistant页面内。左侧点击`开发者助手`。
-2. 在打开的`开发者助手`内，点击`动作`选项卡（如图示操作1），在页面内的选项栏`动作`中，找到或输入`conversation.process（对话-处理）`并选择`对话（conversation）: 处理`（如图示操作2）。
+1. Open Home Assistant.
+2. Click **Developer Tools**.
+3. Open **Actions**.
+4. Find or enter `conversation.process` and select **Conversation: Process**.
 
 ![image-20250504043539343](images/image-ha-integration-02.png)
 
-3. 在页面内勾选`代理(agent)`选项，在变成常亮的`对话代理(conversation agent)`内选择您步骤一配置好的语音助手名称，如图示，我这边配置好的是`ZhipuAi`并选择。
+5. In **Agent**, select the voice assistant configured in step 1.
 
 ![image-20250504043854760](images/image-ha-integration-03.png)
 
-4. 选中后，点击表单左下方的`进入YAML模式`。
+6. Switch to **YAML mode** in the lower-left corner.
 
 ![image-20250504043951126](images/image-ha-integration-04.png)
 
-5. 复制其中的agent-id的值，例如图示中我的是`01JP2DYMBDF7F4ZA2DMCF2AGX2`(仅供参考)。
+7. Copy the `agent_id` value, for example:
 
-![image-20250504044046466](images/image-ha-integration-05.png)
+```text
+01JP2DYMBDF7F4ZA2DMCF2AGX2
+```
 
-6. 切换到小智开源服务端`xiaozhi-esp32-server`的`config.yaml`文件内，在LLM配置中，找到Home Assistant，设置您的Home Assistant的网络地址，Api key和刚刚查询到的agent_id。
-7. 修改`config.yaml`文件内的`selected_module`属性的`LLM`为`HomeAssistant`，`Intent`为`nointent`。
-8. 重启小智开源服务端`xiaozhi-esp32-server`即可正常使用。
+#### 3. Configure xiaozhi-esp32-server
 
-## 方法3：使用Home Assistant的MCP服务（推荐）
+Edit `xiaozhi-esp32-server/data/.config.yaml`:
 
-### 功能描述
+1. Under the `LLM` configuration, find `Home Assistant`.
+2. Set the Home Assistant address, API key, and `agent_id`.
+3. Set `selected_module.LLM` to `HomeAssistant`.
+4. Set `selected_module.Intent` to `nointent`.
+5. Restart `xiaozhi-esp32-server`.
 
-- 需要您提前在Home Assistant内集成并安装好HA集成——[Model Context Protocol Server](https://www.home-assistant.io/integrations/mcp_server/)。
+## Method 3: Use the Home Assistant MCP service (recommended)
 
-- 这个方法与方法2都是HA官方提供的解决方法，与方法2不同的是，您可以正常使用小智开源服务端`xiaozhi-esp32-server`的开源共建的插件，同时允许您随意使用任何一个支持function_call功能的LLM大模型。
+### Behavior
 
-### 配置步骤
+Before using this method, install the [Model Context Protocol Server](https://www.home-assistant.io/integrations/mcp_server/) integration in Home Assistant.
 
-#### 1. 安装Home Assistant的MCP服务集成。
+This method enables xiaozhi-esp32-server plugins and allows the open-source service to use any LLM that supports function calling.
 
-集成官方网址——[Model Context Protocol Server](https://www.home-assistant.io/integrations/mcp_server/)。。
+### Configuration
 
-或跟随以下手动操作。
+#### 1. Install the Home Assistant MCP service integration
 
-> - 前往Home Assistant页面的**[设置 > 设备和服务（Settings > Devices & Services.）](https://my.home-assistant.io/redirect/integrations)**。
->
-> - 在右下角，选择 **[添加集成（Add Integration）](https://my.home-assistant.io/redirect/config_flow_start?domain=mcp_server)**按钮。
->
-> - 从列表中选择**模型上下文协议服务器（Model Context Protocol Server）**。
->
-> - 按照屏幕上的说明完成设置。
+Visit [Model Context Protocol Server](https://www.home-assistant.io/integrations/mcp_server/) for the official integration instructions.
 
-#### 2. 配置小智开源服务端MCP配置信息
+To add it manually:
 
+1. Open **Settings** → **Devices & Services**.
+2. Click **Add Integration**.
+3. Search for **Model Context Protocol Server**.
+4. Complete the setup using the prompts.
 
-进入`data`目录，找到`.mcp_server_settings.json`文件。
+#### 2. Configure the MCP server settings
 
-如果你的`data`目录下没有`.mcp_server_settings.json`文件，
-- 请把在`xiaozhi-server`文件夹根目录的`mcp_server_settings.json`文件复制到`data`目录下，并重命名为`.mcp_server_settings.json`
-- 或[下载这个文件](https://github.com/xinnan-tech/xiaozhi-esp32-server/blob/main/main/xiaozhi-server/mcp_server_settings.json)，下载到`data`目录下，并重命名为`.mcp_server_settings.json`
+Open `xiaozhi-server/data/.mcp_server_settings.json`.
 
+If this file does not exist:
 
-修改`"mcpServers"`里的这部分的内容：
+- Copy `xiaozhi-server/mcp_server_settings.json` to `xiaozhi-server/data/.mcp_server_settings.json`.
+- Or [download the example file](https://github.com/xinnan-tech/xiaozhi-esp32-server/blob/main/main/xiaozhi-server/mcp_server_settings.json), save it in `data`, and rename it `.mcp_server_settings.json`.
+
+Update the `mcpServers` entry:
 
 ```json
 "Home Assistant": {
-      "command": "mcp-proxy",
-      "args": [
-        "http://YOUR_HA_HOST/mcp_server/sse"
-      ],
-      "env": {
-        "API_ACCESS_TOKEN": "YOUR_API_ACCESS_TOKEN"
-      }
-},
+  "command": "mcp-proxy",
+  "args": [
+    "http://YOUR_HA_HOST/mcp_server/sse"
+  ],
+  "env": {
+    "API_ACCESS_TOKEN": "YOUR_API_ACCESS_TOKEN"
+  }
+}
 ```
 
-注意：
+Replace `YOUR_HA_HOST` with the Home Assistant host. If your address includes a scheme, enter only the host and optional port. For example:
 
-1. **替换配置：**
-   - 替换`args`内的`YOUR_HA_HOST`为您的HA服务地址，如果你的服务地址已经包含了https/http字样（例如`http://192.168.1.101:8123`)，则只需要填入`192.168.1.101:8123`即可。
-   - 将`env`内`API_ACCESS_TOKEN`的`YOUR_API_ACCESS_TOKEN`替换成您之前获取到的开发密钥api key。
-2. **如果你添加配置是在`"mcpServers"`的括号内后续没有新的`mcpServers`的配置时，需要把最后的逗号`,`移除**，否则可能会解析失败。
+```text
+192.168.1.101:8123
+```
 
-**最后效果参考以下（参考如下）**：
+Replace `YOUR_API_ACCESS_TOKEN` with the long-lived access token created earlier.
+
+If this is the only server in `mcpServers`, remove the trailing comma after the last entry. Otherwise, JSON parsing will fail.
+
+Complete example:
 
 ```json
- "mcpServers": {
+{
+  "mcpServers": {
     "Home Assistant": {
       "command": "mcp-proxy",
       "args": [
@@ -215,12 +231,13 @@ http://homeassistant.local:8123
       }
     }
   }
+}
 ```
 
-#### 3. 配置小智开源服务端的系统配置
+#### 3. Configure the Xiaozhi LLM and intent modules
 
-1. **选择任意一款支持function_call的LLM大模型作为小智的LLM聊天助手（但不要选择Home Assistant作为LLM工具）**，本次我选择的模型是：免费的ChatGLM，它支持functioncall函数调用，但部分时候调用不太稳定，如果像追求稳定建议把LLM设置成：DoubaoLLM，使用的具体model_name是：doubao-1-5-pro-32k-250115。
-
-2. 切换到小智开源服务端`xiaozhi-esp32-server`的`config.yaml`文件内，设置您的LLM大模型配置，并且将`selected_module`配置的`Intent`调整为`function_call`。
-
-3. 重启小智开源服务端`xiaozhi-esp32-server`即可正常使用。
+1. Select an LLM that supports `function_call`, such as ChatGLM or Doubao. Doubao example:
+   - `model_name: doubao-1-5-pro-32k-250115`
+2. In `xiaozhi-esp32-server/data/.config.yaml`, set the LLM configuration.
+3. Set `selected_module.Intent` to `function_call`.
+4. Restart `xiaozhi-esp32-server`.

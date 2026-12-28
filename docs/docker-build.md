@@ -1,74 +1,72 @@
-# 本地编译docker镜像方法
+# Build Docker Images Locally
 
-现在本项目已经使用`github`的`自动编译docker镜像`功能，如果您拉取的是项目发行的镜像，您没有自己编译镜像的需求，那就忽略本文档。
+This project uses GitHub Actions to build Docker images automatically. If you use the published images, you do not need to build them locally.
 
-如果您修改了源码，然后想采用`docker`的方式部署运行，可以参照以下步骤操作：
+Use the following steps if you modify the source code and want to build and deploy it with Docker.
 
-## 1、环境准备
+## 1. Prepare the environment
 
-安装docker：
+Install Docker:
 ```bash
 sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
-## 2、编译镜像
+## 2. Build the images
 
-当你修改好代码后，需要编译新的镜像时，需要按照以下步骤操作：
+Choose a Docker Hub username and a new version number.
+- **Username:** Your Docker Hub username, for example, `xiaozhi`. If you do not need to push the images to Docker Hub, you may use any username.
+- **Version:** The version for the images you build, for example, `1.2.3`. You can use a custom version or a date such as `20260609`. Use a distinct version so you can identify what was built and avoid accidentally running an older image.
 
-准备好你的`你的用户名`和`新的版本号`。
-- 这个`你的用户名`是你在`docker hub`注册的用户名，例如`xiaozhi`。当然，如果你不需要推送到`docker hub`，你可以自由定义。
-- 这个`新的版本号`是你编译的镜像版本，例如`1.2.3`，你可以根据需要自定义或者使用日期格式（例如`20260609`）主要是方便和现在运行的版本号做区分，同时也方便下次回忆你是什么时候构建的，不要和现在你本机运行的版本号相同。
-
-进入`xiaozhi-esp32-server`项目根目录，编译 server 和 web 两个镜像：
+In the `xiaozhi-esp32-server` project root, build the server and web images:
 
 ```bash
-cd 项目根目录
+cd <project-root>
 
-# 编译server镜像
-docker build -f Dockerfile-server -t 你的用户名/xiaozhi-esp32-server:新的版本号 .
+# Build the server image.
+docker build -f Dockerfile-server -t <your-username>/xiaozhi-esp32-server:<new-version> .
 
-# 编译web镜像
-docker build -f Dockerfile-web -t 你的用户名/xiaozhi-esp32-server-web:新的版本号 .
+# Build the web image.
+docker build -f Dockerfile-web -t <your-username>/xiaozhi-esp32-server-web:<new-version> .
 
 ```
 
-## 3、修改docker-compose配置
+## 3. Update the Docker Compose configuration
 
 ```bash
 cd main/xiaozhi-server
 ```
 
-编辑 `docker-compose_all.yml` 文件，将镜像版本替换为你刚才编译的版本：
+Edit `docker-compose_all.yml` and replace the image version with the version you just built:
 
 ```yaml
 services:
   xiaozhi-esp32-server:
-    image: 你的用户名/xiaozhi-esp32-server:新的版本号   # 修改为你的镜像地址
+    image: <your-username>/xiaozhi-esp32-server:<new-version>   # Replace with your image name.
     ...
 
   xiaozhi-esp32-server-web:
-    image: 你的用户名/xiaozhi-esp32-server-web:新的版本号   #修改为你的镜像地址
+    image: <your-username>/xiaozhi-esp32-server-web:<new-version>   # Replace with your image name.
     ...
 ```
 
-## 4、重启服务
+## 4. Restart the services
 
 ```bash
-# 停止旧容器
+# Stop the old containers.
 docker compose -f docker-compose_all.yml down
 
-# 启动新容器
+# Start the new containers.
 docker compose -f docker-compose_all.yml up -d
 ```
 
-## 5、验证
+## 5. Verify the deployment
 
-查看日志确认服务启动正常：
+Check the logs to confirm that both services started successfully:
 
 ```bash
-# 查看server日志
+# View the server logs.
 docker logs -f -n 50 xiaozhi-esp32-server
 
-# 查看web日志
+# View the web logs.
 docker logs -f -n 50 xiaozhi-esp32-server-web
 ```

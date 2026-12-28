@@ -48,15 +48,15 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
-        // 特殊用途的转换器
+        // Special-purpose converters
         converters.add(new ByteArrayHttpMessageConverter());
         converters.add(new ResourceHttpMessageConverter());
 
-        // 通用转换器
+        // Universal Converter
         converters.add(new StringHttpMessageConverter());
         converters.add(new AllEncompassingFormHttpMessageConverter());
 
-        // JSON 转换器
+        // JSON Converter
         converters.add(jackson2HttpMessageConverter());
     }
 
@@ -65,13 +65,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
         MappingJackson2HttpMessageConverter converter = new MappingJackson2HttpMessageConverter();
         ObjectMapper mapper = new ObjectMapper();
 
-        // 忽略未知属性
+        // Ignore Unknown Properties
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        // 设置时区
+        // Set Timezone
         mapper.setTimeZone(TimeZone.getTimeZone("GMT+8"));
 
-        // 配置Java8日期时间序列化
+        // ConfigureJava8Date Sequencing
         JavaTimeModule javaTimeModule = new JavaTimeModule();
         javaTimeModule.addSerializer(java.time.LocalDateTime.class, new LocalDateTimeSerializer(
                 java.time.format.DateTimeFormatter.ofPattern(DateUtils.DATE_TIME_PATTERN)));
@@ -87,11 +87,11 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 new LocalTimeDeserializer(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")));
         mapper.registerModule(javaTimeModule);
 
-        // 配置java.util.Date的序列化和反序列化
+        // Configurejava.util.DateSequenced and inverse sequenced
         SimpleDateFormat dateFormat = new SimpleDateFormat(DateUtils.DATE_TIME_PATTERN);
         mapper.setDateFormat(dateFormat);
 
-        // Long类型转String类型
+        // LongType rotationStringType
         SimpleModule simpleModule = new SimpleModule();
         simpleModule.addSerializer(Long.class, ToStringSerializer.instance);
         simpleModule.addSerializer(Long.TYPE, ToStringSerializer.instance);
@@ -102,7 +102,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     }
 
     /**
-     * 国际化配置 - 根据请求头中的Accept-Language设置语言环境
+     * Internationalized configuration - According to the request headerAccept-LanguageSet Language Environment
      */
     @Bean
     public LocaleResolver localeResolver() {
@@ -114,14 +114,14 @@ public class WebMvcConfig implements WebMvcConfigurer {
                     return Locale.getDefault();
                 }
 
-                // 解析Accept-Language请求头中的首选语言
+                // ParsingAccept-LanguageThe preferred language in the requested header
                 String[] languages = acceptLanguage.split(",");
                 if (languages.length > 0) {
-                    // 提取第一个语言代码，去除可能的质量值(q=...)
+                    // Extract first language code,Remove Possible Mass Values(q=...)
                     String[] parts = languages[0].split(";" + "\\s*");
                     String primaryLanguage = parts[0].trim();
 
-                    // 根据前端发送的语言代码直接创建Locale对象
+                    // Create directly from the language code sent from the frontendLocaleObject
                     if (primaryLanguage.equals("zh-CN")) {
                         return Locale.SIMPLIFIED_CHINESE;
                     } else if (primaryLanguage.equals("zh-TW")) {
@@ -133,21 +133,21 @@ public class WebMvcConfig implements WebMvcConfigurer {
                     } else if (primaryLanguage.equals("vi-VN")) {
                         return Locale.forLanguageTag("vi-VN");
                     } else if (primaryLanguage.startsWith("zh")) {
-                        // 对于其他中文变体，默认使用简体中文
+                        // For other Chinese variants,CREDIT FORM
                         return Locale.SIMPLIFIED_CHINESE;
                     } else if (primaryLanguage.startsWith("en")) {
-                        // 对于其他英文变体，默认使用美式英语
+                        // For other English variants,Default US English
                         return Locale.US;
                     } else if (primaryLanguage.startsWith("de")) {
-                        // 对于其他德语变体，默认使用德语
+                        // For other German-speaking variants,Default German
                         return Locale.GERMANY;
                     } else if (primaryLanguage.startsWith("vi")) {
-                        // 对于其他越南语变体，默认使用越南语
+                        // For other Vietnamese variants,Default in Vietnamese
                         return Locale.forLanguageTag("vi-VN");
                     }
                 }
 
-                // 如果没有匹配的语言，使用默认语言
+                // No matching language,Use default language
                 return Locale.getDefault();
             }
         };

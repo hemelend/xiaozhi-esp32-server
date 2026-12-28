@@ -109,7 +109,7 @@ class ASRProvider(ASRProviderBase):
         :param session_id: Unique session identifier.
         :return: Tuple containing recognized text and optional timestamp.
         """
-        
+
         if artifacts is None:
             return "", None
         auth_header = {"Authorization": "Bearer; {}".format(self.api_key)}
@@ -143,7 +143,7 @@ class ASRProvider(ASRProviderBase):
 
                 # Get the result from the receive task
                 result = receive_task.result()
-                
+
                 # match = re.match(r"<\|(.*?)\|><\|(.*?)\|><\|(.*?)\|>(.*)", result)
                 # if match:
                 #     result = match.group(4).strip()

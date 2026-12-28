@@ -11,43 +11,43 @@ import lombok.Data;
 
 @Data
 @TableName("ai_agent_snapshot")
-@Schema(description = "智能体配置快照")
+@Schema(description = "AgentConfigurationSnapshot")
 public class AgentSnapshotEntity {
 
     @TableId(type = IdType.ASSIGN_UUID)
-    @Schema(description = "快照ID")
+    @Schema(description = "Snapshot ID")
     private String id;
 
-    @Schema(description = "智能体ID")
+    @Schema(description = "AgentID")
     private String agentId;
 
-    @Schema(description = "所属用户ID")
+    @Schema(description = "Belongs toUser ID")
     private Long userId;
 
-    @Schema(description = "版本号")
+    @Schema(description = "Version")
     private Integer versionNo;
 
-    @Schema(description = "快照数据JSON")
+    @Schema(description = "SnapshotDataJSON")
     private String snapshotData;
 
-    @Schema(description = "变更字段JSON")
+    @Schema(description = "ChangeFieldJSON")
     private String changedFields;
 
-    @Schema(description = "快照来源")
+    @Schema(description = "Snapshot source")
     private String source;
 
-    @Schema(description = "恢复来源快照ID")
+    @Schema(description = "Restore source snapshotID")
     private String restoreFromSnapshotId;
 
-    @Schema(description = "恢复来源版本号")
+    @Schema(description = "RestoresourceVersion")
     private Integer restoreFromVersionNo;
 
-    @Schema(description = "创建者")
+    @Schema(description = "Created by")
     private Long creator;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "Created at")
     private Date createdAt;
 
-    @Schema(description = "快照数据脱敏规则版本")
+    @Schema(description = "SnapshotDataRedactionruleVersion")
     private Integer redactionVersion;
 }

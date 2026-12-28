@@ -30,7 +30,7 @@ public class OtaServiceImpl extends BaseServiceImpl<OtaDao, OtaEntity> implement
     }
 
     private QueryWrapper<OtaEntity> getWrapper(Map<String, Object> params) {
-        String firmwareName = (String) params.get("firmwareName");
+        String firmwareName = (String) params.get("firmwarename");
 
         QueryWrapper<OtaEntity> wrapper = new QueryWrapper<>();
         wrapper.like(StringUtils.isNotBlank(firmwareName), "firmware_name", firmwareName);
@@ -40,14 +40,14 @@ public class OtaServiceImpl extends BaseServiceImpl<OtaDao, OtaEntity> implement
 
     @Override
     public void update(OtaEntity entity) {
-        // 检查是否存在相同类型和版本的固件（排除当前记录）
+        // Checks whether there are solids of the same type and version(Exclude Current Record)
         QueryWrapper<OtaEntity> queryWrapper = new QueryWrapper<OtaEntity>()
                 .eq("type", entity.getType())
                 .eq("version", entity.getVersion())
-                .ne("id", entity.getId()); // 排除当前记录
+                .ne("id", entity.getId()); // Exclude Current Record
 
         if (baseDao.selectCount(queryWrapper) > 0) {
-            throw new RuntimeException("已存在相同类型和版本的固件，请修改后重试");
+            throw new RuntimeException("Already existsSameType and Version  FirmwarePleaseUpdateTry again after");
         }
 
         entity.setUpdateDate(new Date());
@@ -63,7 +63,7 @@ public class OtaServiceImpl extends BaseServiceImpl<OtaDao, OtaEntity> implement
     public boolean save(OtaEntity entity) {
         QueryWrapper<OtaEntity> queryWrapper = new QueryWrapper<OtaEntity>()
                 .eq("type", entity.getType());
-        // 同类固件只保留最新的一条
+        // Only the latest one is left with the same solid.
         List<OtaEntity> otaList = baseDao.selectList(queryWrapper);
         if (otaList != null && otaList.size() > 0) {
             OtaEntity otaBefore = otaList.get(0);

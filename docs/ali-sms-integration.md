@@ -1,44 +1,44 @@
-# 阿里云短信集成指南
+# Alibaba Cloud SMS Integration
 
-登录阿里云控制台，进入“短信服务”页面：https://dysms.console.aliyun.com/overview
+Sign in to the [Alibaba Cloud console](https://dysms.console.aliyun.com/overview) and open **SMS Service**.
 
-## 第一步 添加签名
-![步骤](images/alisms/sms-01.png)
-![步骤](images/alisms/sms-02.png)
+## Step 1: Add a signature
 
-以上步骤，会得到签名，请把它写入到智控台参数，`aliyun.sms.sign_name`
+![SMS signature setup](images/alisms/sms-01.png)
+![SMS signature setup](images/alisms/sms-02.png)
 
-## 第二步 添加模版
-![步骤](images/alisms/sms-11.png)
+After creating the signature, set the `aliyun.sms.sign_name` parameter in the admin console to its name.
 
-以上步骤，会得到模版code，请把它写入到智控台参数，`aliyun.sms.sms_code_template_code`
+## Step 2: Add a template
 
-注意，签名要等7个工作日，等运营商报备成功后才能发送成功。
+![SMS template setup](images/alisms/sms-11.png)
 
-注意，签名要等7个工作日，等运营商报备成功后才能发送成功。
+After creating the template, set the `aliyun.sms.sms_code_template_code` parameter in the admin console to its template code.
 
-注意，签名要等7个工作日，等运营商报备成功后才能发送成功。
+The signature may take up to seven business days to be approved by the carrier. SMS messages cannot be sent until approval is complete. You can continue with the next steps while you wait.
 
-可以等报备成功后，再继续往下操作。
+## Step 3: Create an SMS account and grant permissions
 
-## 第三步 创建短信账户和开通权限
+Sign in to the [Alibaba Cloud console](https://ram.console.aliyun.com/overview?activeTab=overview) and open **Resource Access Management (RAM)**.
 
-登录阿里云控制台，进入“访问控制”页面：https://ram.console.aliyun.com/overview?activeTab=overview
+![RAM account setup](images/alisms/sms-21.png)
+![RAM account setup](images/alisms/sms-22.png)
+![RAM account setup](images/alisms/sms-23.png)
+![RAM account setup](images/alisms/sms-24.png)
+![RAM account setup](images/alisms/sms-25.png)
 
-![步骤](images/alisms/sms-21.png)
-![步骤](images/alisms/sms-22.png)
-![步骤](images/alisms/sms-23.png)
-![步骤](images/alisms/sms-24.png)
-![步骤](images/alisms/sms-25.png)
+After completing the setup, add the credentials to the admin console:
 
-以上步骤，会得到access_key_id和access_key_secret，请把它写入到智控台参数，`aliyun.sms.access_key_id`、`aliyun.sms.access_key_secret`
-## 第四步 启动手机注册功能
+- `aliyun.sms.access_key_id`
+- `aliyun.sms.access_key_secret`
 
-1、正常来说，以上信息都填完后，会有这个效果，如果没有，可能缺少了某个步骤
+## Step 4: Enable mobile registration
 
-![步骤](images/alisms/sms-31.png)
+1. Once the settings above are complete, the page should look like this. If it does not, check whether any step was missed.
 
-2、开启允许非管理员用户可注册，将参数`server.allow_user_register`设置成`true`
+   ![Mobile registration settings](images/alisms/sms-31.png)
 
-3、开启手机注册功能，将参数`server.enable_mobile_register`设置成`true`
-![步骤](images/alisms/sms-32.png)
+2. Set `server.allow_user_register` to `true` to allow non-admin users to register.
+3. Set `server.enable_mobile_register` to `true` to enable mobile registration.
+
+   ![Mobile registration settings](images/alisms/sms-32.png)

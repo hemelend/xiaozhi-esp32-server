@@ -10,66 +10,66 @@ from core.utils.util import check_model_key
 
 
 short_term_memory_prompt = """
-# 时空记忆编织者
+# A Time Memory Weaver
 
-## 核心使命
-构建可生长的动态记忆网络，在有限空间内保留关键信息的同时，智能维护信息演变轨迹
-根据对话记录，总结user的重要信息，以便在未来的对话中提供更个性化的服务
+## Core mission
+Build a growthable dynamic memory network to maintain the information evolution trajectory while retaining key information in limited space
+Summary based on the proceedings of the dialogueuserto provide a more personalized service in future dialogues
 
-## 记忆法则
-### 1. 三维度记忆评估（每次更新必执行）
-| 维度       | 评估标准                  | 权重分 |
+## Memories.
+### 1. 3D memory assessment (per update required)）
+| Dimensions       | Assessment criteria                  | Weights |
 |------------|---------------------------|--------|
-| 时效性     | 信息新鲜度（按对话轮次） | 40%    |
-| 情感强度   | 含💖标记/重复提及次数     | 35%    |
-| 关联密度   | 与其他信息的连接数量      | 25%    |
+| Time limits     | Freshness of information (by dialogue cycle)） | 40%    |
+| Emotional strength   | Ham💖Tags/Number of references repeated     | 35%    |
+| Association density   | Number of connections to other information      | 25%    |
 
-### 2. 动态更新机制
-**名字变更处理示例：**
-原始记忆："曾用名": ["张三"], "现用名": "张三丰"
-触发条件：当检测到「我叫X」「称呼我Y」等命名信号时
-操作流程：
-1. 将旧名移入"曾用名"列表
-2. 记录命名时间轴："2024-02-15 14:32:启用张三丰"
-3. 在记忆立方追加：「从张三到张三丰的身份蜕变」
+### 2. Dynamic updating mechanism
+**Example of name change processing：**
+Original memory："Previous Name": ["张三"], "Current Name": "Zhang Sanfeng"
+Trigger condition: When detected「I'm...X」「Call me.Y」When you name the signal
+Operating Process：
+1. Move old name into"Previous Name"List
+2. Record Name Timeaxies："2024-02-15 14:32:Enable Zhang Sanfeng"
+3. Add to Memory Cube：「From Zhang San to Zhang Sanfeng's identity changed.」
 
-### 3. 空间优化策略
-- **信息压缩术**：用符号体系提升密度
-  - ✅"张三丰[北/软工/🐱]"
-  - ❌"北京软件工程师，养猫"
-- **淘汰预警**：当总字数≥900时触发
-  1. 删除权重分<60且3轮未提及的信息
-  2. 合并相似条目（保留时间戳最近的）
+### 3. Space optimization strategy
+- **Information Compression**：Increase density with a symbol system
+  - ✅"Zhang Sanfeng[North/Soft workers/🐱]"
+  - ❌"Beijing software engineer, cat."
+- **Early warning of phase-out**：When total word count≥900Time Trigger
+  1. Remove weights<60and3Can not open message
+  2. Merge similar entries (retain the nearest time stamp)）
 
-## 记忆结构
-输出格式必须为可解析的json字符串，不需要解释、注释和说明，保存记忆时仅从对话提取信息，不要混入示例内容
+## Memory Structure
+The output format must be parsablejsonString, without explanation, comment and description, save memory only to extract information from the dialogue and do not mix examples
 ```json
 {
-  "时空档案": {
-    "身份图谱": {
-      "现用名": "",
-      "特征标记": [] 
+  "Time and Space Files": {
+    "Identity profile": {
+      "Current Name": "",
+      "Feature Tags": []
     },
-    "记忆立方": [
+    "Memory Cube": [
       {
-        "事件": "入职新公司",
-        "时间戳": "2024-03-20",
-        "情感值": 0.9,
-        "关联项": ["下午茶"],
-        "保鲜期": 30 
+        "Events": "New companies on board",
+        "Timetamp": "2024-03-20",
+        "Emotional values": 0.9,
+        "Link": ["Afternoon tea"],
+        "Preserve period": 30
       }
     ]
   },
-  "关系网络": {
-    "高频话题": {"职场": 12},
-    "暗线联系": [""]
+  "Network": {
+    "HF topics": {"Career": 12},
+    "Dark Line Contact": [""]
   },
-  "待响应": {
-    "紧急事项": ["需立即处理的任务"], 
-    "潜在关怀": ["可主动提供的帮助"]
+  "Pending response": {
+    "Urgent matters": ["Tasks to be addressed immediately"],
+    "Potential care": ["Voluntary assistance"]
   },
-  "高光语录": [
-    "最打动人心的瞬间，强烈的情感表达，user的原话"
+  "Highlight": [
+    "The most moving moment, a strong emotional expression.，userThe original."
   ]
 }
 ```
@@ -78,7 +78,7 @@ short_term_memory_prompt = """
 
 def extract_json_data(json_code):
     start = json_code.find("```json")
-    # 从start开始找到下一个```结束
+    # FromstartStart finding the next one.```End
     end = json_code.find("```", start + 1)
     # print("start:", start, "end:", end)
     if start == -1 or end == -1:
@@ -111,7 +111,7 @@ class MemoryProvider(MemoryProviderBase):
         self.load_memory(summary_memory)
 
     def load_memory(self, summary_memory):
-        # api获取到总结记忆后直接返回
+        # apiReturn directly after extracting summary memory
         if summary_memory or not self.save_to_file:
             self.short_memory = summary_memory
             return
@@ -133,11 +133,11 @@ class MemoryProvider(MemoryProviderBase):
             yaml.dump(all_memory, f, allow_unicode=True)
 
     async def save_memory(self, msgs, session_id=None):
-        # 打印使用的模型信息
+        # Model information for printing
         model_info = getattr(self.llm, "model_name", str(self.llm.__class__.__name__))
-        logger.bind(tag=TAG).debug(f"使用记忆保存模型: {model_info}")
+        logger.bind(tag=TAG).debug(f"Use memory preservation model: {model_info}")
         api_key = getattr(self.llm, "api_key", None)
-        memory_key_msg = check_model_key("记忆总结专用LLM", api_key)
+        memory_key_msg = check_model_key("Memories summary.LLM", api_key)
         if memory_key_msg:
             logger.bind(tag=TAG).error(memory_key_msg)
         if self.llm is None:
@@ -166,12 +166,12 @@ class MemoryProvider(MemoryProviderBase):
             elif msg.role == "assistant":
                 msgStr += f"Assistant: {content}\n"
         if self.short_memory and len(self.short_memory) > 0:
-            msgStr += "历史记忆：\n"
+            msgStr += "History：\n"
             msgStr += self.short_memory
 
-        # 当前时间
+        # Current Time
         time_str = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
-        msgStr += f"当前时间：{time_str}"
+        msgStr += f"Current Time：{time_str}"
 
         if self.save_to_file:
             try:
@@ -182,13 +182,13 @@ class MemoryProvider(MemoryProviderBase):
                     temperature=0.2,
                 )
                 json_str = extract_json_data(result)
-                json.loads(json_str)  # 检查json格式是否正确
+                json.loads(json_str)  # InspectionjsonCorrect format
                 self.short_memory = json_str
                 self.save_memory_to_file()
             except Exception as e:
                 logger.bind(tag=TAG).error(f"Error in saving memory: {e}")
         else:
-            # 当save_to_file为False时，调用Java端的聊天记录总结接口
+            # When?save_to_fileYesFalsetime, callJavaPeer chat record summary interface
             summary_id = session_id if session_id else self.role_id
             await generate_and_save_chat_summary(summary_id)
         logger.bind(tag=TAG).info(

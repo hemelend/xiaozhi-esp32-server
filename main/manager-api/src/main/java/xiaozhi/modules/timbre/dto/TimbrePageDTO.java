@@ -5,25 +5,25 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
- * 音色分页参数DTO
- * 
+ * Audio Page Break ParametersDTO
+ *
  * @author zjy
  * @since 2025-3-21
  */
 @Data
-@Schema(description = "音色分页参数")
+@Schema(description = "VoicePageparameters")
 public class TimbrePageDTO {
 
-    @Schema(description = "对应 TTS 模型主键")
+    @Schema(description = "Corresponding TTS ModelPrimary keyword")
     @NotBlank(message = "{timbre.ttsModelId.require}")
     private String ttsModelId;
 
-    @Schema(description = "音色名称")
+    @Schema(description = "Voice name")
     private String name;
 
-    @Schema(description = "页数")
+    @Schema(description = "Page number")
     private String page;
 
-    @Schema(description = "显示列数")
+    @Schema(description = "ShowLimit")
     private String limit;
 }

@@ -13,12 +13,10 @@ const props = withDefaults(defineProps<Props>(), {
   agentId: 'default',
 })
 
-// 接收props
 interface Props {
   agentId?: string
 }
 
-// 获取屏幕边界到安全区域距离
 let safeAreaInsets: any
 let systemInfo: any
 
@@ -39,7 +37,6 @@ systemInfo = uni.getSystemInfoSync()
 safeAreaInsets = systemInfo.safeAreaInsets
 // #endif
 
-// 聊天会话数据
 const sessionList = ref<ChatSession[]>([])
 const loadingPage = ref(0)
 const loading = computed(() => loadingPage.value === 1)
@@ -50,7 +47,6 @@ const pageSize = 10
 let latestRequest = 0
 let pendingLoadMore = false
 
-// 使用传入的智能体ID
 const currentAgentId = computed(() => {
   return props.agentId
 })
@@ -84,7 +80,6 @@ async function loadChatSessions(page: number) {
   const request = ++latestRequest
   loadingPage.value = page
   try {
-    // 检查是否有当前选中的智能体
     if (!currentAgentId.value) {
       console.warn(t('chatHistory.noSelectedAgent'))
       sessionList.value = []
@@ -142,7 +137,6 @@ function refresh() {
   return loadChatSessions(1)
 }
 
-// 暴露给父组件的加载更多方法
 async function loadMore() {
   if (loading.value) {
     pendingLoadMore = true
@@ -162,31 +156,25 @@ function formatTime(timestamp: number | string, legacyText?: string) {
   const now = new Date()
   const diff = now.getTime() - date.getTime()
 
-  // 小于1分钟
   if (diff < 60000)
     return t('chatHistory.justNow')
 
-  // 小于1小时
   if (diff < 3600000)
     return t('chatHistory.minutesAgo', { minutes: Math.floor(diff / 60000) })
 
-  // 小于1天（24小时）
   if (diff < 86400000)
     return t('chatHistory.hoursAgo', { hours: Math.floor(diff / 3600000) })
 
-  // 小于7天
   if (diff < 604800000) {
     const days = Math.floor(diff / 86400000)
     return t('chatHistory.daysAgo', { days })
   }
 
-  // 超过7天，显示具体日期
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   const currentYear = now.getFullYear()
 
-  // 如果是当前年份，不显示年份
   if (year === currentYear) {
     return `${month}-${day}`
   }
@@ -194,7 +182,6 @@ function formatTime(timestamp: number | string, legacyText?: string) {
   return `${year}-${month}-${day}`
 }
 
-// 进入聊天详情
 function goToChatDetail(session: ChatSession) {
   uni.navigateTo({
     url: `/pages/chat-history/detail?sessionId=${session.sessionId}&agentId=${currentAgentId.value}`,
@@ -217,7 +204,6 @@ onShow(() => {
   }
 })
 
-// 暴露方法给父组件
 defineExpose({
   refresh,
   loadMore,
@@ -226,7 +212,7 @@ defineExpose({
 
 <template>
   <view class="chat-history-container" style="background: #f5f7fb; min-height: 100%;">
-    <!-- 加载状态 -->
+
     <view v-if="loading && sessionList.length === 0" class="loading-container">
       <wd-loading color="#336cff" />
       <text class="loading-text">
@@ -234,9 +220,9 @@ defineExpose({
       </text>
     </view>
 
-    <!-- 会话列表 -->
+
     <view v-else-if="sessionList.length > 0" class="session-container">
-      <!-- 聊天会话列表 -->
+
       <view class="session-list">
         <view
           v-for="session in sessionList"
@@ -265,7 +251,7 @@ defineExpose({
         </view>
       </view>
 
-      <!-- 加载更多状态 -->
+
       <view v-if="loadingMore" class="loading-more">
         <wd-loading color="#336cff" size="24" />
         <text class="loading-more-text">
@@ -273,7 +259,7 @@ defineExpose({
         </text>
       </view>
 
-      <!-- 没有更多数据 -->
+
       <view v-else-if="!hasMore && sessionList.length > 0" class="no-more">
         <text class="no-more-text">
           {{ t('chatHistory.noMoreData') }}
@@ -281,7 +267,7 @@ defineExpose({
       </view>
     </view>
 
-    <!-- 空状态 -->
+
     <view v-else-if="!loading" class="empty-state">
       <wd-icon name="chat" custom-class="empty-icon" />
       <text class="empty-text">

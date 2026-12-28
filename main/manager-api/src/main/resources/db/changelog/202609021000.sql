@@ -1,22 +1,22 @@
--- 阿里百炼流式 TTS 支持业务空间 WebSocket 地址
+-- Alibaba Bailian Streaming TTS Supporting operational space WebSocket Address
 
 UPDATE `ai_model_provider`
 SET `fields` = JSON_ARRAY(
-    JSON_OBJECT('key', 'api_key', 'type', 'string', 'label', 'API密钥'),
+    JSON_OBJECT('key', 'api_key', 'type', 'string', 'label', 'API key'),
     JSON_OBJECT(
         'key', 'ws_url',
         'type', 'string',
-        'label', 'WebSocket地址（含Workspace ID）',
+        'label', 'WebSocket URL（HamWorkspace ID）',
         'default', 'wss://dashscope.aliyuncs.com/api-ws/v1/inference/'
     ),
-    JSON_OBJECT('key', 'output_dir', 'type', 'string', 'label', '输出目录'),
-    JSON_OBJECT('key', 'model', 'type', 'string', 'label', '模型'),
-    JSON_OBJECT('key', 'voice', 'type', 'string', 'label', '音色'),
-    JSON_OBJECT('key', 'format', 'type', 'string', 'label', '音频格式'),
-    JSON_OBJECT('key', 'sample_rate', 'type', 'number', 'label', '采样率'),
-    JSON_OBJECT('key', 'volume', 'type', 'number', 'label', '音量'),
-    JSON_OBJECT('key', 'rate', 'type', 'number', 'label', '语速'),
-    JSON_OBJECT('key', 'pitch', 'type', 'number', 'label', '音调')
+    JSON_OBJECT('key', 'output_dir', 'type', 'string', 'label', 'Output directory'),
+    JSON_OBJECT('key', 'model', 'type', 'string', 'label', 'Model'),
+    JSON_OBJECT('key', 'voice', 'type', 'string', 'label', 'Voice'),
+    JSON_OBJECT('key', 'format', 'type', 'string', 'label', 'Audio format'),
+    JSON_OBJECT('key', 'sample_rate', 'type', 'number', 'label', 'Sample rate'),
+    JSON_OBJECT('key', 'volume', 'type', 'number', 'label', 'Volume'),
+    JSON_OBJECT('key', 'rate', 'type', 'number', 'label', 'Speed'),
+    JSON_OBJECT('key', 'pitch', 'type', 'number', 'label', 'Sound')
 )
 WHERE `id` = 'SYSTEM_TTS_AliBLStreamTTS';
 
@@ -32,11 +32,11 @@ SET `config_json` = JSON_SET(
 WHERE `id` = 'TTS_AliBLStreamTTS';
 
 UPDATE `ai_model_config`
-SET `remark` = '阿里百炼流式 TTS 配置说明：
-1. API密钥填写当前业务空间可用的 DashScope API Key
-2. 公有模式可使用 wss://dashscope.aliyuncs.com/api-ws/v1/inference/
-3. 华北2（北京）业务空间填写 wss://<WorkspaceId>.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference
-4. 新加坡业务空间填写 wss://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference
-5. 将 <WorkspaceId> 替换为真实业务空间 ID；仅支持阿里云官方 WSS 推理地址
-6. 支持 CosyVoice 流式合成及音量、语速、音调配置'
+SET `remark` = 'Alibaba Bailian Streaming TTS configuration description：
+1. API keys for Current Space Available DashScope API key
+2. Public Mode Available wss://dashscope.aliyuncs.com/api-ws/v1/inference/
+3. China2（Beijing）Operational space completion wss://<WorkspaceId>.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference
+4. Singapore operational space fillout wss://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference
+5. Will <WorkspaceId> Replace with real operating space ID；Only Aliyun. WSS Reason Address
+6. Support CosyVoice Streaming synthesis and volume、Speed、Sound Configuration'
 WHERE `id` = 'TTS_AliBLStreamTTS';

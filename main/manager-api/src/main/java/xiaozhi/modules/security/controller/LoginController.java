@@ -45,13 +45,13 @@ import xiaozhi.modules.sys.service.SysUserService;
 import xiaozhi.modules.sys.vo.SysDictDataItem;
 
 /**
- * 登录控制层
+ * Login Control Layer
  */
 @Slf4j
 @AllArgsConstructor
 @RestController
 @RequestMapping("/user")
-@Tag(name = "登录管理")
+@Tag(name = "LoginManagement")
 public class LoginController {
     private final SysUserService sysUserService;
     private final SysUserTokenService sysUserTokenService;
@@ -60,18 +60,18 @@ public class LoginController {
     private final SysDictDataService sysDictDataService;
 
     @GetMapping("/captcha")
-    @Operation(summary = "验证码")
+    @Operation(summary = "Verification code")
     public void captcha(HttpServletResponse response, String uuid) throws IOException {
-        // uuid不能为空
+        // uuidCan't be empty.
         AssertUtils.isBlank(uuid, ErrorCode.IDENTIFIER_NOT_NULL);
-        // 生成验证码
+        // Generate authentication codes
         captchaService.create(response, uuid);
     }
 
     @PostMapping("/smsVerification")
-    @Operation(summary = "短信验证码")
+    @Operation(summary = "SMSVerification code")
     public Result<Void> smsVerification(@RequestBody SmsVerificationDTO dto) {
-        // 验证图形验证码
+        // Authentication graphic authentication code
         boolean validate = captchaService.validate(dto.getCaptchaId(), dto.getCaptcha(), false);
         if (!validate) {
             throw new RenException(ErrorCode.SMS_CAPTCHA_ERROR);
@@ -82,29 +82,29 @@ public class LoginController {
         if (!isMobileRegister) {
             throw new RenException(ErrorCode.MOBILE_REGISTER_DISABLED);
         }
-        // 发送短信验证码
+        // Send SMS Authentication Code
         captchaService.sendSMSValidateCode(dto.getPhone());
         return new Result<>();
     }
 
     @PostMapping("/login")
-    @Operation(summary = "登录")
+    @Operation(summary = "Login")
     public Result<TokenDTO> login(@RequestBody LoginDTO login) {
         String password = login.getPassword();
 
-        // 使用工具类解密并验证验证码
+        // Decrypt and verify the authentication code using a tool class
         String actualPassword = Sm2DecryptUtil.decryptAndValidateCaptcha(
                 password, login.getCaptchaId(), captchaService, sysParamsService);
 
         login.setPassword(actualPassword);
 
-        // 按照用户名获取用户
+        // Get users by user name
         SysUserDTO userDTO = sysUserService.getByUsername(login.getUsername());
-        // 判断用户是否存在
+        // Determines if the user exists
         if (userDTO == null) {
             throw new RenException(ErrorCode.ACCOUNT_PASSWORD_ERROR);
         }
-        // 判断密码是否正确，不一样则进入if
+        // To determine if the password is correct,It's different.if
         if (!PasswordUtils.matches(login.getPassword(), userDTO.getPassword())) {
             throw new RenException(ErrorCode.ACCOUNT_PASSWORD_ERROR);
         }
@@ -112,7 +112,7 @@ public class LoginController {
     }
 
     @PostMapping("/refresh")
-    @Operation(summary = "刷新token：用旧token换新token")
+    @Operation(summary = "Refresh the token using the old token")
     public Result<TokenDTO> refresh(HttpServletRequest request) {
         String authorization = request.getHeader(Constant.AUTHORIZATION);
         if (StringUtils.isBlank(authorization) || !authorization.startsWith("Bearer ")) {
@@ -123,7 +123,7 @@ public class LoginController {
     }
 
     @PostMapping("/register")
-    @Operation(summary = "注册")
+    @Operation(summary = "Registration")
     public Result<Void> register(@RequestBody LoginDTO login) {
         if (!sysUserService.getAllowUserRegister()) {
             throw new RenException(ErrorCode.USER_REGISTER_DISABLED);
@@ -131,30 +131,30 @@ public class LoginController {
 
         String password = login.getPassword();
 
-        // 使用工具类解密并验证验证码
+        // Decrypt and verify the authentication code using a tool class
         String actualPassword = Sm2DecryptUtil.decryptAndValidateCaptcha(
                 password, login.getCaptchaId(), captchaService, sysParamsService);
 
         login.setPassword(actualPassword);
 
-        // 是否开启手机注册
+        // Whether or not to open cell phone registration
         Boolean isMobileRegister = sysParamsService
                 .getValueObject(Constant.SysMSMParam.SERVER_ENABLE_MOBILE_REGISTER.getValue(), Boolean.class);
         boolean validate;
         if (isMobileRegister) {
-            // 验证用户是否是手机号码
+            // Check if the user is a cell phone number.
             boolean validPhone = ValidatorUtils.isValidPhone(login.getUsername());
             if (!validPhone) {
                 throw new RenException(ErrorCode.USERNAME_NOT_PHONE);
             }
-            // 验证短信验证码是否正常
+            // Check if SMS authentication code is normal
             validate = captchaService.validateSMSValidateCode(login.getUsername(), login.getMobileCaptcha(), false);
             if (!validate) {
                 throw new RenException(ErrorCode.SMS_CODE_ERROR);
             }
         }
 
-        // 按照用户名获取用户
+        // Get users by user name
         SysUserDTO userDTO = sysUserService.getByUsername(login.getUsername());
         if (userDTO != null) {
             throw new RenException(ErrorCode.PHONE_ALREADY_REGISTERED);
@@ -167,7 +167,7 @@ public class LoginController {
     }
 
     @GetMapping("/info")
-    @Operation(summary = "用户信息获取")
+    @Operation(summary = "UserInformationGet")
     public Result<UserDetail> info() {
         UserDetail user = SecurityUser.getUser();
         Result<UserDetail> result = new Result<>();
@@ -176,9 +176,9 @@ public class LoginController {
     }
 
     @PutMapping("/change-password")
-    @Operation(summary = "修改用户密码")
+    @Operation(summary = "UpdateUserPassword")
     public Result<?> changePassword(@RequestBody PasswordDTO passwordDTO) {
-        // 判断非空
+        // It's not empty.
         ValidatorUtils.validateEntity(passwordDTO);
         Long userId = SecurityUser.getUserId();
         sysUserTokenService.changePassword(userId, passwordDTO);
@@ -186,37 +186,37 @@ public class LoginController {
     }
 
     @PutMapping("/retrieve-password")
-    @Operation(summary = "找回密码")
+    @Operation(summary = "Password recovery")
     public Result<?> retrievePassword(@RequestBody RetrievePasswordDTO dto) {
-        // 是否开启手机注册
+        // Whether or not to open cell phone registration
         Boolean isMobileRegister = sysParamsService
                 .getValueObject(Constant.SysMSMParam.SERVER_ENABLE_MOBILE_REGISTER.getValue(), Boolean.class);
         if (!isMobileRegister) {
             throw new RenException(ErrorCode.RETRIEVE_PASSWORD_DISABLED);
         }
-        // 判断非空
+        // It's not empty.
         ValidatorUtils.validateEntity(dto);
-        // 验证用户是否是手机号码
+        // Check if the user is a cell phone number.
         boolean validPhone = ValidatorUtils.isValidPhone(dto.getPhone());
         if (!validPhone) {
             throw new RenException(ErrorCode.PHONE_FORMAT_ERROR);
         }
 
-        // 按照用户名获取用户
+        // Get users by user name
         SysUserDTO userDTO = sysUserService.getByUsername(dto.getPhone());
         if (userDTO == null) {
             throw new RenException(ErrorCode.PHONE_NOT_REGISTERED);
         }
-        // 验证短信验证码是否正常
+        // Check if SMS authentication code is normal
         boolean validate = captchaService.validateSMSValidateCode(dto.getPhone(), dto.getCode(), false);
-        // 判断是否通过验证
+        // Judge whether or not to pass the test
         if (!validate) {
             throw new RenException(ErrorCode.SMS_CODE_ERROR);
         }
 
         String password = dto.getPassword();
 
-        // 使用工具类解密并验证验证码
+        // Decrypt and verify the authentication code using a tool class
         String actualPassword = Sm2DecryptUtil.decryptAndValidateCaptcha(
                 password, dto.getCaptchaId(), captchaService, sysParamsService);
 
@@ -227,7 +227,7 @@ public class LoginController {
     }
 
     @GetMapping("/pub-config")
-    @Operation(summary = "公共配置")
+    @Operation(summary = "Public configuration")
     public Result<Map<String, Object>> pubConfig() {
         Map<String, Object> config = new HashMap<>();
         config.put("enableMobileRegister", sysParamsService
@@ -236,19 +236,19 @@ public class LoginController {
         config.put("year", "©" + Calendar.getInstance().get(Calendar.YEAR));
         config.put("allowUserRegister", sysUserService.getAllowUserRegister());
         List<SysDictDataItem> list = sysDictDataService.getDictDataByType(Constant.DictType.MOBILE_AREA.getValue());
-        config.put("mobileAreaList", list);
+        config.put("mobileArealist", list);
         config.put("beianIcpNum", sysParamsService.getValue(Constant.SysBaseParam.BEIAN_ICP_NUM.getValue(), true));
         config.put("beianGaNum", sysParamsService.getValue(Constant.SysBaseParam.BEIAN_GA_NUM.getValue(), true));
         config.put("name", sysParamsService.getValue(Constant.SysBaseParam.SERVER_NAME.getValue(), true));
 
-        // SM2公钥
+        // SM2Public Key
         String publicKey = sysParamsService.getValue(Constant.SM2_PUBLIC_KEY, true);
         if (StringUtils.isBlank(publicKey)) {
             throw new RenException(ErrorCode.SM2_KEY_NOT_CONFIGURED);
         }
-        config.put("sm2PublicKey", publicKey);
+        config.put("sm2Publickey", publicKey);
 
-        // 获取system-web.menu参数配置
+        // Accesssystem-web.menuParameter Configuration
         String menuConfig = sysParamsService.getValue("system-web.menu", true);
         if (StringUtils.isNotBlank(menuConfig)) {
             config.put("systemWebMenu", JsonUtils.parseObject(menuConfig, Object.class));

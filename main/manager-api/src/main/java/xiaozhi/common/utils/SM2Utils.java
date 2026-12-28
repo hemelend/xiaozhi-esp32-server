@@ -21,108 +21,108 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * SM2加密工具类（采用十六进制格式，与chancheng-archive-service项目保持一致）
+ * SM2Encryption Tool Class(Hexadecimal format,withchancheng-archive-serviceProject alignment)
  */
 public class SM2Utils {
 
     /**
-     * 公钥常量
+     * Public Key Constant
      */
-    public static final String KEY_PUBLIC_KEY = "publicKey";
+    public static final String KEY_PUBLIC_KEY = "publickey";
     /**
-     * 私钥返回值常量
+     * Private key returns constant
      */
-    public static final String KEY_PRIVATE_KEY = "privateKey";
+    public static final String KEY_PRIVATE_KEY = "privatekey";
 
     static {
         Security.addProvider(new BouncyCastleProvider());
     }
 
     /**
-     * SM2加密算法
+     * SM2Encryption algorithm
      *
-     * @param publicKey 十六进制公钥
-     * @param data      明文数据
-     * @return 十六进制密文
+     * @param publicKey Hexadecimal public key
+     * @param data      Express Data
+     * @return Hexadecimal Secret
      */
     public static String encrypt(String publicKey, String data) {
         try {
-            // 获取一条SM2曲线参数
+            // Get one.SM2Curve parameters
             X9ECParameters sm2ECParameters = GMNamedCurves.getByName("sm2p256v1");
-            // 构造ECC算法参数，曲线方程、椭圆曲线G点、大整数N
+            // ConstructECCAlgorithm parameter,Curve Square,Ellipse CurveGPoints,Large integerN
             ECDomainParameters domainParameters = new ECDomainParameters(sm2ECParameters.getCurve(), sm2ECParameters.getG(), sm2ECParameters.getN());
-            //提取公钥点
+            //Extract public key points
             ECPoint pukPoint = sm2ECParameters.getCurve().decodePoint(Hex.decode(publicKey));
-            // 公钥前面的02或者03表示是压缩公钥，04表示未压缩公钥, 04的时候，可以去掉前面的04
+            // In front of the public key02Or...03Means compression public key,04Uncompressed public key, 04Time,We can get rid of the front.04
             ECPublicKeyParameters publicKeyParameters = new ECPublicKeyParameters(pukPoint, domainParameters);
 
             SM2Engine sm2Engine = new SM2Engine(SM2Engine.Mode.C1C3C2);
-            // 设置sm2为加密模式
+            // Settingssm2Synchronising folder
             sm2Engine.init(true, new ParametersWithRandom(publicKeyParameters, new SecureRandom()));
 
             byte[] in = data.getBytes(StandardCharsets.UTF_8);
             byte[] arrayOfBytes = sm2Engine.processBlock(in, 0, in.length);
             return Hex.toHexString(arrayOfBytes);
         } catch (Exception e) {
-            throw new RuntimeException("SM2加密失败", e);
+            throw new RuntimeException("SM2Encryption failed", e);
         }
     }
 
     /**
-     * SM2解密算法
+     * SM2Decryption algorithm
      *
-     * @param privateKey 十六进制私钥
-     * @param cipherData 十六进制密文数据
-     * @return 明文
+     * @param privateKey Hexadecimal private key
+     * @param cipherData Hexadecimal Secret Data
+     * @return Express
      */
     public static String decrypt(String privateKey, String cipherData) {
         try {
-            // 使用BC库加解密时密文以04开头，传入的密文前面没有04则补上
+            // UseBCCuga decryption04Start,Not in front of the intel.04Add
             if (!cipherData.startsWith("04")) {
                 cipherData = "04" + cipherData;
             }
             byte[] cipherDataByte = Hex.decode(cipherData);
             BigInteger privateKeyD = new BigInteger(privateKey, 16);
-            //获取一条SM2曲线参数
+            //Get one.SM2Curve parameters
             X9ECParameters sm2ECParameters = GMNamedCurves.getByName("sm2p256v1");
-            //构造domain参数
+            //ConstructdomainParameters
             ECDomainParameters domainParameters = new ECDomainParameters(sm2ECParameters.getCurve(), sm2ECParameters.getG(), sm2ECParameters.getN());
             ECPrivateKeyParameters privateKeyParameters = new ECPrivateKeyParameters(privateKeyD, domainParameters);
 
             SM2Engine sm2Engine = new SM2Engine(SM2Engine.Mode.C1C3C2);
-            // 设置sm2为解密模式
+            // Settingssm2For Decryption Mode
             sm2Engine.init(false, privateKeyParameters);
 
             byte[] arrayOfBytes = sm2Engine.processBlock(cipherDataByte, 0, cipherDataByte.length);
             return new String(arrayOfBytes, StandardCharsets.UTF_8);
         } catch (Exception e) {
-            throw new RuntimeException("SM2解密失败", e);
+            throw new RuntimeException("SM2Decryption failed", e);
         }
     }
 
     /**
-     * 生成密钥对
+     * Generate key pair
      */
     public static Map<String, String> createKey() {
         try {
             ECGenParameterSpec sm2Spec = new ECGenParameterSpec("sm2p256v1");
-            // 获取一个椭圆曲线类型的密钥对生成器
+            // Get an elliptical curve type key pair generator
             KeyPairGenerator kpg = KeyPairGenerator.getInstance("EC", new BouncyCastleProvider());
-            // 使用SM2参数初始化生成器
+            // UseSM2Arguments Initialisation Generator
             kpg.initialize(sm2Spec);
-            // 获取密钥对
+            // Get Key Matches
             KeyPair keyPair = kpg.generateKeyPair();
             PublicKey publicKey = keyPair.getPublic();
             BCECPublicKey p = (BCECPublicKey) publicKey;
             PrivateKey privateKey = keyPair.getPrivate();
             BCECPrivateKey s = (BCECPrivateKey) privateKey;
-            
+
             Map<String, String> result = new HashMap<>();
             result.put(KEY_PUBLIC_KEY, Hex.toHexString(p.getQ().getEncoded(false)));
             result.put(KEY_PRIVATE_KEY, Hex.toHexString(s.getD().toByteArray()));
             return result;
         } catch (Exception e) {
-            throw new RuntimeException("生成SM2密钥对失败", e);
+            throw new RuntimeException("GenerateSM2keyYeah.Failed", e);
         }
     }
 

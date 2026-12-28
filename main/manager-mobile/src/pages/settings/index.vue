@@ -2,7 +2,7 @@
 {
   "layout": "default",
   "style": {
-    "navigationBarTitleText": "设置",
+    "navigationBarTitleText": "Settings",
     "navigationStyle": "custom"
   }
 }
@@ -23,7 +23,6 @@ defineOptions({
 
 const toast = useToast()
 
-// 缓存信息
 const cacheInfo = reactive({
   storageSize: '0MB',
   imageCache: '0MB',
@@ -32,23 +31,19 @@ const cacheInfo = reactive({
 
 const configStore = useConfigStore()
 
-// 服务端地址设置
 const baseUrlInput = ref('')
 const urlError = ref('')
 
-// 系统信息（保留）
 const systemInfo = computed(() => {
   const info = uni.getSystemInfoSync()
   return `${info.platform} ${info.system}`
 })
 
-// 读取本地覆盖地址
 function loadServerBaseUrl() {
   const override = getServerBaseUrlOverride()
   baseUrlInput.value = override || getEnvBaseUrl()
 }
 
-// 获取缓存信息
 function getCacheInfo() {
   try {
     const info = uni.getStorageInfoSync()
@@ -56,11 +51,10 @@ function getCacheInfo() {
     cacheInfo.storageSize = `${totalSize.toFixed(2)}MB`
   }
   catch (error) {
-    console.error('获取缓存信息失败:', error)
+    console.error('Failed to get cache information:', error)
   }
 }
 
-// 验证URL格式
 function validateUrl() {
   urlError.value = ''
 
@@ -68,17 +62,15 @@ function validateUrl() {
     return
   }
 
-  if (!/^https?:\/\/.+\/xiaozhi$/.test(baseUrlInput.value)) {
+  if (!/^https?:\/\/.+\/Xiaozhi$/.test(baseUrlInput.value)) {
     urlError.value = t('settings.validServerUrl')
   }
 }
 
-// 测试服务端地址
 async function testServerBaseUrl() {
-  // 先清除错误信息
   urlError.value = ''
 
-  if (!baseUrlInput.value || !/^https?:\/\/.+\/xiaozhi$/.test(baseUrlInput.value)) {
+  if (!baseUrlInput.value || !/^https?:\/\/.+\/Xiaozhi$/.test(baseUrlInput.value)) {
     return false
   }
 
@@ -101,7 +93,7 @@ async function testServerBaseUrl() {
     }
   }
   catch (error) {
-    console.error('测试服务端地址失败:', error)
+    console.error('Failed to test server address:', error)
     toast.error({
       msg: t('message.invalidAddress'),
       duration: 3000,
@@ -110,20 +102,17 @@ async function testServerBaseUrl() {
   }
 }
 
-// 保存服务端地址
 async function saveServerBaseUrl() {
-  if (!baseUrlInput.value || !/^https?:\/\/.+\/xiaozhi$/.test(baseUrlInput.value)) {
+  if (!baseUrlInput.value || !/^https?:\/\/.+\/Xiaozhi$/.test(baseUrlInput.value)) {
     toast.warning(t('settings.validServerUrl'))
     return
   }
 
-  // 测试地址有效性
   const isServerValid = await testServerBaseUrl()
   if (!isServerValid) {
     return
   }
   setServerBaseUrlOverride(baseUrlInput.value)
-  // 处理config缓存无法更新的问题
   uni.request({
     url: `${getEnvBaseUrl()}/user/pub-config`,
     method: 'GET',
@@ -134,11 +123,10 @@ async function saveServerBaseUrl() {
       }
     },
     fail: (err) => {
-      console.error('获取SM2公钥失败:', err)
+      console.error('Failed to get SM2 public key:', err)
     },
   })
 
-  // 切换请求地址后清空所有缓存
   clearAllCacheAfterUrlChange()
 
   uni.showModal({
@@ -157,7 +145,6 @@ async function saveServerBaseUrl() {
   })
 }
 
-// 语言切换
 const supportedLanguages = getSupportedLanguages()
 const currentLanguage = ref<Language>(getCurrentLanguage())
 const showLanguageSheet = ref(false)
@@ -169,12 +156,10 @@ function handleLanguageChange(lang: Language) {
   toast.success(t('settings.languageChanged'))
 }
 
-// 重置为 env 默认
 function resetServerBaseUrl() {
   clearServerBaseUrlOverride()
   baseUrlInput.value = getEnvBaseUrl()
 
-  // 切换请求地址后清空所有缓存
   clearAllCacheAfterUrlChange()
 
   uni.showModal({
@@ -193,7 +178,6 @@ function resetServerBaseUrl() {
   })
 }
 
-// 重启应用（App 原生重启；其他端回到首页）
 function restartApp() {
   // #ifdef APP-PLUS
   plus.runtime.restart()
@@ -203,36 +187,29 @@ function restartApp() {
   // #endif
 }
 
-// 切换地址后自动清空所有缓存
 function clearAllCacheAfterUrlChange() {
   try {
-    // 备份运行时覆盖地址，确保清理后恢复
     const preservedOverride = getServerBaseUrlOverride()
 
-    // 完全清空所有缓存，包括token
     uni.clearStorageSync()
 
-    // 清空localStorage（H5环境）
     // #ifdef H5
     if (typeof localStorage !== 'undefined') {
       localStorage.clear()
     }
     // #endif
 
-    // 恢复运行时覆盖地址（如有），需要在清理完成后再写入
     if (preservedOverride) {
       setServerBaseUrlOverride(preservedOverride)
     }
 
-    // 重新获取缓存信息
     getCacheInfo()
   }
   catch (error) {
-    console.error('清除缓存失败:', error)
+    console.error('Clear CacheFailed:', error)
   }
 }
 
-// 清除缓存
 async function clearCache() {
   try {
     uni.showModal({
@@ -245,7 +222,6 @@ async function clearCache() {
           clearAllCacheAfterUrlChange()
           toast.success(t('settings.cacheCleared'))
 
-          // 延迟跳转到登录页
           setTimeout(() => {
             uni.reLaunch({ url: '/pages/login/index' })
           }, 1500)
@@ -254,12 +230,11 @@ async function clearCache() {
     })
   }
   catch (error) {
-    console.error('清除缓存失败:', error)
+    console.error('Clear CacheFailed:', error)
     toast.error(t('settings.clearCacheFailed'))
   }
 }
 
-// 关于我们
 function showAbout() {
   uni.showModal({
     title: t('settings.aboutApp', { appName: import.meta.env.VITE_APP_TITLE }),
@@ -273,13 +248,11 @@ function showAbout() {
 }
 
 onMounted(async () => {
-  // 仅在非小程序环境加载服务端地址设置
   if (!isMp) {
     loadServerBaseUrl()
   }
   getCacheInfo()
 
-  // 动态设置导航栏标题为国际化文本
   uni.setNavigationBarTitle({
     title: t('settings.title'),
   })
@@ -291,7 +264,7 @@ onMounted(async () => {
     <wd-navbar :title="t('settings.title')" placeholder safe-area-inset-top fixed />
 
     <view class="p-[24rpx]">
-      <!-- 网络设置 - 仅在非小程序环境显示 -->
+
       <view v-if="!isMp" class="mb-[32rpx]">
         <view class="mb-[24rpx] flex items-center">
           <text class="text-[32rpx] text-[#232338] font-bold">
@@ -345,7 +318,7 @@ onMounted(async () => {
         </view>
       </view>
 
-      <!-- 缓存管理 -->
+
       <view class="mb-[32rpx]">
         <view class="mb-[24rpx] flex items-center">
           <text class="text-[32rpx] text-[#232338] font-bold">
@@ -358,7 +331,7 @@ onMounted(async () => {
           style="box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);"
         >
           <view class="space-y-[16rpx]">
-            <!-- 缓存信息展示，参考插件样式 -->
+
             <view
               class="flex items-center justify-between border border-[#eeeeee] rounded-[16rpx] bg-[#f5f7fb] p-[24rpx] transition-all active:bg-[#eef3ff]"
             >
@@ -375,7 +348,7 @@ onMounted(async () => {
               </text>
             </view>
 
-            <!-- 清除缓存按钮，参考插件编辑按钮样式 -->
+
             <view
               class="flex items-center justify-between border border-[#eeeeee] rounded-[16rpx] bg-[#f5f7fb] p-[24rpx]"
             >
@@ -398,7 +371,7 @@ onMounted(async () => {
         </view>
       </view>
 
-      <!-- 应用信息 -->
+
       <view class="mb-[32rpx]">
         <view class="mb-[24rpx] flex items-center">
           <text class="text-[32rpx] text-[#232338] font-bold">
@@ -427,7 +400,7 @@ onMounted(async () => {
         </view>
       </view>
 
-      <!-- 语言设置 -->
+
       <view class="mb-[32rpx]">
         <view class="mb-[24rpx] flex items-center">
           <text class="text-[32rpx] text-[#232338] font-bold">
@@ -461,7 +434,7 @@ onMounted(async () => {
         </view>
       </view>
 
-      <!-- 语言选择弹窗 -->
+
       <wd-action-sheet v-model="showLanguageSheet" :title="t('settings.selectLanguage')" :close-on-click-modal="true">
         <view class="language-sheet">
           <scroll-view scroll-y class="language-list">
@@ -477,17 +450,15 @@ onMounted(async () => {
         </view>
       </wd-action-sheet>
 
-      <!-- 底部安全距离 -->
-      <!-- 底部安全距离 -->
+
+
       <view style="height: env(safe-area-inset-bottom);" />
     </view>
   </view>
 </template>
 
 <style lang="scss" scoped>
-// 保持与 edit.vue 一致的风格，样式主要通过类名控制
 
-// 语言选择弹窗样式
 .language-sheet {
   .language-list {
     max-height: 50vh;

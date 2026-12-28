@@ -16,8 +16,8 @@ import jakarta.annotation.Resource;
 import xiaozhi.common.utils.ResourcesUtils;
 
 /**
- * Redis工具类
- * Copyright (c) 人人开源 All rights reserved.
+ * RedisTool Class
+ * Copyright (c) Everyone open. All rights reserved.
  * Website: https://www.renren.io
  */
 @Component
@@ -29,19 +29,19 @@ public class RedisUtils {
     private ResourcesUtils resourceUtils;
 
     /**
-     * 默认过期时长为24小时，单位：秒
+     * Default expiration time is24Hours,Units:sec
      */
     public final static long DEFAULT_EXPIRE = 60 * 60 * 24L;
     /**
-     * 过期时长为1小时，单位：秒
+     * Expiry long1Hours,Units:sec
      */
     public final static long HOUR_ONE_EXPIRE = (long) 60 * 60;
     /**
-     * 过期时长为6小时，单位：秒
+     * Expiry long6Hours,Units:sec
      */
     public final static long HOUR_SIX_EXPIRE = 60 * 60 * 6L;
     /**
-     * 不设置过期时长
+     * Do not set expiry time
      */
     public final static long NOT_EXPIRE = -1L;
 
@@ -153,39 +153,39 @@ public class RedisUtils {
 
 
     /**
-     * 清空所有 Redis 数据库中的所有键
+     * Clear All Redis All keys in the database
      */
     public void emptyAll() {
-        // Lua 脚本 FLUSHALL是redis清空所有库的命令
-        String luaScript =resourceUtils.loadString("lua/emptyAll.lua");
+        // Lua Script FLUSHALLYes.redisOrders to empty all libraries.
+        String luaScript =resourceUtils.loadString("lua/emptyall.lua");
 
-        // 创建 DefaultRedisScript 对象
+        // Create DefaultRedisScript Object
         DefaultRedisScript<Void> redisScript = new DefaultRedisScript<>();
-        redisScript.setScriptText(luaScript); // 设置 Lua 脚本内容
-        redisScript.setResultType(Void.class); // 设置返回值类型
+        redisScript.setScriptText(luaScript); // Settings Lua Script Contents
+        redisScript.setResultType(Void.class); // Set Return Value Type
 
-        // 执行 Lua 脚本
-        List<String> keys = Collections.emptyList(); // 如果脚本不依赖 key，可以传入空列表
+        // Implementation Lua Script
+        List<String> keys = Collections.emptyList(); // If the script doesn't depend key,You can upload empty lists
         redisTemplate.execute(redisScript, keys);
 
     }
 
     /**
-     * 获取在redis指定key的值，如果值为空，着设置key的默认值
-     * @param key redis的key
-     * @param defaultValue 默认值
-     * @param expiresInSecond 过期时间
-     * @return 返回key的值
+     * Get inredisAssignkeyValue,If value is empty,SetupkeyDefault value
+     * @param key redisYes.key
+     * @param defaultValue Default value
+     * @param expiresInSecond Expiry
+     * @return BackkeyValue
      */
     public String getKeyOrCreate(String key, String defaultValue,Long expiresInSecond) {
-        // Lua 脚本
-        String luaScript = resourceUtils.loadString("lua/getKeyOrCreate.lua");
+        // Lua Script
+        String luaScript = resourceUtils.loadString("lua/getkeyOrCreate.lua");
 
         DefaultRedisScript<String> redisScript = new DefaultRedisScript<>();
         redisScript.setScriptText(luaScript);
         redisScript.setResultType(String.class);
 
-        // 执行 Lua 脚本
+        // Implementation Lua Script
         List<String> keys = Collections.singletonList(key);
         return redisTemplate.execute(redisScript, keys, defaultValue,expiresInSecond);
     }

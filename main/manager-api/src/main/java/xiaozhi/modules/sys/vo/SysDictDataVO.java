@@ -7,44 +7,44 @@ import java.io.Serializable;
 import java.util.Date;
 
 /**
- * 字典数据VO
+ * Dictionary DataVO
  */
 @Data
-@Schema(description = "字典数据VO")
+@Schema(description = "Dictionary dataVO")
 public class SysDictDataVO implements Serializable {
-    @Schema(description = "主键")
+    @Schema(description = "Primary keyword")
     private Long id;
 
-    @Schema(description = "字典类型ID")
+    @Schema(description = "Dictionary typeID")
     private Long dictTypeId;
 
-    @Schema(description = "字典标签")
+    @Schema(description = "Dictionary label")
     private String dictLabel;
 
-    @Schema(description = "字典值")
+    @Schema(description = "Dictionary value")
     private String dictValue;
 
-    @Schema(description = "备注")
+    @Schema(description = "Remarks")
     private String remark;
 
-    @Schema(description = "排序")
+    @Schema(description = "Sort")
     private Integer sort;
 
-    @Schema(description = "创建者")
+    @Schema(description = "Created by")
     private Long creator;
 
-    @Schema(description = "创建者名称")
+    @Schema(description = "Created byname")
     private String creatorName;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "Created at")
     private Date createDate;
 
-    @Schema(description = "更新者")
+    @Schema(description = "Updated by")
     private Long updater;
 
-    @Schema(description = "更新者名称")
+    @Schema(description = "Updated byname")
     private String updaterName;
 
-    @Schema(description = "更新时间")
+    @Schema(description = "Updated at")
     private Date updateDate;
 }

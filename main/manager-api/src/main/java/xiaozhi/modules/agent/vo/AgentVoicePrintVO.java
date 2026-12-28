@@ -5,29 +5,29 @@ import lombok.Data;
 import java.util.Date;
 
 /**
- * 展示智能体声纹列表VO
+ * Show smart body voice listVO
  */
 @Data
 public class AgentVoicePrintVO {
 
     /**
-     * 主键id
+     * Primary Keyid
      */
     private String id;
     /**
-     * 音频文件id
+     * Audio Fileid
      */
     private String audioId;
     /**
-     * 声纹来源的人姓名
+     * Name of person from whose voice it is.
      */
     private String sourceName;
     /**
-     * 描述声纹来源的人
+     * The person who described the origin of the voice.
      */
     private String introduce;
     /**
-     * 创建时间
+     * Created
      */
     private Date createDate;
 }

@@ -5,7 +5,7 @@ import type {
 } from './types'
 import { http } from '@/http/request/alova'
 
-// 获取声纹列表
+// Get voiceprint list
 export function getVoicePrintList(agentId: string) {
   return http.Get<VoicePrint[]>(`/agent/voice-print/list/${agentId}`, {
     meta: {
@@ -18,7 +18,6 @@ export function getVoicePrintList(agentId: string) {
   })
 }
 
-// 获取语音对话记录（用于选择声纹向量）
 export function getChatHistory(agentId: string) {
   return http.Get<ChatHistory[]>(`/agent/${agentId}/chat-history/user`, {
     meta: {
@@ -31,7 +30,6 @@ export function getChatHistory(agentId: string) {
   })
 }
 
-// 新增说话人
 export function createVoicePrint(data: CreateSpeakerData) {
   return http.Post<null>('/agent/voice-print', data, {
     meta: {
@@ -41,7 +39,6 @@ export function createVoicePrint(data: CreateSpeakerData) {
   })
 }
 
-// 删除声纹
 export function deleteVoicePrint(id: string) {
   return http.Delete<null>(`/agent/voice-print/${id}`, {
     meta: {
@@ -51,7 +48,6 @@ export function deleteVoicePrint(id: string) {
   })
 }
 
-// 更新声纹信息
 export function updateVoicePrint(data: VoicePrint) {
   return http.Put<null>('/agent/voice-print', data, {
     meta: {
@@ -61,7 +57,6 @@ export function updateVoicePrint(data: VoicePrint) {
   })
 }
 
-// 获取音频下载ID
 export function getAudioDownloadId(audioId: string) {
   return http.Post<string>(`/agent/audio/${audioId}`, {}, {
     meta: {

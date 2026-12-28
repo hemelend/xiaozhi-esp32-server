@@ -6,17 +6,17 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * IP地址
- * Copyright (c) 人人开源 All rights reserved.
+ * IPAddress
+ * Copyright (c) Everyone open. All rights reserved.
  * Website: https://www.renren.io
  */
 @Slf4j
 public class IpUtils {
     /**
-     * 获取IP地址
+     * AccessIPAddress
      * <p>
-     * 使用Nginx等反向代理软件， 则不能通过request.getRemoteAddr()获取IP地址
-     * 如果使用了多级反向代理的话，X-Forwarded-For的值并不止一个，而是一串IP地址，X-Forwarded-For中第一个非unknown的有效IP字符串，则为真实IP地址
+     * UseNginxReverse Proxy, I can't pass.request.getRemoteAddr()AccessIPAddress
+     * If you use a multi-level reverse agent,,X-Forwarded-ForThere is more than one value.,It's a string.IPAddress,X-Forwarded-ForFirst AfricaunknownValidIPString,It's true.IPAddress
      */
     public static String getIpAddr(HttpServletRequest request) {
         String unknown = "unknown";

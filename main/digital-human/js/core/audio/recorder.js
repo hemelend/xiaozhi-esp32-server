@@ -86,18 +86,18 @@ export class AudioRecorder {
                         this.processPCMBuffer(event.data.buffer);
                     }
                 };
-                log('使用AudioWorklet处理音频', 'success');
+                log('Using AudioWorklet to process audio.', 'success');
                 const silent = this.audioContext.createGain();
                 silent.gain.value = 0;
                 audioProcessor.connect(silent);
                 silent.connect(this.audioContext.destination);
                 return { node: audioProcessor, type: 'worklet' };
             } else {
-                log('AudioWorklet不可用，使用ScriptProcessorNode作为后备方案', 'warning');
+                log('AudioWorklet is unavailable; using ScriptProcessorNode as a fallback.', 'warning');
                 return this.createScriptProcessor();
             }
         } catch (error) {
-            log(`创建音频处理器失败: ${error.message}，尝试后备方案`, 'error');
+            log(`Failed to create the audio processor: ${error.message}; trying the fallback.`, 'error');
             return this.createScriptProcessor();
         }
     }
@@ -120,10 +120,10 @@ export class AudioRecorder {
             silent.gain.value = 0;
             scriptProcessor.connect(silent);
             silent.connect(this.audioContext.destination);
-            log('使用ScriptProcessorNode作为后备方案成功', 'warning');
+            log('Successfully used ScriptProcessorNode as a fallback.', 'warning');
             return { node: scriptProcessor, type: 'processor' };
         } catch (fallbackError) {
-            log(`后备方案也失败: ${fallbackError.message}`, 'error');
+            log(`The fallback also failed: ${fallbackError.message}`, 'error');
             return null;
         }
     }
@@ -213,7 +213,7 @@ export class AudioRecorder {
             }
             // Send listening start message
             if (this.websocket && this.websocket.readyState === WebSocket.OPEN) {
-                log(`已发送录音开始消息`, 'info');
+                log(`Recording start message sent.`, 'info');
             } else {
                 log('WebSocket未连接，无法发送开始消息', 'error');
                 this.isRecording = false;
@@ -233,10 +233,10 @@ export class AudioRecorder {
                     this.onRecordingStart(recordingSeconds);
                 }
             }, 100);
-            log('已开始PCM直接录音', 'success');
+            log('PCM direct recording started.', 'success');
             return true;
         } catch (error) {
-            log(`直接录音启动错误: ${error.message}`, 'error');
+            log(`Direct recording start error: ${error.message}`, 'error');
             this.isRecording = false;
             if (stream) {
                 stream.getTracks().forEach(track => track.stop());
@@ -260,7 +260,7 @@ export class AudioRecorder {
             log('已停止PCM直接录音', 'success');
             return true;
         } catch (error) {
-            log(`直接录音停止错误: ${error.message}`, 'error');
+            log(`Direct recording stop error: ${error.message}`, 'error');
             return false;
         }
     }
@@ -284,7 +284,7 @@ export function getAudioRecorder() {
 export async function checkMicrophoneAvailability() {
     // Check if browser supports getUserMedia API
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        log('浏览器不支持getUserMedia API', 'warning');
+        log('The browser does not support the getUserMedia API.', 'warning');
         return false;
     }
     try {
@@ -292,10 +292,10 @@ export async function checkMicrophoneAvailability() {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 16000, channelCount: 1 } });
         // Immediately stop all tracks to release microphone
         stream.getTracks().forEach(track => track.stop());
-        log('麦克风可用性检查成功', 'success');
+        log('Microphone availability check succeeded.', 'success');
         return true;
     } catch (error) {
-        log(`麦克风不可用: ${error.message}`, 'warning');
+        log(`Microphone unavailable: ${error.message}`, 'warning');
         return false;
     }
 }

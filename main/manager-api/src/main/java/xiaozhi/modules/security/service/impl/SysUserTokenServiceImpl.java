@@ -29,24 +29,24 @@ public class SysUserTokenServiceImpl extends BaseServiceImpl<SysUserTokenDao, Sy
 
     private final SysUserService sysUserService;
     /**
-     * 12小时后过期
+     * 12Expiration after an hour
      */
     private final static int EXPIRE = 3600 * 12;
 
     @Override
     public Result<TokenDTO> createToken(Long userId) {
-        // 用户token
+        // Usertoken
         String token;
 
-        // 当前时间
+        // Current Time
         Date now = new Date();
-        // 过期时间
+        // Expiry
         Date expireTime = new Date(now.getTime() + EXPIRE * 1000);
 
-        // 判断是否生成过token
+        // To judge whether it was generatedtoken
         SysUserTokenEntity tokenEntity = baseDao.getByUserId(userId);
         if (tokenEntity == null) {
-            // 生成一个token
+            // Generate Onetoken
             token = TokenGenerator.generateValue();
 
             tokenEntity = new SysUserTokenEntity();
@@ -55,12 +55,12 @@ public class SysUserTokenServiceImpl extends BaseServiceImpl<SysUserTokenDao, Sy
             tokenEntity.setUpdateDate(now);
             tokenEntity.setExpireDate(expireTime);
 
-            // 保存token
+            // Savetoken
             this.insert(tokenEntity);
         } else {
-            // 判断token是否过期
+            // JudgementtokenExpiry
             if (tokenEntity.getExpireDate().getTime() < System.currentTimeMillis()) {
-                // token过期，重新生成token
+                // tokenExpiry,Regeneratedtoken
                 token = TokenGenerator.generateValue();
             } else {
                 token = tokenEntity.getToken();
@@ -70,7 +70,7 @@ public class SysUserTokenServiceImpl extends BaseServiceImpl<SysUserTokenDao, Sy
             tokenEntity.setUpdateDate(now);
             tokenEntity.setExpireDate(expireTime);
 
-            // 更新token
+            // Updatetoken
             this.updateById(tokenEntity);
         }
 
@@ -97,7 +97,7 @@ public class SysUserTokenServiceImpl extends BaseServiceImpl<SysUserTokenDao, Sy
             throw new RenException(ErrorCode.UNAUTHORIZED);
         }
 
-        // CAS 更新：并发场景下只有一个请求能匹配到该 oldToken，另一个返 0 行
+        // CAS Update:And there's only one request that matches that. oldToken,The other one. 0 Okay.
         String newToken = TokenGenerator.generateValue();
         Date now = new Date();
         Date expireTime = new Date(now.getTime() + EXPIRE * 1000L);
@@ -138,10 +138,10 @@ public class SysUserTokenServiceImpl extends BaseServiceImpl<SysUserTokenDao, Sy
 
     @Override
     public void changePassword(Long userId, PasswordDTO passwordDTO) {
-        // 修改密码
+        // Change Password
         sysUserService.changePassword(userId, passwordDTO);
 
-        // 使 token 失效，后需要重新登录
+        // Jean token Invalid,Re-entry is required after
         Date expireDate = DateUtil.offsetMinute(new Date(), -1);
         baseDao.logout(userId, expireDate);
     }

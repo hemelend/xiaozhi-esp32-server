@@ -38,7 +38,7 @@ function terminateCallbackRequest(onTerminalFailure, error) {
 
 
 export default {
-    // 获取智能体列表
+    // Get the agent list.
     getAgentList(callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/list`)
@@ -53,7 +53,7 @@ export default {
                 });
             }).send();
     },
-    // 添加智能体
+    // Add an agent.
     addAgent(agentName, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent`)
@@ -69,7 +69,7 @@ export default {
                 });
             }).send();
     },
-    // 删除智能体
+    // Delete an agent.
     deleteAgent(agentId, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/${agentId}`)
@@ -84,7 +84,7 @@ export default {
                 });
             }).send();
     },
-    // 获取智能体配置
+    // Get the agent configuration.
     getDeviceConfig(agentId, callback, onTerminalFailure, retryCount = 0, retryStartedAt = 0) {
         const retryWindowStartedAt = retryStartedAt || Date.now()
         const request = RequestService.sendRequest()
@@ -95,7 +95,7 @@ export default {
                 callback(res);
             })
             .networkFail((err) => {
-                console.error('获取配置失败:', err);
+                console.error('Failed to get configuration:', err);
                 retryCallbackRequest(
                     (nextRetryCount, nextRetryStartedAt) => this.getDeviceConfig(
                         agentId,
@@ -129,7 +129,7 @@ export default {
             });
         attachTerminalFailure(request, onFailure).send();
     },
-    // 获取智能体配置快照列表
+    // Get the agent configuration snapshot list.
     getAgentSnapshots(agentId, params, callback, onTerminalFailure, retryCount = 0, retryStartedAt = 0) {
         const retryWindowStartedAt = retryStartedAt || Date.now()
         const request = RequestService.sendRequest()
@@ -158,7 +158,7 @@ export default {
             })
         attachTerminalFailure(request, onTerminalFailure).send();
     },
-    // 获取智能体配置快照详情
+    // Get agent configuration snapshot details.
     getAgentSnapshot(agentId, snapshotId, callback, onTerminalFailure, retryCount = 0, retryStartedAt = 0) {
         const retryWindowStartedAt = retryStartedAt || Date.now()
         const request = RequestService.sendRequest()
@@ -186,7 +186,7 @@ export default {
             })
         attachTerminalFailure(request, onTerminalFailure).send();
     },
-    // 恢复智能体配置快照
+    // Restore an agent configuration snapshot.
     restoreAgentSnapshot(agentId, snapshotId, currentStateToken, callback, onTerminalFailure) {
         const request = RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/${agentId}/snapshots/${snapshotId}/restore`)
@@ -201,7 +201,7 @@ export default {
             })
         attachTerminalFailure(request, onTerminalFailure).send();
     },
-    // 删除智能体配置快照
+    // Delete an agent configuration snapshot.
     deleteAgentSnapshot(agentId, snapshotId, callback, onTerminalFailure) {
         const request = RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/${agentId}/snapshots/${snapshotId}`)
@@ -215,8 +215,8 @@ export default {
             })
         attachTerminalFailure(request, onTerminalFailure).send();
     },
-    // 新增方法：获取智能体模板
-    getAgentTemplate(callback) {  // 移除templateName参数
+    // Add a method to get agent templates.
+    getAgentTemplate(callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/template`)
             .method('GET')
@@ -225,14 +225,14 @@ export default {
                 callback(res);
             })
             .networkFail((err) => {
-                console.error('获取模板失败:', err);
+                console.error('Failed to get template:', err);
                 RequestService.reAjaxFun(() => {
                     this.getAgentTemplate(callback);
                 });
             }).send();
     },
 
-    // 新增：获取智能体模板分页列表
+    // Add an endpoint to get a paginated list of agent templates.
     getAgentTemplatesPage(params, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/template/page`)
@@ -243,13 +243,13 @@ export default {
                 callback(res);
             })
             .networkFail((err) => {
-                console.error('获取模板分页列表失败:', err);
+                console.error('Failed to get template list:', err);
                 RequestService.reAjaxFun(() => {
                     this.getAgentTemplatesPage(params, callback);
                 });
             }).send();
     },
-    // 获取智能体会话列表
+    // Get the agent session list.
     getAgentSessions(agentId, params, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/${agentId}/sessions`)
@@ -265,7 +265,7 @@ export default {
                 });
             }).send();
     },
-    // 获取智能体聊天记录
+    // Get agent chat records.
     getAgentChatHistory(agentId, sessionId, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/${agentId}/chat-history/${sessionId}`)
@@ -280,7 +280,7 @@ export default {
                 });
             }).send();
     },
-    // 获取音频下载ID
+    // Get the audio download ID.
     getAudioId(audioId, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/audio/${audioId}`)
@@ -295,7 +295,7 @@ export default {
                 });
             }).send();
     },
-    // 获取智能体的MCP接入点地址
+    // Get the agent's MCP endpoint URL.
     getAgentMcpAccessAddress(agentId, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/mcp/address/${agentId}`)
@@ -339,7 +339,7 @@ export default {
             ));
         attachTerminalFailure(request, onTerminalFailure).send();
     },
-    // 添加智能体的声纹
+    // Add a voiceprint to the agent.
     addAgentVoicePrint(voicePrintData, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/voice-print`)
@@ -355,7 +355,7 @@ export default {
                 });
             }).send();
     },
-    // 获取指定智能体声纹列表
+    // Get the voiceprint list for the specified agent.
     getAgentVoicePrintList(id, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/voice-print/list/${id}`)
@@ -370,7 +370,7 @@ export default {
                 });
             }).send();
     },
-    // 删除智能体声纹
+    // Delete an agent voiceprint.
     deleteAgentVoicePrint(id, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/voice-print/${id}`)
@@ -385,7 +385,7 @@ export default {
                 });
             }).send();
     },
-    // 更新智能体声纹
+    // Update an agent voiceprint.
     updateAgentVoicePrint(voicePrintData, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/voice-print`)
@@ -401,7 +401,7 @@ export default {
                 });
             }).send();
     },
-    // 获取指定智能体用户类型聊天记录
+    // Get chat records for the specified agent and user type.
     getRecentlyFiftyByAgentId(id, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/${id}/chat-history/user`)
@@ -416,7 +416,7 @@ export default {
                 });
             }).send();
     },
-    // 获取指定智能体用户类型聊天记录
+    // Get chat records for the specified agent and user type.
     getContentByAudioId(id, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/${id}/chat-history/audio`)
@@ -431,8 +431,8 @@ export default {
                 });
             }).send();
     },
-    // 在文件末尾（在最后一个方法后，大括号前）添加以下方法：
-    // 新增智能体模板
+    // Add the following method at the end of the file, before the closing brace.
+    // Add an agent template.
     addAgentTemplate(templateData, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/template`)
@@ -449,7 +449,7 @@ export default {
             }).send();
     },
 
-    // 更新智能体模板
+    // Update an agent template.
     updateAgentTemplate(templateData, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/template`)
@@ -466,7 +466,7 @@ export default {
             }).send();
     },
 
-    // 删除智能体模板
+    // Delete an agent template.
     deleteAgentTemplate(id, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/template/${id}`)
@@ -482,12 +482,12 @@ export default {
             }).send();
     },
 
-    // 批量删除智能体模板
+    // Delete multiple agent templates.
     batchDeleteAgentTemplate(ids, callback) {
         RequestService.sendRequest()
-            .url(`${getServiceUrl()}/agent/template/batch-remove`) // 修改为新的URL
+            .url(`${getServiceUrl()}/agent/template/batch-remove`)
             .method('POST')
-            .data(Array.isArray(ids) ? ids : [ids]) // 确保是数组格式
+            .data(Array.isArray(ids) ? ids : [ids])
             .success((res) => {
                 RequestService.clearRequestTime();
                 callback(res);
@@ -498,7 +498,7 @@ export default {
                 });
             }).send();
     },
-    // 在getAgentTemplate方法后添加获取单个模板的方法
+    // Add a method to get one template after getAgentTemplate.
     getAgentTemplateById(templateId, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/template/${templateId}`)
@@ -508,14 +508,14 @@ export default {
                 callback(res);
             })
             .networkFail((err) => {
-                console.error('获取单个模板失败:', err);
+                console.error('Failed to get a single template:', err);
                 RequestService.reAjaxFun(() => {
                     this.getAgentTemplateById(templateId, callback);
                 });
             }).send();
     },
 
-    // 获取聊天记录下载链接UUID
+    // Get the UUID for the chat-record download link.
     getDownloadUrl(agentId, sessionId, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/chat-history/getDownloadUrl/${agentId}/${sessionId}`)
@@ -531,7 +531,7 @@ export default {
             }).send();
     },
     
-    // 搜索智能体
+    // Search agents.
     searchAgent(keyword, searchType, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/list?keyword=${encodeURIComponent(keyword)}&searchType=${searchType}`)
@@ -546,7 +546,7 @@ export default {
                 });
             }).send();
     },
-    // 获取智能体标签
+    // Get agent tags.
     getAgentTags(agentId, callback, onTerminalFailure, retryCount = 0, retryStartedAt = 0) {
         const retryWindowStartedAt = retryStartedAt || Date.now()
         const request = RequestService.sendRequest()
@@ -573,7 +573,7 @@ export default {
             })
         attachTerminalFailure(request, onTerminalFailure).send();
     },
-    // 保存智能体标签
+    // Save agent tags.
     saveAgentTags(agentId, tags, callback) {
         RequestService.sendRequest()
             .url(`${getServiceUrl()}/agent/${agentId}/tags`)

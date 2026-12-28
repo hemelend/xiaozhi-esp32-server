@@ -26,41 +26,41 @@ public interface ModelConfigService extends BaseService<ModelConfigEntity> {
     void delete(String id);
 
     /**
-     * 根据ID获取模型名称
+     * Based onIDGet Model Name
      * 
-     * @param id 模型ID
-     * @return 模型名称
+     * @param id ModelID
+     * @return Model Name
      */
     String getModelNameById(String id);
 
     /**
-     * 根据ID获取模型配置
+     * Based onIDGet Model Configuration
      * 
-     * @param id 模型ID
-     * @return 模型配置实体
+     * @param id ModelID
+     * @return Model Configuration Entity
      */
     ModelConfigEntity getModelByIdFromCache(String id);
 
     /**
-     * 设置默认模型
+     * Set Default Model
      *
-     * @param modelType 模型类型
-     * @param isDefault 是否默认（1:是，0:否）
+     * @param modelType Model Type
+     * @param isDefault Whether to Default(1:Yes.,0:Yes)
      */
     void setDefaultModel(String modelType, int isDefault);
 
     /**
-     * 获取符合条件的TTS平台列表
+     * Access to eligibleTTSPlatform List
      *
-     * @return TTS平台列表(id和modelName)
+     * @return TTSPlatform List(idandmodelName)
      */
     List<Map<String, Object>> getTtsPlatformList();
 
     /**
-     * 根据模型类型获取所有启用的模型配置
+     * Get all enabled model configurations according to model type
      *
-     * @param modelType 模型类型（如：LLM, TTS, ASR等）
-     * @return 启用的模型配置列表
+     * @param modelType Model Type(Like:LLM, TTS, ASRWait.)
+     * @return Enabled Model Configuration List
      */
     List<ModelConfigEntity> getEnabledModelsByType(String modelType);
 }

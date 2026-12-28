@@ -4,550 +4,550 @@
 		{
 			"Id": "ParamAngleX",
 			"GroupId": "",
-			"Name": "角度 X"
+			"Name": "Angle X"
 		},
 		{
 			"Id": "ParamAngleY",
 			"GroupId": "",
-			"Name": "角度 Y"
+			"Name": "Angle Y"
 		},
 		{
 			"Id": "ParamAngleZ",
 			"GroupId": "",
-			"Name": "角度 Z"
+			"Name": "Angle Z"
 		},
 		{
 			"Id": "ParamEyeLOpen",
 			"GroupId": "ParamGroupExpression",
-			"Name": "左眼 开闭"
+			"Name": "Left eye, open up."
 		},
 		{
 			"Id": "ParamEyeLSmile",
 			"GroupId": "ParamGroupExpression",
-			"Name": "左眼 微笑"
+			"Name": "Left eye. Smile."
 		},
 		{
 			"Id": "ParamEyeLForm",
 			"GroupId": "ParamGroupExpression",
-			"Name": "左眼 变形"
+			"Name": "Left eye."
 		},
 		{
 			"Id": "ParamEyeROpen",
 			"GroupId": "ParamGroupExpression",
-			"Name": "右眼 开闭"
+			"Name": "Right eye."
 		},
 		{
 			"Id": "ParamEyeRSmile",
 			"GroupId": "ParamGroupExpression",
-			"Name": "右眼 微笑"
+			"Name": "Right eye. Smile."
 		},
 		{
 			"Id": "ParamEyeRForm",
 			"GroupId": "ParamGroupExpression",
-			"Name": "右眼 变形"
+			"Name": "Right eye."
 		},
 		{
 			"Id": "ParamEyeBallX",
 			"GroupId": "ParamGroupExpression",
-			"Name": "眼珠 X"
+			"Name": "Eye X"
 		},
 		{
 			"Id": "ParamEyeBallY",
 			"GroupId": "ParamGroupExpression",
-			"Name": "眼珠 Y"
+			"Name": "Eyeballs Y"
 		},
 		{
 			"Id": "ParamEyeBallForm",
 			"GroupId": "ParamGroupExpression",
-			"Name": "眼珠 缩放"
+			"Name": "Eyes, zoom in."
 		},
 		{
 			"Id": "ParamBrowLY",
 			"GroupId": "ParamGroupExpression",
-			"Name": "左眉 上下"
+			"Name": "Left eyebrow. Up and down."
 		},
 		{
 			"Id": "ParamBrowRY",
 			"GroupId": "ParamGroupExpression",
-			"Name": "右眉 上下"
+			"Name": "Right eyebrow, up and down."
 		},
 		{
 			"Id": "ParamBrowLX",
 			"GroupId": "ParamGroupExpression",
-			"Name": "左眉 左右"
+			"Name": "Left eyebrow, left and right."
 		},
 		{
 			"Id": "ParamBrowRX",
 			"GroupId": "ParamGroupExpression",
-			"Name": "右眉 左右"
+			"Name": "Right eyebrow, left and right."
 		},
 		{
 			"Id": "ParamBrowLAngle",
 			"GroupId": "ParamGroupExpression",
-			"Name": "左眉 角度"
+			"Name": "Left eyebrow Angle"
 		},
 		{
 			"Id": "ParamBrowRAngle",
 			"GroupId": "ParamGroupExpression",
-			"Name": "右眉 角度"
+			"Name": "Right eyebrow, angle"
 		},
 		{
 			"Id": "ParamBrowLForm",
 			"GroupId": "ParamGroupExpression",
-			"Name": "左眉 变形"
+			"Name": "Left eyebrow."
 		},
 		{
 			"Id": "ParamBrowLForm2",
 			"GroupId": "ParamGroupExpression",
-			"Name": "左眉 变形2"
+			"Name": "Left eyebrow."
 		},
 		{
 			"Id": "ParamBrowRForm",
 			"GroupId": "ParamGroupExpression",
-			"Name": "右眉 变形"
+			"Name": "Right eyebrow."
 		},
 		{
 			"Id": "ParamBrowRForm2",
 			"GroupId": "ParamGroupExpression",
-			"Name": "右眉 变形2"
+			"Name": "Right eyebrow. Transform 2."
 		},
 		{
 			"Id": "ParamMouthForm",
 			"GroupId": "ParamGroupExpression",
-			"Name": "嘴 变形"
+			"Name": "Mouth."
 		},
 		{
 			"Id": "ParamMouthOpenY",
 			"GroupId": "ParamGroupExpression",
-			"Name": "嘴 开闭"
+			"Name": "Shut up!"
 		},
 		{
 			"Id": "ParamMouthForm2",
 			"GroupId": "ParamGroupExpression",
-			"Name": "嘴 变形2"
+			"Name": "Mouth, variant 2"
 		},
 		{
 			"Id": "ParamTeethOn",
 			"GroupId": "ParamGroupExpression",
-			"Name": "牙齿的显示"
+			"Name": "The display of teeth."
 		},
 		{
 			"Id": "ParamCheek",
 			"GroupId": "ParamGroupExpression",
-			"Name": "害羞"
+			"Name": "Shy."
 		},
 		{
 			"Id": "ParamGlassUD",
 			"GroupId": "ParamGroupExpression",
-			"Name": "眼镜 上下"
+			"Name": "Glasses. Up and down."
 		},
 		{
 			"Id": "ParamGrassWhite",
 			"GroupId": "ParamGroupExpression",
-			"Name": "镜片 白"
+			"Name": "Mirrors White"
 		},
 		{
 			"Id": "ParamGrassHighlight",
 			"GroupId": "ParamGroupExpression",
-			"Name": "镜片 反光显示"
+			"Name": "Mirrors Reaction"
 		},
 		{
 			"Id": "ParamGrassHighlightMove",
 			"GroupId": "ParamGroupExpression",
-			"Name": "镜片 反光移动"
+			"Name": "Mirror, reflect."
 		},
 		{
 			"Id": "ParamBodyAngleX",
 			"GroupId": "ParamGroupBody",
-			"Name": "身体的旋转 X"
+			"Name": "Rotation of Body X"
 		},
 		{
 			"Id": "ParamBodyAngleY",
 			"GroupId": "ParamGroupBody",
-			"Name": "身体的旋转 Y"
+			"Name": "Y rotation of body"
 		},
 		{
 			"Id": "ParamBodyAngleZ",
 			"GroupId": "ParamGroupBody",
-			"Name": "身体的旋转 Z"
+			"Name": "The rotation of the body Z"
 		},
 		{
 			"Id": "ParamWaistAngleZ",
 			"GroupId": "ParamGroupBody",
-			"Name": "腰的旋转 Z"
+			"Name": "Rotation of the waist, Z."
 		},
 		{
 			"Id": "ParamBodyPosition",
 			"GroupId": "ParamGroupBody",
-			"Name": "身体的前后"
+			"Name": "Back and forth."
 		},
 		{
 			"Id": "ParamBreath",
 			"GroupId": "ParamGroupBody",
-			"Name": "呼吸"
+			"Name": "Breathe."
 		},
 		{
 			"Id": "ParamLeftShoulderUp",
 			"GroupId": "ParamGroupBody",
-			"Name": "左肩的上下"
+			"Name": "Top-down left shoulder"
 		},
 		{
 			"Id": "ParamRightShoulderUp",
 			"GroupId": "ParamGroupBody",
-			"Name": "右肩的上下"
+			"Name": "Top-down right shoulder."
 		},
 		{
 			"Id": "ParamAllX",
 			"GroupId": "ParamGroup",
-			"Name": "整体的移动 X"
+			"Name": "Move overall X"
 		},
 		{
 			"Id": "ParamAllY",
 			"GroupId": "ParamGroup",
-			"Name": "整体的移动 Y"
+			"Name": "Move overall Y"
 		},
 		{
 			"Id": "ParamAllRotate",
 			"GroupId": "ParamGroup",
-			"Name": "整体的旋转"
+			"Name": "Whole rotation"
 		},
 		{
 			"Id": "ParamHairFront",
 			"GroupId": "ParamGroupSway",
-			"Name": "头发摇动 前"
+			"Name": "♪ Your hair shakes ahead ♪"
 		},
 		{
 			"Id": "ParamHairSide",
 			"GroupId": "ParamGroupSway",
-			"Name": "头发摇动 侧"
+			"Name": "♪ Your hair shakes ♪"
 		},
 		{
 			"Id": "ParamHairBack",
 			"GroupId": "ParamGroupSway",
-			"Name": "头发摇动 后"
+			"Name": "Shake your hair."
 		},
 		{
 			"Id": "ParamHairFrontFuwa",
 			"GroupId": "ParamGroupSway",
-			"Name": "前发 蓬松"
+			"Name": "♪ Forward hair ♪"
 		},
 		{
 			"Id": "ParamHairSideFuwa",
 			"GroupId": "ParamGroupSway",
-			"Name": "侧发 蓬松"
+			"Name": "Side hair. Frozen."
 		},
 		{
 			"Id": "ParamHairBackFuwa",
 			"GroupId": "ParamGroupSway",
-			"Name": "后发 蓬松"
+			"Name": "Back hair."
 		},
 		{
 			"Id": "ParamJacket",
 			"GroupId": "ParamGroupSway",
-			"Name": "燕尾的摇动"
+			"Name": "Swinging the tail."
 		},
 		{
 			"Id": "ParamChainWaist",
 			"GroupId": "ParamGroupSway",
-			"Name": "表链A的摇动"
+			"Name": "The Shaking of Chain A"
 		},
 		{
 			"Id": "ParamWatchSwingA1",
 			"GroupId": "ParamGroupSway",
-			"Name": "怀表A 摇动1"
+			"Name": "Watch A, shake 1."
 		},
 		{
 			"Id": "ParamWatchSwingA2",
 			"GroupId": "ParamGroupSway",
-			"Name": "怀表A 摇动2"
+			"Name": "Watch A, shake 2."
 		},
 		{
 			"Id": "ParamWatchBChain",
 			"GroupId": "ParamGroupSway",
-			"Name": "怀表B 表链的摇动"
+			"Name": "The swing of the watch chain."
 		},
 		{
 			"Id": "ParamWatchAX",
 			"GroupId": "ParamGroup8",
-			"Name": "怀表A 横向旋转"
+			"Name": "Table A. Rotate horizontally"
 		},
 		{
 			"Id": "ParamWatchBSwitch",
 			"GroupId": "ParamGroup9",
-			"Name": "怀表B 开关"
+			"Name": "Watch B, switch."
 		},
 		{
 			"Id": "ParamWatchBOpen",
 			"GroupId": "ParamGroup9",
-			"Name": "怀表B 表盖的开闭"
+			"Name": "The opening of watch B."
 		},
 		{
 			"Id": "ParamWatchBOpen2",
 			"GroupId": "ParamGroup9",
-			"Name": "怀表B 表盘的开闭"
+			"Name": "Form B closed."
 		},
 		{
 			"Id": "ParamWatchBX",
 			"GroupId": "ParamGroup9",
-			"Name": "怀表B 横向旋转"
+			"Name": "Table B Rotate Horizontally"
 		},
 		{
 			"Id": "ParamWatchBRoll",
 			"GroupId": "ParamGroup9",
-			"Name": "怀表B 旋转"
+			"Name": "Table B Rotate"
 		},
 		{
 			"Id": "ParamWatchBLR",
 			"GroupId": "ParamGroup9",
-			"Name": "怀表B 左右"
+			"Name": "Watch B, around."
 		},
 		{
 			"Id": "ParamWatchBUD",
 			"GroupId": "ParamGroup9",
-			"Name": "怀表B 上下"
+			"Name": "Watch B, up and down."
 		},
 		{
 			"Id": "ParamArmAL01",
 			"GroupId": "ParamGroup3",
-			"Name": "左手臂A 肩"
+			"Name": "Left arm A shoulder"
 		},
 		{
 			"Id": "ParamArmAL02",
 			"GroupId": "ParamGroup3",
-			"Name": "左肩A 手肘旋转"
+			"Name": "Left shoulder A, elbow spin."
 		},
 		{
 			"Id": "ParamArmAL03",
 			"GroupId": "ParamGroup3",
-			"Name": "左手臂A 手腕"
+			"Name": "Left arm A, wrist."
 		},
 		{
 			"Id": "ParamArmAL04",
 			"GroupId": "ParamGroup3",
-			"Name": "左手臂A 前臂的前后"
+			"Name": "Left arm A, front arm, front and back."
 		},
 		{
 			"Id": "ParamArmAR01",
 			"GroupId": "ParamGroup2",
-			"Name": "右手臂A 肩的旋转"
+			"Name": "Right arm A, shoulder rotation"
 		},
 		{
 			"Id": "ParamArmAR02",
 			"GroupId": "ParamGroup2",
-			"Name": "右手臂A 手肘的旋转"
+			"Name": "Right arm A, right elbow rotation."
 		},
 		{
 			"Id": "ParamArmAR03",
 			"GroupId": "ParamGroup2",
-			"Name": "右手臂A 手腕的旋转"
+			"Name": "Right arm, A. Rotate the wrist."
 		},
 		{
 			"Id": "ParamArmAR04",
 			"GroupId": "ParamGroup2",
-			"Name": "右手臂A 前臂的前后"
+			"Name": "Right arm A, front and back of the arm"
 		},
 		{
 			"Id": "ParamArmBR01",
 			"GroupId": "ParamGroup4",
-			"Name": "右手臂B 肩的旋转"
+			"Name": "Right arm B, shoulder rotation"
 		},
 		{
 			"Id": "ParamArmBR02",
 			"GroupId": "ParamGroup4",
-			"Name": "右手臂B 手肘的旋转"
+			"Name": "Right arm B, right elbow rotation."
 		},
 		{
 			"Id": "ParamArmBR03",
 			"GroupId": "ParamGroup4",
-			"Name": "右手臂B 手腕的旋转"
+			"Name": "Right arm, B. Rotate the wrist."
 		},
 		{
 			"Id": "ParamArmBRHand01",
 			"GroupId": "ParamGroup4",
-			"Name": "右手01 显示"
+			"Name": "Show right hand 01"
 		},
 		{
 			"Id": "ParamArmBRHand01Roll",
 			"GroupId": "ParamGroup4",
-			"Name": "右手01 手指弯曲"
+			"Name": "One on the right. Bend your fingers."
 		},
 		{
 			"Id": "ParamArmBRHand05",
 			"GroupId": "ParamGroup4",
-			"Name": "右手05 显示"
+			"Name": "Show 05 Right Hand"
 		},
 		{
 			"Id": "ParamArmBRHand05Roll1",
 			"GroupId": "ParamGroup4",
-			"Name": "右手05 手指弯曲1"
+			"Name": "Right hand, 05. Finger bend 1."
 		},
 		{
 			"Id": "ParamArmBRHand05Roll2",
 			"GroupId": "ParamGroup4",
-			"Name": "右手05 手指弯曲2"
+			"Name": "Right hand 05. Fingers bend 2."
 		},
 		{
 			"Id": "ParamArmBRHand05Roll3",
 			"GroupId": "ParamGroup4",
-			"Name": "右手05 手指弯曲3"
+			"Name": "Right hand 05. Finger bend 3."
 		},
 		{
 			"Id": "ParamArmCR01",
 			"GroupId": "ParamGroup5",
-			"Name": "左手臂C 肩的旋转"
+			"Name": "Left arm C, shoulder rotation"
 		},
 		{
 			"Id": "ParamArmCR02",
 			"GroupId": "ParamGroup5",
-			"Name": "左手臂C 手肘的旋转"
+			"Name": "The rotation of the left arm C, the elbow."
 		},
 		{
 			"Id": "ParamArmCR03",
 			"GroupId": "ParamGroup5",
-			"Name": "左手臂C 手腕的旋转"
+			"Name": "The rotation of the left arm, C, wrist."
 		},
 		{
 			"Id": "ParamArmCLHandRoll1",
 			"GroupId": "ParamGroup5",
-			"Name": "左手C 手指弯曲1"
+			"Name": "Left C fingers bend 1"
 		},
 		{
 			"Id": "ParamArmDL01",
 			"GroupId": "ParamGroup6",
-			"Name": "左手臂D 肩的旋转"
+			"Name": "Left arm \"D\" rotation"
 		},
 		{
 			"Id": "ParamArmDL02",
 			"GroupId": "ParamGroup6",
-			"Name": "左手臂D 手肘的旋转"
+			"Name": "Left arm, D. Rotation of elbow."
 		},
 		{
 			"Id": "ParamArmDL03",
 			"GroupId": "ParamGroup6",
-			"Name": "左手臂D 手腕的旋转"
+			"Name": "Left arm, D. Rotate the wrist."
 		},
 		{
 			"Id": "ParamArmDLHand03Roll",
 			"GroupId": "ParamGroup6",
-			"Name": "左手03 手指弯曲"
+			"Name": "Left hand 03. Bend your fingers."
 		},
 		{
 			"Id": "ParamArmER01",
 			"GroupId": "ParamGroup7",
-			"Name": "右手臂E 肩的旋转"
+			"Name": "Right arm E, shoulder rotation"
 		},
 		{
 			"Id": "ParamArmER02",
 			"GroupId": "ParamGroup7",
-			"Name": "右手臂E 手肘的旋转"
+			"Name": "Right arm E, right elbow rotation."
 		},
 		{
 			"Id": "ParamArmER03",
 			"GroupId": "ParamGroup7",
-			"Name": "右手臂E 手腕的旋转"
+			"Name": "Right arm, E. Rotate the wrist."
 		},
 		{
 			"Id": "ParamArmER04",
 			"GroupId": "ParamGroup7",
-			"Name": "右手臂E 上臂的长度"
+			"Name": "Right arm E. Length of upper arm"
 		},
 		{
 			"Id": "ParamArmERHand04",
 			"GroupId": "ParamGroup7",
-			"Name": "右手04 显示"
+			"Name": "Right-hand 04 display"
 		},
 		{
 			"Id": "ParamArmERHand04Roll1",
 			"GroupId": "ParamGroup7",
-			"Name": "右手04 手指弯曲1"
+			"Name": "Right-hand 04. Finger bend 1."
 		},
 		{
 			"Id": "ParamArmERHand04Roll2",
 			"GroupId": "ParamGroup7",
-			"Name": "右手04 手指弯曲2"
+			"Name": "Right hand 04. Finger bend 2."
 		},
 		{
 			"Id": "ParamArmERHand06",
 			"GroupId": "ParamGroup7",
-			"Name": "右手06 显示"
+			"Name": "Right-hand 06 Display"
 		},
 		{
 			"Id": "ParamArmERHand06Roll1",
 			"GroupId": "ParamGroup7",
-			"Name": "右手06 手指弯曲1"
+			"Name": "Six on the right. Finger bend one."
 		},
 		{
 			"Id": "ParamArmERHand06Roll2",
 			"GroupId": "ParamGroup7",
-			"Name": "右手06 手指弯曲2"
+			"Name": "Six on the right, two on the finger."
 		}
 	],
 	"ParameterGroups": [
 		{
 			"Id": "ParamGroupExpression",
 			"GroupId": "",
-			"Name": "表情"
+			"Name": "Emoticons"
 		},
 		{
 			"Id": "ParamGroupBody",
 			"GroupId": "",
-			"Name": "身体"
+			"Name": "Body"
 		},
 		{
 			"Id": "ParamGroup",
 			"GroupId": "",
-			"Name": "整体移动"
+			"Name": "Move Whole"
 		},
 		{
 			"Id": "ParamGroupSway",
 			"GroupId": "",
-			"Name": "摇动"
+			"Name": "Shake"
 		},
 		{
 			"Id": "ParamGroup8",
 			"GroupId": "",
-			"Name": "怀表A"
+			"Name": "Table A."
 		},
 		{
 			"Id": "ParamGroup9",
 			"GroupId": "",
-			"Name": "怀表B"
+			"Name": "Watch B."
 		},
 		{
 			"Id": "ParamGroup3",
 			"GroupId": "",
-			"Name": "左手臂A"
+			"Name": "Left arm A."
 		},
 		{
 			"Id": "ParamGroup2",
 			"GroupId": "",
-			"Name": "右手臂A"
+			"Name": "Right arm A."
 		},
 		{
 			"Id": "ParamGroup4",
 			"GroupId": "",
-			"Name": "右手臂B"
+			"Name": "Right arm B."
 		},
 		{
 			"Id": "ParamGroup5",
 			"GroupId": "",
-			"Name": "左手臂C"
+			"Name": "Left arm C."
 		},
 		{
 			"Id": "ParamGroup6",
 			"GroupId": "",
-			"Name": "左手臂D"
+			"Name": "Left arm D."
 		},
 		{
 			"Id": "ParamGroup7",
 			"GroupId": "",
-			"Name": "右手臂E"
+			"Name": "Right arm E."
 		}
 	],
 	"Parts": [
 		{
 			"Id": "PartCredit",
-			"Name": "名牌"
+			"Name": "Name"
 		},
 		{
 			"Id": "PartCore",
@@ -555,123 +555,123 @@
 		},
 		{
 			"Id": "PartGlass",
-			"Name": "眼镜"
+			"Name": "Glasses."
 		},
 		{
 			"Id": "PartWatchA",
-			"Name": "怀表A"
+			"Name": "Table A."
 		},
 		{
 			"Id": "PartWatchB",
-			"Name": "怀表B"
+			"Name": "Watch B."
 		},
 		{
 			"Id": "PartHairFront",
-			"Name": "前发"
+			"Name": "Forward"
 		},
 		{
 			"Id": "PartHead",
-			"Name": "头"
+			"Name": "Head"
 		},
 		{
 			"Id": "PartUpperBody",
-			"Name": "上半身"
+			"Name": "Top half."
 		},
 		{
 			"Id": "PartHairBack",
-			"Name": "后发"
+			"Name": "Back"
 		},
 		{
 			"Id": "PartLowerBody",
-			"Name": "下半身"
+			"Name": "Lower body."
 		},
 		{
 			"Id": "PartArmAL",
-			"Name": "左手臂A"
+			"Name": "Left arm A."
 		},
 		{
 			"Id": "PartArmAR",
-			"Name": "右手臂A"
+			"Name": "Right arm A."
 		},
 		{
 			"Id": "PartArmBR",
-			"Name": "右手臂B"
+			"Name": "Right arm B."
 		},
 		{
 			"Id": "PartArmCL",
-			"Name": "左手臂C"
+			"Name": "Left arm C."
 		},
 		{
 			"Id": "PartArmDL",
-			"Name": "左手臂D"
+			"Name": "Left arm D."
 		},
 		{
 			"Id": "PartArmER",
-			"Name": "右手臂E"
+			"Name": "Right arm E."
 		},
 		{
 			"Id": "PartEyeBlow",
-			"Name": "眉毛"
+			"Name": "Eyebrows."
 		},
 		{
 			"Id": "PartEyeR",
-			"Name": "右眼"
+			"Name": "Right eye."
 		},
 		{
 			"Id": "PartEyeL",
-			"Name": "左眼"
+			"Name": "Left eye."
 		},
 		{
 			"Id": "PartHairLine",
-			"Name": "发际线"
+			"Name": "Hairline"
 		},
 		{
 			"Id": "PartHairShadow",
-			"Name": "头发阴影"
+			"Name": "Hair shadow."
 		},
 		{
 			"Id": "PartNose",
-			"Name": "鼻子"
+			"Name": "Nose."
 		},
 		{
 			"Id": "PartMouth",
-			"Name": "嘴"
+			"Name": "Mouth."
 		},
 		{
 			"Id": "PartJacket",
-			"Name": "燕尾服"
+			"Name": "A tuxedo."
 		},
 		{
 			"Id": "PartArmALFore",
-			"Name": "左手臂A 前臂"
+			"Name": "Left arm A forearms"
 		},
 		{
 			"Id": "PartArmARFore",
-			"Name": "右手臂A 前臂"
+			"Name": "Right arm A forearms"
 		},
 		{
 			"Id": "PartHand11",
-			"Name": "手套_1"
+			"Name": "Gloves 1"
 		},
 		{
 			"Id": "PartHand51",
-			"Name": "手套_5"
+			"Name": "Gloves 5"
 		},
 		{
 			"Id": "PartHand21",
-			"Name": "手套_2"
+			"Name": "Gloves 2"
 		},
 		{
 			"Id": "PartHand31",
-			"Name": "手套_3"
+			"Name": "Gloves 3"
 		},
 		{
 			"Id": "PartHand41",
-			"Name": "手套_4"
+			"Name": "Gloves 4"
 		},
 		{
 			"Id": "PartHand61",
-			"Name": "手套_6"
+			"Name": "Gloves 6"
 		}
 	],
 	"CombinedParameters": [

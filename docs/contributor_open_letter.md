@@ -1,50 +1,54 @@
-# 致开发者的公开信
+# An Open Letter to Developers
 
-"春江水暖鸭先知，正是河豚欲上时！"
+> "A duck is the first to know when spring warms the river."
 
-亲爱的朋友，我是John，是一名普通公司里的Java程序员，今天，我怀着无比真挚的心情，向热爱AI技术与创新的你发出这封公开信。
+Dear friends,
 
-半年前我看到很多优秀的项目，比如`Dify`、`Chat2DB`等人工智能相关的项目，我在想，我要是能参与这些项目多好，可惜“报国无门，空打十年代码”。
+I'm John, an ordinary Java developer. I love technology and innovation, especially in AI, and wanted to share a few thoughts with you.
 
-我是2025年初刷到虾哥团队的视频，我非常好奇他是怎么实现的，我想复刻他们的后端服务，打造一个低成本民用贾维斯。很可惜现在做的作品依然只是一个人工智障，它并发低、没有灵魂，响应很慢，bug很多。
+Six months ago, I came across several excellent AI projects, including `Dify` and `Chat2DB`. I wished I could contribute, but felt that I did not yet have the experience to do so.
 
-虾哥团队是我们学习的对象，我很想拥有像虾哥团队一样智能的小智后端服务。但是我也能理解虾哥不开源的决定。“一花独放不是春，百花齐放春满园”，人工智能遍地开花的时代，也许就在我们这代实现，我们可以用自己的双手，实现低成本民用贾维斯。我个人认为，他能实现的，我们也能实现，只是时间问题而已，我称之为“我们的取经之路”。
+Early in 2025, I watched a video from the Xiaozhi team and wondered how they had built their project. I wanted to set up a low-cost, personal Jarvis using their backend. My first attempt was rough: it was unreliable, slow, and full of bugs.
 
-那么这条取经之路，我们会遇到什么困难？我想应该不少于八十一难。这一路必然会出现各种妖怪，当然也有神仙暗中帮助我们，也有人加入取经队伍。
+I admire the team for making the project open source. When spring arrives, flowers bloom everywhere. We may be living through a similar moment for AI. Perhaps our generation can build an affordable personal Jarvis with our own hands. I believe it is possible. It may take time, but this is the path I want to follow.
 
-以上内容，如果你觉得好笑。那我也觉得非常的幸运。我能够在你人生3万多天里博你笑五秒，也算是为你做了一次贡献。
+There will be challenges along the way, much like the trials in *Journey to the West*. We will also meet people who can help us, including those who have already traveled this road.
 
-民用低成本贾维斯这个想法，会失败吗，我不知道，但是我们普通人的一生，这种失败不是很常见吗？
+If this letter made you smile, I'm glad. If it gave you even a few seconds of happiness, then writing it was worthwhile.
 
-未来，有一点是可以确定的，就一定会有人完全复刻虾哥团队的功能，实现民用低成本贾维斯。这个项目会是我们吗？
+Could the idea of an affordable personal Jarvis fail? I don't know. But ordinary life is full of attempts that may or may not succeed.
 
-期待与你携手前行，共创未来。
+One thing seems certain: someone will eventually build a low-cost personal Jarvis inspired by the Xiaozhi team. Could this project be part of that effort?
 
-John，2025.3.11，广州
+I look forward to working with you and building the future together.
 
-# 附 开发贡献指南
-## 项目目标
+John
 
-1. **民用低成本贾维斯解决方案**  
+Guangzhou, March 11, 2025
 
-2. **智能联动周边硬件的解决方案**  
+# Contribution Guidelines
+## Project objectives
 
-## 加入我们
+1. **Civilian low-cost Jarvis solutions**
 
-我们热忱欢迎志同道合的朋友加入，共同为项目贡献力量。您可在[这个链接](https://github.com/users/xinnan-tech/projects/3)查看我们近期要实现的功能，功能列表中还没指派相关人员处理的，正是急需您的参与。参与方式如下：
+2. **Solutions for smart-connected perimeter hardware**
 
-### 1、成为普通贡献者
+## Join us
 
-Fork 项目，提交 PR，由开发者审核后合入主分支。
+We welcome contributions from everyone who shares the project's goals. See the [project board](https://github.com/users/xinnan-tech/projects/3) for planned work; unassigned items are especially suitable for community contributions.
 
-### 2、成为开发者
+### 1. Become a contributor
 
-当你累计提交 3 次有效 PR 后，可以联系群主申请成为开发者，群主将邀请你加入独立的开发者群，共同探讨项目未来。
+Fork the repository and submit a pull request. Once it is reviewed and merged, you become a project contributor.
 
-## 开发者开发流程
+### 2. Become a developer
 
-1. **创建新分支**  
-   每个功能点请以新分支方式开发，分支名称应简洁明了，让人一眼看出所实现的功能，避免功能撞车。
+After three approved pull requests, you can contact the project owner to apply to become a developer. The owner may invite you to the developer group to help shape the project's future.
 
-2. **提交 PR 审核**  
-   功能开发完成后，请在 GitHub 上提交 PR，由其他开发者审核，审核通过后合并入主分支。
+## Developer development process
+
+1. **Create a branch**
+   Develop each feature or fix on a separate branch. Use a short, descriptive name to make the branch's purpose clear and avoid conflicts.
+
+2. **Submit a pull request**
+   When your work is ready, open a pull request on GitHub. Other developers will review it before it is merged into the main branch.

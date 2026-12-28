@@ -13,70 +13,70 @@ import xiaozhi.modules.knowledge.dto.document.RetrievalDTO;
 import java.util.function.Consumer;
 
 /**
- * 知识库API适配器抽象基类
- * 定义通用的知识库操作接口，支持多种后端API实现
+ * Abstract base class for knowledge-base API adapters.
+ * Defines common knowledge-base operations for multiple backend API implementations.
  */
 public abstract class KnowledgeBaseAdapter {
 
         /**
-         * 获取适配器类型标识
-         * 
-         * @return 适配器类型（如：ragflow, milvus, pinecone等）
+         * Get the adapter type identifier.
+         *
+         * @return adapter type (for example, ragflow, milvus, or pinecone)
          */
         public abstract String getAdapterType();
 
         /**
-         * 初始化适配器配置
-         * 
-         * @param config 配置参数
+         * Initialize the adapter configuration.
+         *
+         * @param config configuration parameters
          */
         public abstract void initialize(Map<String, Object> config);
 
         /**
-         * 验证配置是否有效
-         * 
-         * @param config 配置参数
-         * @return 验证结果
+         * Validate the configuration.
+         *
+         * @param config configuration parameters
+         * @return whether the configuration is valid
          */
         public abstract boolean validateConfig(Map<String, Object> config);
 
         /**
-         * 分页查询文档列表
-         * 
-         * @param datasetId   知识库ID
-         * @param queryParams 查询参数
-         * @param page        页码
-         * @param limit       每页数量
-         * @return 分页数据
+         * Retrieve a paginated document list.
+         *
+         * @param datasetId knowledge-base ID
+         * @param queryParams query parameters
+         * @param page page number
+         * @param limit number of items per page
+         * @return paginated data
          */
         public abstract PageData<KnowledgeFilesDTO> getDocumentList(String datasetId,
                         DocumentDTO.ListReq req);
 
         /**
-         * 根据文档ID获取文档详情
-         * 
-         * @param datasetId  知识库ID
-         * @param documentId 文档ID
-         * @return 文档详情 (强类型 InfoVO)
+         * Get document details by document ID.
+         *
+         * @param datasetId knowledge-base ID
+         * @param documentId document ID
+         * @return document details (strongly typed InfoVO)
          */
         public abstract DocumentDTO.InfoVO getDocumentById(String datasetId, String documentId);
 
         /**
-         * 上传文档到知识库
-         * 
-         * @param req 上传请求参数
-         * @return 上传的文档信息
+         * Upload a document to the knowledge base.
+         *
+         * @param req upload request parameters
+         * @return information about the uploaded document
          */
         public abstract KnowledgeFilesDTO uploadDocument(DocumentDTO.UploadReq req);
 
         /**
-         * 根据状态分页查询文档列表
-         * 
-         * @param datasetId 知识库ID
-         * @param status    文档解析状态
-         * @param page      页码
-         * @param limit     每页数量
-         * @return 分页数据
+         * Retrieve a paginated document list by status.
+         *
+         * @param datasetId knowledge-base ID
+         * @param status document parsing status
+         * @param page page number
+         * @param limit number of items per page
+         * @return paginated data
          */
         public abstract PageData<KnowledgeFilesDTO> getDocumentListByStatus(String datasetId,
                         Integer status,
@@ -84,140 +84,140 @@ public abstract class KnowledgeBaseAdapter {
                         Integer limit);
 
         /**
-         * 删除文档 (支持批量删除)
-         * 
-         * @param datasetId 知识库ID
-         * @param req       包含文档ID列表的请求对象
+         * Delete documents (supports batch deletion).
+         *
+         * @param datasetId knowledge-base ID
+         * @param req request object containing a list of document IDs
          */
         public abstract void deleteDocument(String datasetId, DocumentDTO.BatchIdReq req);
 
         /**
-         * 解析文档（切块）
-         * 
-         * @param datasetId   知识库ID
-         * @param documentIds 文档ID列表
-         * @return 解析结果
+         * Parse documents (chunking).
+         *
+         * @param datasetId knowledge-base ID
+         * @param documentIds list of document IDs
+         * @return parsing result
          */
         public abstract boolean parseDocuments(String datasetId, List<String> documentIds);
 
         /**
-         * 列出指定文档的切片
-         * 
-         * @param datasetId  知识库ID
-         * @param documentId 文档ID
-         * @param req        列表请求参数 (分页、关键词等)
-         * @return 切片列表VO
+         * List the chunks for a document.
+         *
+         * @param datasetId knowledge-base ID
+         * @param documentId document ID
+         * @param req list request parameters (pagination, keywords, etc.)
+         * @return chunk list VO
          */
         public abstract ChunkDTO.ListVO listChunks(String datasetId,
                         String documentId,
                         ChunkDTO.ListReq req);
 
         /**
-         * 召回测试 - 从知识库中检索相关切片
-         * 
-         * @param req 检索测试请求参数
-         * @return 召回测试结果
+         * Test retrieval by searching the knowledge base for relevant chunks.
+         *
+         * @param req retrieval test request parameters
+         * @return retrieval test result
          */
         public abstract RetrievalDTO.ResultVO retrievalTest(
                         RetrievalDTO.TestReq req);
 
         /**
-         * 测试连接
-         * 
-         * @return 连接测试结果
+         * Test the connection.
+         *
+         * @return connection test result
          */
         public abstract boolean testConnection();
 
         /**
-         * 获取适配器状态信息
-         * 
-         * @return 状态信息
+         * Get adapter status information.
+         *
+         * @return status information
          */
         public abstract Map<String, Object> getStatus();
 
         /**
-         * 获取支持的配置参数
-         * 
-         * @return 配置参数说明
+         * Get the supported configuration parameters.
+         *
+         * @return descriptions of the configuration parameters
          */
         public abstract Map<String, Object> getSupportedConfig();
 
         /**
-         * 获取默认配置
-         * 
-         * @return 默认配置
+         * Get the default configuration.
+         *
+         * @return default configuration
          */
         public abstract Map<String, Object> getDefaultConfig();
 
         /**
-         * 创建数据集
-         * 
-         * @param req 创建参数
-         * @return 数据集详情
+         * Create a dataset.
+         *
+         * @param req creation parameters
+         * @return dataset details
          */
         public abstract DatasetDTO.InfoVO createDataset(DatasetDTO.CreateReq req);
 
         /**
-         * 更新数据集
-         * 
-         * @param datasetId 数据集ID
-         * @param req       更新参数
-         * @return 数据集详情
+         * Update a dataset.
+         *
+         * @param datasetId dataset ID
+         * @param req update parameters
+         * @return dataset details
          */
         public abstract DatasetDTO.InfoVO updateDataset(String datasetId, DatasetDTO.UpdateReq req);
 
         /**
-         * 删除数据集
-         * 
-         * @param req 删除请求参数（包含ID列表）
-         * @return 批量操作结果
+         * Delete a dataset.
+         *
+         * @param req deletion request parameters (including a list of IDs)
+         * @return batch operation result
          */
         public abstract DatasetDTO.BatchOperationVO deleteDataset(DatasetDTO.BatchIdReq req);
 
         /**
-         * 获取数据集的文档数量
+         * Get the number of documents in a dataset.
          *
-         * @param datasetId 数据集ID
-         * @return 文档数量
+         * @param datasetId dataset ID
+         * @return number of documents
          */
         public abstract Integer getDocumentCount(String datasetId);
 
         /**
-         * 获取数据集完整信息（名称、简介、文档数量等）
-         * 用于检测 RAGFlow 端是否已删除、同步名称/简介变更
+         * Get complete dataset information (name, description, document count, etc.).
+         * Used to detect deletion on the RAGFlow side and sync name/description changes.
          *
-         * @param datasetId 数据集ID
-         * @return 数据集详情，若 RAGFlow 端不存在则返回 null
+         * @param datasetId dataset ID
+         * @return dataset details, or null if it does not exist on the RAGFlow side
          */
         public abstract DatasetDTO.InfoVO getDatasetInfo(String datasetId);
 
         /**
-         * 发送流式请求 (SSE)
-         * 
-         * @param endpoint API端点
-         * @param body     请求体
-         * @param onData   数据回调
+         * Send a streaming request (SSE).
+         *
+         * @param endpoint API endpoint
+         * @param body request body
+         * @param onData data callback
          */
         public abstract void postStream(String endpoint, Object body, Consumer<String> onData);
 
         /**
-         * SearchBot 提问
+         * Ask SearchBot.
          *
-         * @param config RAG配置
-         * @param body   请求体
-         * @param onData 数据回调
-         * @return 响应对象
+         * @param config RAG configuration
+         * @param body request body
+         * @param onData data callback
+         * @return response object
          */
         public abstract Object postSearchBotAsk(Map<String, Object> config, Object body,
                         Consumer<String> onData);
 
         /**
-         * AgentBot 对话
+         * Start an AgentBot conversation.
          *
-         * @param config  RAG配置
-         * @param agentId Agent ID
-         * @param body    请求体
-         * @param onData  数据回调
+         * @param config RAG configuration
+         * @param agentId agent ID
+         * @param body request body
+         * @param onData data callback
          */
         public abstract void postAgentBotCompletion(Map<String, Object> config, String agentId, Object body,
                         Consumer<String> onData);

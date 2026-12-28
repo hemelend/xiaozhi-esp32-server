@@ -12,67 +12,67 @@ import xiaozhi.modules.voiceclone.dto.VoiceCloneResponseDTO;
 import xiaozhi.modules.voiceclone.entity.VoiceCloneEntity;
 
 /**
- * 声音克隆管理
+ * Sound cloning management
  */
 public interface VoiceCloneService extends BaseService<VoiceCloneEntity> {
 
     /**
-     * 分页查询
+     * Page Break Query
      */
     PageData<VoiceCloneEntity> page(Map<String, Object> params);
 
     /**
-     * 保存声音克隆
+     * Save Sound Cloning
      */
     void save(VoiceCloneDTO dto);
 
     /**
-     * 批量删除
+     * Batch Delete
      */
     void delete(String[] ids);
 
     /**
-     * 根据用户ID查询声音克隆列表
+     * By UserIDQuery Sound Cloning List
      * 
-     * @param userId 用户ID
-     * @return 声音克隆列表
+     * @param userId UserID
+     * @return Sound Cloning List
      */
     List<VoiceCloneEntity> getByUserId(Long userId);
 
     /**
-     * 分页查询带模型名称和用户名称的声音克隆列表
+     * Page Break Query List of Sound Clonings with Model Names and User Names
      */
     PageData<VoiceCloneResponseDTO> pageWithNames(Map<String, Object> params);
 
     /**
-     * 根据ID查询带模型名称和用户名称的声音克隆信息
+     * Based onIDQuery voice cloning information with model names and user names
      */
     VoiceCloneResponseDTO getByIdWithNames(String id);
 
     /**
-     * 根据用户ID查询带模型名称的声音克隆列表
+     * By UserIDQuery the sound cloning list with model names
      */
     List<VoiceCloneResponseDTO> getByUserIdWithNames(Long userId);
 
     /**
-     * 上传音频文件
+     * Upload audio files
      */
     void uploadVoice(String id, MultipartFile voiceFile) throws Exception;
 
     /**
-     * 更新声音克隆名称
+     * Update sound cloning name
      */
     void updateName(String id, String name);
 
     /**
-     * 获取音频数据
+     * Get Audio Data
      */
     byte[] getVoiceData(String id);
 
     /**
-     * 克隆音频，调用火山引擎进行语音复刻训练
+     * Cloning Audio,Call the Volcanic Engine for speech-repeat training.
      * 
-     * @param cloneId 语音克隆记录ID
+     * @param cloneId Voice cloning recordsID
      */
     void cloneAudio(String cloneId);
 }

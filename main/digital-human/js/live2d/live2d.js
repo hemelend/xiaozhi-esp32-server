@@ -1,6 +1,6 @@
 /**
- * Live2D 管理器
- * 负责 Live2D 模型的初始化、嘴部动画控制等功能
+ * Live2D Manager
+ * Responsible Live2D Initialization of models, mouth animation control, etc.
  */
 class Live2DManager {
     constructor() {
@@ -15,7 +15,7 @@ class Live2DManager {
         this.lastEmotionActionTime = null;
         this.currentModelName = null;
 
-        // 模型特定配置
+        // Model Specific Configuration
         this.modelConfig = {
             'hiyori_pro_zh': {
                 mouthParam: 'ParamMouthOpenY',
@@ -49,42 +49,42 @@ class Live2DManager {
             }
         };
 
-        // 情绪到动作的映射
+        // Emotion to action mapping
         this.emotionToActionMap = {
-            'happy': 'FlickUp',      // 开心-向上轻扫动作
-            'laughing': 'FlickUp',   // 大笑-向上轻扫动作
-            'funny': 'FlickUp',      // 搞笑-向上轻扫动作
-            'sad': 'FlickDown',      // 伤心-向下轻扫动作
-            'crying': 'FlickDown',   // 哭泣-向下轻扫动作
-            'angry': 'Tap@Body',     // 生气-身体点击动作
-            'surprised': 'Tap',      // 惊讶-点击动作
-            'neutral': 'Flick',      // 平常-轻扫动作
-            'default': 'Flick@Body'  // 默认-身体轻扫动作
+            'happy': 'FlickUp',      // Happy.-Sweep up.
+            'laughing': 'FlickUp',   // Smile.-Sweep up.
+            'funny': 'FlickUp',      // Funny.-Sweep up.
+            'sad': 'FlickDown',      // Sad.-Sweep down.
+            'crying': 'FlickDown',   // Cry.-Sweep down.
+            'angry': 'Tap@Body',     // Angry.-Body Click Action
+            'surprised': 'Tap',      // Surprise.-Click Action
+            'neutral': 'Flick',      // Normal-Scanning.
+            'default': 'Flick@Body'  // Default-Sweep your body.
         };
 
-        // 单/双击判定配置与状态
+        // Single/double-click detection configuration and state
         this._lastClickTime = 0;
         this._lastClickPos = { x: 0, y: 0 };
         this._singleClickTimer = null;
-        this._doubleClickMs = 280; // 双击时间阈值(ms)
-        this._doubleClickDist = 16; // 双击允许的最大位移(px)
-        // 滑动判定
+        this._doubleClickMs = 280; // Double-click time threshold(ms)
+        this._doubleClickDist = 16; // Maximum shift allowed by double-click(px)
+        // Slide determination
         this._pointerDown = false;
         this._downPos = { x: 0, y: 0 };
         this._downTime = 0;
         this._downArea = 'Body';
         this._movedBeyondClick = false;
-        this._swipeMinDist = 24; // 触发滑动的最小距离
+        this._swipeMinDist = 24; // Minimum distance to trigger slide
     }
 
     /**
-     * 初始化 Live2D
+     * Initialize Live2D
      */
     async initializeLive2D() {
         try {
             const canvas = document.getElementById('live2d-stage');
 
-            // 供内部使用
+            // For internal use
             window.PIXI = PIXI;
 
             this.live2dApp = new PIXI.Application({
@@ -97,13 +97,13 @@ class Live2DManager {
                 backgroundAlpha: 0,
             });
 
-            // 加载 Live2D 模型 - 动态检测当前目录，适配不同环境
-            // 获取当前HTML文件所在的目录路径
+            // Load Live2D Model - Dynamic detection of the current directory and adaptation to different environments
+            // Get CurrentHTMLThe directory path where the file is located
             const currentPath = window.location.pathname;
             const lastSlashIndex = currentPath.lastIndexOf('/');
             const basePath = currentPath.substring(0, lastSlashIndex + 1);
 
-            // 从 localStorage 读取上次选择的模型，如果没有则使用默认
+            // Read the last selected model from localStorage; use the default if none exists.
             const savedModelName = localStorage.getItem('live2dModel') || 'hiyori_pro_zh';
             const modelFileMap = {
                 'hiyori_pro_zh': 'hiyori_pro_t11.model3.json',
@@ -115,26 +115,26 @@ class Live2DManager {
             this.live2dModel = await PIXI.live2d.Live2DModel.from(modelPath);
             this.live2dApp.stage.addChild(this.live2dModel);
 
-            // 保存当前模型名称
+            // Save current model name
             this.currentModelName = savedModelName;
 
-            // 更新下拉框显示
+            // Update Downbar Display
             const modelSelect = document.getElementById('live2dModelSelect');
             if (modelSelect) {
                 modelSelect.value = savedModelName;
             }
 
-            // 设置模型特定的嘴部参数名
+            // Set a specific mouth parameter name for the model
             if (this.modelConfig[savedModelName]) {
                 this.mouthParam = this.modelConfig[savedModelName].mouthParam || 'ParamMouthOpenY';
             }
 
-            // 设置模型属性
+            // Set Model Properties
             this.live2dModel.scale.set(0.33);
             this.live2dModel.x = (window.innerWidth - this.live2dModel.width) * 0.5;
             this.live2dModel.y = -50;
 
-            // 启用交互并监听点击命中（头部/身体等）
+            // Enable interactive and listening click hits (head)/Body etc.）
 
             this.live2dModel.interactive = true;
 
@@ -142,7 +142,7 @@ class Live2DManager {
             this.live2dModel.on('doublehit', (args) => {
                 const area = Array.isArray(args) ? args[0] : args;
 
-                // 触发双击动作
+                // Trigger double-click action
                 if (area === 'Body') {
                     this.motion('Flick@Body');
                 } else if (area === 'Head' || area === 'Face') {
@@ -160,7 +160,7 @@ class Live2DManager {
             this.live2dModel.on('singlehit', (args) => {
                 const area = Array.isArray(args) ? args[0] : args;
 
-                // 触发单击动作
+                // Trigger Click Action
                 if (area === 'Body') {
                     this.motion('Tap@Body');
                 } else if (area === 'Head' || area === 'Face') {
@@ -179,7 +179,7 @@ class Live2DManager {
                 const area = Array.isArray(args) ? args[0] : args;
                 const dir = Array.isArray(args) ? args[1] : undefined;
 
-                // 触发滑动动作
+                // Trigger Slide Action
                 if (area === 'Body') {
                     if (dir === 'up') {
                         this.motion('FlickUp');
@@ -202,18 +202,18 @@ class Live2DManager {
 
             });
 
-            // 兜底：自定义"头部/身体"命中区域 + 单/双击/滑动区分
+            // Fallback: custom "head/body" hit areas with single-click, double-click, and swipe detection.
             this.live2dModel.on('pointerdown', (event) => {
                 try {
                     const global = event.data.global;
                     const bounds = this.live2dModel.getBounds();
-                    // 仅在点击落在模型可见范围内时判定
+                    // Only determine when clicking on a model visible
                     if (!bounds || !bounds.contains(global.x, global.y)) return;
 
                     const relX = (global.x - bounds.x) / (bounds.width || 1);
                     const relY = (global.y - bounds.y) / (bounds.height || 1);
                     let area = '';
-                    // 经验阈值：模型可见矩形的上部 20% 视为"头部"区域
+                    // Empirical threshold: upper of the visible rectangle of the model 20% Consider"Head"Regional
                     if (relX >= 0.4 && relX <= 0.6) {
                         if (relY <= 0.15) {
                             area = 'Head';
@@ -227,7 +227,7 @@ class Live2DManager {
                         return;
                     }
 
-                    // 记录按下状态用于滑动判定
+                    // Record is used for sliding determinations
                     this._pointerDown = true;
                     this._downPos = { x: global.x, y: global.y };
                     this._downTime = performance.now();
@@ -240,9 +240,9 @@ class Live2DManager {
                     const dy = global.y - (this._lastClickPos?.y || 0);
                     const dist = Math.hypot(dx, dy);
 
-                    // 命中确认：仅当点击在模型上时做单/双击判断
+                    // Hit confirmation: bill only when clicking on the model/Double-click judgement
                     if (this._lastClickTime && dt <= this._doubleClickMs && dist <= this._doubleClickDist) {
-                        // 判定为双击：取消待触发的单击事件
+                        // Advertises to double-click: cancels a click event to trigger
                         if (this._singleClickTimer) {
                             clearTimeout(this._singleClickTimer);
                             this._singleClickTimer = null;
@@ -251,11 +251,11 @@ class Live2DManager {
                             this.live2dModel.emit('doublehit', [area]);
                         }
                         this._lastClickTime = 0;
-                        this._pointerDown = false; // 双击完成，重置状态
+                        this._pointerDown = false; // Double click complete. Reset state.
                         return;
                     }
 
-                    // 可能是单击：记录并延迟确认
+                    // Possible click: Record and delay confirmation
                     this._lastClickTime = now;
                     this._lastClickPos = { x: global.x, y: global.y };
                     if (this._singleClickTimer) {
@@ -263,7 +263,7 @@ class Live2DManager {
                         this._singleClickTimer = null;
                     }
                     this._singleClickTimer = setTimeout(() => {
-                        // 若在等待期间发生了移动超过阈值，则不再当作单击
+                        // If a move over a threshold occurs during the waiting period, no more click
                         if (!this._movedBeyondClick && typeof this.live2dModel.emit === 'function') {
                             this.live2dModel.emit('singlehit', [area]);
                         }
@@ -271,11 +271,11 @@ class Live2DManager {
                         this._lastClickTime = 0;
                     }, this._doubleClickMs);
                 } catch (e) {
-                    // 忽略自定义命中判断中的异常，避免影响主流程
+                    // Ignore anomalies in self-defined character judgement to avoid affecting the main process
                 }
             });
 
-            // 指针移动：用于判定是否从"点击"升级为"滑动"
+            // Pointer moved: used to determine whether or not to"Click"Upgrade to"Slide"
             this.live2dModel.on('pointermove', (event) => {
                 try {
                     if (!this._pointerDown) return;
@@ -284,10 +284,10 @@ class Live2DManager {
                     const dy = global.y - this._downPos.y;
                     const dist = Math.hypot(dx, dy);
 
-                    // 使用 _doubleClickDist 作为点击/滑动的判定阈值
+                    // Use _doubleClickDist As Click/Slide threshold for determination
                     if (dist > this._doubleClickDist) {
                         this._movedBeyondClick = true;
-                        // 若已超出点击阈值，取消可能的单击触发
+                        // Cancel possible click trigger if the click threshold is exceeded
                         if (this._singleClickTimer) {
                             clearTimeout(this._singleClickTimer);
                             this._singleClickTimer = null;
@@ -295,11 +295,11 @@ class Live2DManager {
                         this._lastClickTime = 0;
                     }
                 } catch (e) {
-                    // 忽略移动判定中的异常
+                    // Ignore anomalies in moving determination
                 }
             });
 
-            // 指针抬起：确认是否为滑动
+            // Pointer lift: confirm if slide
             const handlePointerUp = (event) => {
                 try {
                     if (!this._pointerDown) return;
@@ -308,7 +308,7 @@ class Live2DManager {
                     const dy = global.y - this._downPos.y;
                     const dist = Math.hypot(dx, dy);
 
-                    // 滑动：超过滑动最小距离则触发 swipe 事件（携带方向与区域）
+                    // Slide: trigger beyond the minimum distance of slide swipe Event (carrying direction and area)）
                     if (this._movedBeyondClick && dist >= this._swipeMinDist) {
                         if (typeof this.live2dModel.emit === 'function') {
                             const dir = Math.abs(dx) >= Math.abs(dy)
@@ -316,7 +316,7 @@ class Live2DManager {
                                 : (dy > 0 ? 'down' : 'up');
                             this.live2dModel.emit('swipe', [this._downArea, dir]);
                         }
-                        // 终止：不再让单击/双击触发
+                        // Other Organiser/Double click trigger
                         if (this._singleClickTimer) {
                             clearTimeout(this._singleClickTimer);
                             this._singleClickTimer = null;
@@ -324,7 +324,7 @@ class Live2DManager {
                         this._lastClickTime = 0;
                     }
                 } catch (e) {
-                    // 忽略抬起判定中的异常
+                    // Ignore lifting abnormalities in determination
                 }
                 finally {
                     this._pointerDown = false;
@@ -335,85 +335,85 @@ class Live2DManager {
             this.live2dModel.on('pointerup', handlePointerUp);
             this.live2dModel.on('pointerupoutside', handlePointerUp);
 
-            // 添加窗口大小变化监听器，保持模型在Canvas中间和底部
+            // Add a window size change monitor to keep the model inCanvasCentre and Bottom
             window.addEventListener('resize', () => {
                 if (this.live2dModel) {
-                    // 使用窗口实际尺寸重新计算模型位置
+                    // Recalculate model locations using the actual size of the window
                     this.live2dModel.x = (window.innerWidth - this.live2dModel.width) * 0.5;
                     this.live2dModel.y = -50;
                 }
             });
 
         } catch (err) {
-            console.error('加载 Live2D 模型失败:', err);
+            console.error('Load Live2D Model failed:', err);
         }
     }
 
     /**
-     * 初始化音频分析器 - 使用音频播放器的分析器节点
+     * Initialise audio analyser - Analyser Node Using Audio Player
      */
     initializeAudioAnalyzer() {
         try {
-            // 获取音频播放器实例
+            // Fetch audio player instance
             const audioPlayer = window.chatApp?.audioPlayer;
             if (!audioPlayer) {
-                console.warn('音频播放器未初始化，无法获取分析器节点');
+                console.warn('Audio player not initialised to get analyser node');
                 return false;
             }
 
-            // 获取音频播放器的音频上下文
+            // Audio context for fetching audio players
             this.audioContext = audioPlayer.getAudioContext();
             if (!this.audioContext) {
-                console.warn('无法获取音频播放器的音频上下文');
+                console.warn('Unable to retrieve audio context of audio player');
                 return false;
             }
 
-            // 创建分析器节点
+            // Create analyser node
             this.analyser = this.audioContext.createAnalyser();
             this.analyser.fftSize = 256;
             this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
 
             return true;
         } catch (error) {
-            console.error('初始化音频分析器失败:', error);
+            console.error('Initialise audio analyser failed:', error);
             return false;
         }
     }
 
     /**
-     * 连接到音频播放器的输出节点
+     * Output node connected to audio player
      */
     connectToAudioPlayer() {
         try {
-            // 获取音频播放器的流上下文
+            // Retrieving the flow context of the audio player
             const audioPlayer = window.chatApp?.audioPlayer;
             if (!audioPlayer || !audioPlayer.streamingContext) {
-                console.warn('音频播放器或流上下文未初始化');
+                console.warn('Audio player or flow context not initialized');
                 return false;
             }
 
-            // 获取音频播放器的流上下文
+            // Retrieving the flow context of the audio player
             const streamingContext = audioPlayer.streamingContext;
 
-            // 获取分析器节点
+            // Get Analyser Node
             const analyser = streamingContext.getAnalyser();
             if (!analyser) {
-                console.warn('音频播放器尚未创建分析器节点，无法连接');
+                console.warn('Audio player has not created the analyser node and cannot be connected');
                 return false;
             }
 
-            // 使用音频播放器的分析器节点
+            // Analyser Node Using Audio Player
             this.analyser = analyser;
             this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
             return true;
         } catch (error) {
-            console.error('连接到音频播放器失败:', error);
+            console.error('Failed to connect to audio player:', error);
             return false;
         }
     }
 
     /**
-     * 嘴部动画循环
+     * Mouth Animation Cycle
      */
     animateMouth() {
         if (!this.isTalking) return;
@@ -433,7 +433,7 @@ class Live2DManager {
 
                 const normalizedVolume = average / 255;
 
-                // 获取模型特定的阈值
+                // Get Model-specific thresholds
                 let lowThreshold = 0.3;
                 let highThreshold = 0.7;
                 if (this.currentModelName && this.modelConfig[this.currentModelName]) {
@@ -441,7 +441,7 @@ class Live2DManager {
                     highThreshold = this.modelConfig[this.currentModelName].mouthThresholds?.high || 0.7;
                 }
 
-                // 使用模型特定的阈值进行映射
+                // Map using model-specific thresholds
                 let minOpenY = 0.1;
                 if (this.currentModelName && this.modelConfig[this.currentModelName]) {
                     minOpenY = this.modelConfig[this.currentModelName].mouthMinOpenY || 0.1;
@@ -455,7 +455,7 @@ class Live2DManager {
                     mouthOpenY = 0.8 + Math.pow((normalizedVolume - highThreshold) / (1 - highThreshold), 1.2) * 0.2;
                 }
 
-                // 应用模型特定的嘴部开合幅度
+                // Apply the specific mouth range of the model
                 let amplitudeMultiplier = 1.0;
                 let maxOpenY = 2.5;
                 if (this.currentModelName && this.modelConfig[this.currentModelName]) {
@@ -465,40 +465,40 @@ class Live2DManager {
                 mouthOpenY = mouthOpenY * amplitudeMultiplier;
                 mouthOpenY = Math.min(Math.max(mouthOpenY, 0), maxOpenY);
 
-                // 计算嘴型参数（仅对支持嘴型变化的模型）
+                // Calculating mouth parameters (for models supporting mouth changes only)）
                 if (this.currentModelName && this.modelConfig[this.currentModelName]?.mouthFormParam) {
                     const config = this.modelConfig[this.currentModelName];
                     const formAmplitude = config.mouthFormAmplitude || 0.5;
                     const form2Amplitude = config.mouthForm2Amplitude || 0;
 
-                    // 嘴型随音量变化：
-                    // 低音量：嘴型偏"一"字（负值）
-                    // 高音量：嘴型偏"o"字（正值）
-                    // 音量=0时：嘴型=0（自然状态）
+                    // mouth changes with volume：
+                    // For low volume, use a near-closed mouth shape (negative value).
+                    // High volume: mouth bias"o"Word (positive)）
+                    // Volume=0Time: mouth=0（Natural state）
                     mouthForm = (normalizedVolume - 0.5) * 2 * formAmplitude;
                     mouthForm = Math.max(-formAmplitude, Math.min(formAmplitude, mouthForm));
 
-                    // 第二嘴型参数（natori特有）
+                    // Second-mouth parameters（natoriSpecial）
                     if (config.mouthForm2Param) {
                         mouthForm2 = (normalizedVolume - 0.3) * 2 * form2Amplitude;
                         mouthForm2 = Math.max(-form2Amplitude, Math.min(form2Amplitude, mouthForm2));
                     }
                 }
 
-                // 调试日志：输出嘴部参数
-                console.log(`[Live2D] 模型: ${this.currentModelName || 'unknown'}, 音量: ${average?.toFixed(0)}, OpenY: ${mouthOpenY.toFixed(3)}, Form: ${mouthForm.toFixed(3)}, Form2: ${mouthForm2.toFixed(3)}`);
+                // Debug log: Output mouth parameter
+                console.log(`[Live2D] Model: ${this.currentModelName || 'unknown'}, Volume: ${average?.toFixed(0)}, OpenY: ${mouthOpenY.toFixed(3)}, Form: ${mouthForm.toFixed(3)}, Form2: ${mouthForm2.toFixed(3)}`);
             }
 
-            // 设置嘴部开合参数
+            // Set mouth open parameters
             coreModel.setParameterValueById(this.mouthParam, mouthOpenY);
 
-            // 设置嘴型参数（仅对支持嘴型变化的模型）
+            // Set mouth parameters (for models that support mouth changes only)）
             if (this.currentModelName && this.modelConfig[this.currentModelName]?.mouthFormParam) {
                 const config = this.modelConfig[this.currentModelName];
                 const formParam = config.mouthFormParam;
                 coreModel.setParameterValueById(formParam, mouthForm);
 
-                // 设置第二嘴型参数（natori特有）
+                // Set a second-mouth parameter（natoriSpecial）
                 if (config.mouthForm2Param) {
                     coreModel.setParameterValueById(config.mouthForm2Param, mouthForm2);
                 }
@@ -510,25 +510,25 @@ class Live2DManager {
     }
 
     /**
-     * 开始说话动画
+     * Start talking animated
      */
     startTalking() {
         if (this.isTalking || !this.live2dModel) return;
 
-        // 确保音频分析器已初始化
+        // Make sure the audio analyser is initialised
         if (!this.analyser) {
             if (!this.initializeAudioAnalyzer()) {
-                console.warn('音频分析器初始化失败，将使用模拟动画');
-                // 即使分析器初始化失败，也启动动画（使用模拟数据）
+                console.warn('Initiation of audio analyser failed. Simulation animation will be used');
+                // Activate animation (using analogue data) even if the analyser has failed to initialize）
                 this.isTalking = true;
                 this.animateMouth();
                 return;
             }
         }
 
-        // 连接到音频播放器输出
+        // Connect to Audio Player Output
         if (!this.connectToAudioPlayer()) {
-            console.warn('无法连接到音频播放器输出，将使用模拟动画');
+            console.warn('Could not connect to audio player output. Simulate animation');
         }
 
         this.isTalking = true;
@@ -536,7 +536,7 @@ class Live2DManager {
     }
 
     /**
-     * 停止说话动画
+     * Stop talking animated
      */
     stopTalking() {
         this.isTalking = false;
@@ -545,7 +545,7 @@ class Live2DManager {
             this.mouthAnimationId = null;
         }
 
-        // 重置嘴部参数
+        // Reset mouth arguments
         if (this.live2dModel) {
             const internal = this.live2dModel.internalModel;
             if (internal && internal.coreModel) {
@@ -557,22 +557,22 @@ class Live2DManager {
     }
 
     /**
-     * 基于情绪触发动作
-     * @param {string} emotion - 情绪名称
+     * An emotional trigger.
+     * @param {string} emotion - Emotion Name
      */
     triggerEmotionAction(emotion) {
         if (!this.live2dModel) return;
 
-        // 添加冷却时间控制，避免过于频繁触发
+        // Add cooling time control to avoid too frequent triggers
         const now = Date.now();
-        if (this.lastEmotionActionTime && now - this.lastEmotionActionTime < 5000) { // 5秒冷却时间
+        if (this.lastEmotionActionTime && now - this.lastEmotionActionTime < 5000) { // 5Second cooling time
             return;
         }
 
-        // 根据情绪获取对应的动作
+        // Retrieving the action from emotions
         const action = this.emotionToActionMap[emotion] || this.emotionToActionMap['default'];
 
-        // 触发动作并记录时间
+        // Trigger action and record time
         this.motion(action);
         this.lastEmotionActionTime = now;
     }
@@ -580,14 +580,14 @@ class Live2DManager {
 
 
     /**
-     * 触发模型动作（Motion）
-     * @param {string} name - 动作分组名称，如 'TapBody'、'FlickUp'、'Idle' 等
+     * Trigger Model Action（Motion）
+     * @param {string} name - Motion group name, such as 'TapBody', 'FlickUp', or 'Idle'.
      */
     motion(name) {
         try {
             if (!this.live2dModel) return;
 
-            // 根据当前模型获取对应的动作名称
+            // Get corresponding action names from the current model
             let actualMotionName = name;
             if (this.currentModelName && this.modelConfig[this.currentModelName]) {
                 const motionMap = this.modelConfig[this.currentModelName].motionMap;
@@ -596,12 +596,12 @@ class Live2DManager {
 
             this.live2dModel.motion(actualMotionName);
         } catch (error) {
-            console.error('触发动作失败:', error);
+            console.error('Trigger action failed:', error);
         }
     }
 
     /**
-     * 设置模型交互事件
+     * Setup Model Interactive Events
      */
     setupModelInteractions() {
         if (!this.live2dModel) return;
@@ -704,18 +704,18 @@ class Live2DManager {
                     }, this._doubleClickMs);
                 }
             } catch (e) {
-                console.warn('pointerdown 处理出错:', e);
+                console.warn('pointerdown Process error:', e);
             }
         });
     }
 
     /**
-     * 清理资源
+     * Clearing resources
      */
     destroy() {
         this.stopTalking();
 
-        // 清理音频分析器
+        // Clear audio analyser
         if (this.audioContext) {
             this.audioContext.close();
             this.audioContext = null;
@@ -723,7 +723,7 @@ class Live2DManager {
         this.analyser = null;
         this.dataArray = null;
 
-        // 清理 Live2D 应用
+        // Clear Live2D Apply
         if (this.live2dApp) {
             this.live2dApp.destroy(true);
             this.live2dApp = null;
@@ -732,13 +732,13 @@ class Live2DManager {
     }
 
     /**
-     * 切换 Live2D 模型
-     * @param {string} modelName - 模型目录名称，如 'hiyori_pro_zh'、'natori_pro_zh'
-     * @returns {Promise<boolean>} - 切换是否成功
+     * Switch Live2D Model
+     * @param {string} modelName - Model directory name, e.g. 'hiyori_pro_zh'、'natori_pro_zh'
+     * @returns {Promise<boolean>} - Switch success
      */
     async switchModel(modelName) {
         try {
-            // 获取模型文件名映射
+            // Get Model File Name Map
             const modelFileMap = {
                 'hiyori_pro_zh': 'hiyori_pro_t11.model3.json',
                 'natori_pro_zh': 'natori_pro_t06.model3.json',
@@ -748,67 +748,67 @@ class Live2DManager {
 
             const modelFileName = modelFileMap[modelName];
             if (!modelFileName) {
-                console.error('未知的模型名称:', modelName);
+                console.error('Unknown Model Name:', modelName);
                 return false;
             }
 
-            // 获取基础路径
+            // Get Basic Path
             const currentPath = window.location.pathname;
             const lastSlashIndex = currentPath.lastIndexOf('/');
             const basePath = currentPath.substring(0, lastSlashIndex + 1);
             const modelPath = basePath + 'resources/' + modelName + '/runtime/' + modelFileName;
 
-            // 如果已存在模型，先移除
+            // Remove a model if it already exists
             if (this.live2dModel) {
                 this.live2dApp.stage.removeChild(this.live2dModel);
                 this.live2dModel.destroy();
                 this.live2dModel = null;
             }
 
-            // 显示加载状态
+            // Show Load State
             const app = window.chatApp;
             if (app) {
                 app.setModelLoadingStatus(true);
             }
 
-            // 加载新模型
+            // Load new models
             this.live2dModel = await PIXI.live2d.Live2DModel.from(modelPath);
             this.live2dApp.stage.addChild(this.live2dModel);
 
-            // 设置模型属性
+            // Set Model Properties
             this.live2dModel.scale.set(0.33);
             this.live2dModel.x = (window.innerWidth - this.live2dModel.width) * 0.5;
             this.live2dModel.y = -50;
 
-            // 重新绑定交互事件
+            // Rebound interactive event
             this.setupModelInteractions();
 
-            // 隐藏加载状态
+            // Hide Load State
             if (app) {
                 app.setModelLoadingStatus(false);
             }
 
-            // 保存当前模型名称
+            // Save current model name
             this.currentModelName = modelName;
 
-            // 设置模型特定的嘴部参数名
+            // Set a specific mouth parameter name for the model
             if (this.modelConfig[modelName]) {
                 this.mouthParam = this.modelConfig[modelName].mouthParam || 'ParamMouthOpenY';
             }
 
-            // 保存到 localStorage
+            // Save To localStorage
             localStorage.setItem('live2dModel', modelName);
 
-            // 更新下拉框显示
+            // Update Downbar Display
             const modelSelect = document.getElementById('live2dModelSelect');
             if (modelSelect) {
                 modelSelect.value = modelName;
             }
 
-            console.log('模型切换成功:', modelName);
+            console.log('Model Switch Success:', modelName);
             return true;
         } catch (error) {
-            console.error('切换模型失败:', error);
+            console.error('Toggle model failed:', error);
             const app = window.chatApp;
             if (app) {
                 app.setModelLoadingStatus(false);
@@ -820,5 +820,5 @@ class Live2DManager {
 
 }
 
-// 导出全局实例
+// Export global instance
 window.Live2DManager = Live2DManager;

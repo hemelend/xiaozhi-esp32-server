@@ -20,7 +20,7 @@ import xiaozhi.common.utils.Result;
 import xiaozhi.modules.sys.service.SysParamsService;
 
 /**
- * Config API 过滤器
+ * Config API Filter
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -29,11 +29,11 @@ public class ServerSecretFilter extends AuthenticatingFilter {
 
     @Override
     protected ServerSecretToken createToken(ServletRequest request, ServletResponse response) {
-        // 获取请求token
+        // Request for accesstoken
         String token = getRequestToken((HttpServletRequest) request);
 
         if (StringUtils.isBlank(token)) {
-            log.warn("createToken:token is empty");
+            log.warn("createtoken:token is empty");
             return null;
         }
 
@@ -42,7 +42,7 @@ public class ServerSecretFilter extends AuthenticatingFilter {
 
     @Override
     protected boolean isAccessAllowed(ServletRequest request, ServletResponse response, Object mappedValue) {
-        // 对OPTIONS请求放行
+        // Yeah.OPTIONSRequest release
         if (((HttpServletRequest) request).getMethod().equals(RequestMethod.OPTIONS.name())) {
             return true;
         }
@@ -51,19 +51,19 @@ public class ServerSecretFilter extends AuthenticatingFilter {
 
     @Override
     protected boolean onAccessDenied(ServletRequest servletRequest, ServletResponse servletResponse) throws Exception {
-        // 获取token并校验
+        // AccesstokenVerify
         String token = getRequestToken((HttpServletRequest) servletRequest);
         if (StringUtils.isBlank(token)) {
-            // token为空，返回401
-            this.sendUnauthorizedResponse((HttpServletResponse) servletResponse, "服务器密钥不能为空");
+            // tokenempty,Back401
+            this.sendUnauthorizedResponse((HttpServletResponse) servletResponse, "ServiceParserkeyCannot be empty");
             return false;
         }
 
-        // 验证token是否匹配
+        // AuthenticationtokenMatches
         String serverSecret = getServerSecret();
         if (StringUtils.isBlank(serverSecret) || !serverSecret.equals(token)) {
-            // token无效，返回401
-            this.sendUnauthorizedResponse((HttpServletResponse) servletResponse, "无效的服务器密钥");
+            // tokenInvalid,Back401
+            this.sendUnauthorizedResponse((HttpServletResponse) servletResponse, "InvalidServiceParserkey");
             return false;
         }
 
@@ -71,27 +71,27 @@ public class ServerSecretFilter extends AuthenticatingFilter {
     }
 
     /**
-     * 发送未授权响应
+     * Send Unauthorized Response
      */
     private void sendUnauthorizedResponse(HttpServletResponse response, String message) {
         response.setContentType("application/json;charset=utf-8");
-        response.setHeader("Access-Control-Allow-Credentials", "true");
-        response.setHeader("Access-Control-Allow-Origin", HttpContextUtils.getOrigin());
+        response.setHeader("Access-Control-allow-Credentials", "true");
+        response.setHeader("Access-Control-allow-Origin", HttpContextUtils.getOrigin());
 
         try {
             String json = JsonUtils.toJsonString(new Result<Void>().error(ErrorCode.UNAUTHORIZED, message));
             response.getWriter().print(json);
         } catch (IOException e) {
-            log.error("响应输出失败", e);
+            log.error("ResponseOutputFailed", e);
         }
     }
 
     /**
-     * 获取请求的token
+     * Requestedtoken
      */
     private String getRequestToken(HttpServletRequest httpRequest) {
         String token = null;
-        // 从header中获取token
+        // FromheaderOther Organisertoken
         String authorization = httpRequest.getHeader("Authorization");
         if (StringUtils.isNotBlank(authorization) && authorization.startsWith("Bearer ")) {
             token = authorization.replace("Bearer ", "");

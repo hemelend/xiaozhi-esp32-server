@@ -6,46 +6,46 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 声音克隆响应DTO
- * 用于向前端展示声音克隆信息，包含模型名称和用户名称
+ * Sound clone responseDTO
+ * To show forward sound cloning information,Include model and user names
  */
 @Data
-@Schema(description = "声音克隆响应DTO")
+@Schema(description = "VoiceCloneResponseDTO")
 public class VoiceCloneResponseDTO {
 
-    @Schema(description = "唯一标识")
+    @Schema(description = "Unique identifier")
     private String id;
 
-    @Schema(description = "声音名称")
+    @Schema(description = "Voicename")
     private String name;
 
-    @Schema(description = "模型id")
+    @Schema(description = "Modelid")
     private String modelId;
 
-    @Schema(description = "模型名称")
+    @Schema(description = "Model name")
     private String modelName;
 
-    @Schema(description = "声音id")
+    @Schema(description = "Voiceid")
     private String voiceId;
 
-    @Schema(description = "语言")
+    @Schema(description = "Language")
     private String languages;
 
-    @Schema(description = "用户ID（关联用户表）")
+    @Schema(description = "User ID(Associated withUserTable)")
     private Long userId;
 
-    @Schema(description = "用户名称")
+    @Schema(description = "Username")
     private String userName;
 
-    @Schema(description = "训练状态：0待训练 1训练中 2训练成功 3训练失败")
+    @Schema(description = "Training status: 0 pending, 1 training, 2 succeeded, 3 failed")
     private Integer trainStatus;
 
-    @Schema(description = "训练错误原因")
+    @Schema(description = "Training error reason")
     private String trainError;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "Created at")
     private Date createDate;
 
-    @Schema(description = "是否有音频数据")
+    @Schema(description = "WhetherHasAudio data")
     private Boolean hasVoice;
 }

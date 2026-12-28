@@ -29,7 +29,7 @@ import xiaozhi.modules.device.service.DeviceService;
 import xiaozhi.modules.security.user.SecurityUser;
 import xiaozhi.modules.sys.service.SysParamsService;
 
-@DisplayName("设备更新接口回归测试")
+@DisplayName("Device upgrade interface regression test")
 class DeviceControllerTest {
 
     private static final String DEVICE_ID = "device-id";
@@ -38,7 +38,7 @@ class DeviceControllerTest {
     private static final long USER_ID = 1L;
 
     @Test
-    @DisplayName("数据库未更新时不误报自动升级状态修改成功")
+    @DisplayName("Do not misstate automatic upgrades when the database is not updated")
     void updateFailureIsReturnedToCaller() {
         DeviceService deviceService = mock(DeviceService.class);
         DeviceEntity entity = ownedDevice();
@@ -64,7 +64,7 @@ class DeviceControllerTest {
     }
 
     @Test
-    @DisplayName("读取他人设备通讯录时一律按设备不存在处理")
+    @DisplayName("When reading another person ' s device, it is always processed according to the absence of the device")
     void addressBookOfDeviceOwnedByAnotherUserIsRejected() {
         DeviceService deviceService = mock(DeviceService.class);
         DeviceAddressBookService addressBookService = mock(DeviceAddressBookService.class);
@@ -84,7 +84,7 @@ class DeviceControllerTest {
     }
 
     @Test
-    @DisplayName("读取本机设备通讯录照常返回")
+    @DisplayName("Read your own equipment and get your communications back.")
     void addressBookOfOwnDeviceIsReturned() {
         DeviceService deviceService = mock(DeviceService.class);
         DeviceAddressBookService addressBookService = mock(DeviceAddressBookService.class);
@@ -100,7 +100,7 @@ class DeviceControllerTest {
     }
 
     @Test
-    @DisplayName("以他人设备名义改别名被拒")
+    @DisplayName("Rejected in the name of other equipment")
     void updateAliasOnDeviceOwnedByAnotherUserIsRejected() {
         DeviceService deviceService = mock(DeviceService.class);
         DeviceAddressBookService addressBookService = mock(DeviceAddressBookService.class);
@@ -114,12 +114,12 @@ class DeviceControllerTest {
 
         Result<Void> result = controller.updateAlias(dto);
 
-        assertEquals("无权限操作该设备", result.getMsg());
+        assertEquals("No permission to operate the device", result.getMsg());
         verify(addressBookService, never()).saveOrUpdate(OTHER_MAC, MAC, "office", null);
     }
 
     @Test
-    @DisplayName("以他人设备名义改权限被拒")
+    @DisplayName("Refusal to change permission in the name of another person ' s equipment")
     void updatePermissionOnDeviceOwnedByAnotherUserIsRejected() {
         DeviceService deviceService = mock(DeviceService.class);
         DeviceAddressBookService addressBookService = mock(DeviceAddressBookService.class);
@@ -133,7 +133,7 @@ class DeviceControllerTest {
 
         Result<Void> result = controller.updatePermission(dto);
 
-        assertEquals("无权限操作该设备", result.getMsg());
+        assertEquals("No permission to operate the device", result.getMsg());
         verify(addressBookService, never()).saveOrUpdate(OTHER_MAC, MAC, null, true);
     }
 

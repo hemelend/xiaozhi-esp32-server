@@ -1,4 +1,4 @@
-"""MCP接入点工具执行器"""
+"""MCPAccess Point Tool Executor"""
 
 from typing import Dict, Any, Optional
 from config.logger import setup_logging
@@ -14,7 +14,7 @@ logger = setup_logging()
 
 
 class MCPEndpointExecutor(ToolExecutor):
-    """MCP接入点工具执行器"""
+    """MCPAccess Point Tool Executor"""
 
     def __init__(self, conn):
         self.conn = conn
@@ -56,13 +56,13 @@ class MCPEndpointExecutor(ToolExecutor):
         if not hasattr(conn, "mcp_endpoint_client") or not conn.mcp_endpoint_client:
             return ActionResponse(
                 action=Action.ERROR,
-                response="MCP接入点客户端未初始化",
+                response="MCPAccess point client not initialized",
             )
 
         if not await conn.mcp_endpoint_client.is_ready():
             return ActionResponse(
                 action=Action.ERROR,
-                response="MCP接入点客户端未准备就绪",
+                response="MCPAccess point client not ready",
             )
 
         try:
@@ -77,7 +77,7 @@ class MCPEndpointExecutor(ToolExecutor):
 
             args_str = json.dumps(arguments) if arguments else "{}"
 
-            # 调用MCP接入点工具
+            # CallMCPAccess Point Tool
             result = await call_mcp_endpoint_tool(
                 conn.mcp_endpoint_client, tool_name, args_str, meta=meta
             )
@@ -89,7 +89,7 @@ class MCPEndpointExecutor(ToolExecutor):
                 except Exception as e:
                     pass
 
-            # 视觉大模型不经过二次LLM处理
+            # The big visual model goes through twice.LLMProcess
             if (
                 resultJson is not None
                 and isinstance(resultJson, dict)

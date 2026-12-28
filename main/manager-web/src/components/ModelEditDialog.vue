@@ -127,7 +127,7 @@ export default {
       pendingProviderType: null,
       pendingModelData: null,
       dynamicCallInfoFields: [],
-      fieldJsonMap: {}, // 用于存储JSON字段的字符串形式
+      fieldJsonMap: {},
       sensitive_keys: [
         "api_key",
         "personal_access_token",
@@ -137,7 +137,7 @@ export default {
         "access_key_secret",
         "secret_key",
       ],
-      originalValues: {}, // 存储原始值，用于失焦时恢复
+      originalValues: {},
       form: {
         id: "",
         modelType: "",
@@ -193,7 +193,6 @@ export default {
     },
     handleClose() {
       this.saving = false;
-      // 处理关闭弹窗闪动问题
       setTimeout(() => {
         this.resetForm();
       }, 200)
@@ -229,12 +228,11 @@ export default {
               model.modelCode =
                 this.modelData.modelCode + this.$t("modelConfigDialog.copySuffix");
 
-              // 处理敏感字段
               if (model.configJson) {
                 Object.keys(model.configJson).forEach((key) => {
                   if (this.isSensitiveField(key) && model.configJson[key]) {
                     const sensitiveName = this.getSensitiveFieldName(key);
-                    model.configJson[key] = `你的${sensitiveName}`;
+                    model.configJson[key] = `Your ${sensitiveName}`;
                   }
                 });
               }
@@ -252,9 +250,8 @@ export default {
       }
     },
     handleSave() {
-      this.saving = true; // 开始保存加载
+      this.saving = true;
 
-      // 处理所有JSON字段
       Object.keys(this.fieldJsonMap).forEach((key) => {
         const parsed = this.validateJson(this.fieldJsonMap[key]);
         if (parsed !== null) {
@@ -278,11 +275,10 @@ export default {
         provideCode: this.form.configJson.type,
         formData,
         done: () => {
-          this.saving = false; // 保存完成后回调
+          this.saving = false;
         },
       });
 
-      // 如果父组件不处理done回调，3秒后自动关闭加载状态
       setTimeout(() => {
         this.saving = false;
       }, 3000);
@@ -321,7 +317,7 @@ export default {
                     ? "select"
                     : "text",
             options: f.options || [],
-            placeholder: `请输入${f.key}`,
+            placeholder: `Please enter ${f.key}`,
           }));
 
           if (this.pendingModelData && this.pendingProviderType === providerCode) {
@@ -338,7 +334,6 @@ export default {
         if (!configJson.hasOwnProperty(field.prop)) {
           configJson[field.prop] = "";
         } else if (field.type === "json-textarea") {
-          // 兼容已保存为 JSON 字符串的字典，避免再次序列化后无法编辑。
           if (typeof configJson[field.prop] === "string") {
             try {
               const parsed = JSON.parse(configJson[field.prop]);
@@ -346,7 +341,6 @@ export default {
                 configJson[field.prop] = parsed;
               }
             } catch {
-              // 保留非法值的显示，由现有校验提示用户修正。
             }
           }
           this.$set(
@@ -386,13 +380,13 @@ export default {
           return parsed;
         }
         this.$message.error({
-          message: '必须输入字典格式（如 {"key":"value"}），保存则使用原数据',
+          message: 'A dictionary format is required (for example {"key":"value"}); the original data will be used if this is not saved',
           showClose: true,
         });
         return null;
       } catch (e) {
         this.$message.error({
-          message: 'JSON格式错误（如 {"key":"value"}），保存则使用原数据',
+          message: 'Invalid JSON format (for example {"key":"value"}); the original data will be used if this is not saved',
           showClose: true,
         });
         return null;
@@ -409,24 +403,20 @@ export default {
       return typeof value === "object" ? value : {};
     },
 
-    // 检测字段是否为敏感字段
     isSensitiveField(fieldName) {
-      // 将字段名转换为小写进行比较
       const lowerFieldName = fieldName.toLowerCase();
-      // 精确匹配keyMap中定义的7个敏感词
       return this.sensitive_keys.includes(lowerFieldName);
     },
 
-    // 获取敏感字段对应的中文名称
     getSensitiveFieldName(fieldName) {
       const keyMap = {
-        api_key: "API密钥",
-        personal_access_token: "个人访问令牌",
-        access_token: "访问令牌",
-        token: "令牌",
-        secret: "密钥",
-        access_key_secret: "访问密钥",
-        secret_key: "密钥",
+        api_key: "API Key",
+        personal_access_token: "Personal Access Token",
+        access_token: "Access Token",
+        token: "Token",
+        secret: "Secret Key",
+        access_key_secret: "Access Key",
+        secret_key: "Secret Key",
       };
 
       for (const [key, value] of Object.entries(keyMap)) {
@@ -434,48 +424,37 @@ export default {
           return value;
         }
       }
-      return "敏感信息";
+      return "Sensitive Information";
     },
 
-    // 处理input聚焦事件
     handleInputFocus(field, value) {
-      // 如果值包含星号，清空显示
       if (value && value.includes("*")) {
-        // 存储原始值，用于失焦时恢复
         this.$set(this.originalValues, field, this.form.configJson[field]);
         this.$set(this.form.configJson, field, "");
       }
     },
 
-    // 处理input失焦事件
     handleInputBlur(field) {
-      // 检查是否为敏感字段
       if (this.isSensitiveField(field)) {
-        // 如果值为空，恢复掩码值
         if (!this.form.configJson[field] || this.form.configJson[field].trim() === "") {
-          // 如果有原始值，则恢复原始值；否则设置为掩码提示
           if (this.originalValues[field]) {
             this.$set(this.form.configJson, field, this.originalValues[field]);
           } else {
             const sensitiveName = this.getSensitiveFieldName(field);
-            this.$set(this.form.configJson, field, `你的${sensitiveName}`);
+            this.$set(this.form.configJson, field, `Your ${sensitiveName}`);
           }
-          // 清除临时存储的原始值
           this.$delete(this.originalValues, field);
         }
       }
     },
 
-    // 处理JSON字段的聚焦事件
     handleJsonInputFocus(field, value) {
       if (value && value.includes("*")) {
         this.$set(this.fieldJsonMap, field, "");
       }
     },
 
-    // 处理JSON字段的失焦事件
     handleJsonInputBlur(field) {
-      // JSON字段不做特殊处理，因为它们通常不包含简单的敏感信息
     },
   },
 };

@@ -11,59 +11,59 @@ import xiaozhi.modules.sys.vo.SysDictDataItem;
 import xiaozhi.modules.sys.vo.SysDictDataVO;
 
 /**
- * 数据字典
+ * Data Dictionary
  */
 public interface SysDictDataService extends BaseService<SysDictDataEntity> {
 
     /**
-     * 分页查询数据字典信息
+     * Page Break Query Data Dictionary Information
      *
-     * @param params 查询参数，包含分页信息和查询条件
-     * @return 返回数据字典的分页查询结果
+     * @param params Query parameters,Include page breaks and search conditions
+     * @return Returns the page search results of the data dictionary
      */
     PageData<SysDictDataVO> page(Map<String, Object> params);
 
     /**
-     * 根据ID获取数据字典实体
+     * Based onIDGet Data Dictionary Entity
      *
-     * @param id 数据字典实体的唯一标识
-     * @return 返回数据字典实体的详细信息
+     * @param id Only identifier for the data dictionary entity
+     * @return Returns details of the data dictionary entity
      */
     SysDictDataVO get(Long id);
 
     /**
-     * 保存新的数据字典项
+     * Save new data dictionary entries
      *
-     * @param dto 数据字典项的保存数据传输对象
+     * @param dto Save data transfer objects for data dictionary entries
      */
     void save(SysDictDataDTO dto);
 
     /**
-     * 更新数据字典项
+     * Update data dictionary entries
      *
-     * @param dto 数据字典项的更新数据传输对象
+     * @param dto Update data transfer objects for data dictionary entries
      */
     void update(SysDictDataDTO dto);
 
     /**
-     * 删除数据字典项
+     * Remove Data Dictionary Entry
      *
-     * @param ids 要删除的数据字典项的ID数组
+     * @param ids Data dictionary entries to deleteIDarray
      */
     void delete(Long[] ids);
 
     /**
-     * 根据字典类型ID删除对应的字典数据
+     * By dictionary typeIDRemove corresponding dictionary data
      *
-     * @param dictTypeId 字典类型ID
+     * @param dictTypeId Dictionary TypeID
      */
     void deleteByTypeId(Long dictTypeId);
 
     /**
-     * 根据字典类型获取字典数据列表
+     * Get the dictionary data list by dictionary type
      *
-     * @param dictType 字典类型
-     * @return 返回字典数据列表
+     * @param dictType Dictionary Type
+     * @return Return dictionary data list
      */
     List<SysDictDataItem> getDictDataByType(String dictType);
 

@@ -14,17 +14,17 @@ hass_play_music_function_desc = {
     "type": "function",
     "function": {
         "name": "hass_play_music",
-        "description": "用户想听音乐、有声书的时候使用，在房间的媒体播放器（media_player）里播放对应音频",
+        "description": "Use when the user wants to listen to music or audiobooks, to play the corresponding audio on a room media player (media_player).",
         "parameters": {
             "type": "object",
             "properties": {
                 "media_content_id": {
                     "type": "string",
-                    "description": "可以是音乐或有声书的专辑名称、歌曲名、演唱者,如果未指定就填random",
+                    "description": "May be an album title, song title, or artist for music or audiobooks. Use 'random' when unspecified.",
                 },
                 "entity_id": {
                     "type": "string",
-                    "description": "需要操作的音箱的设备id,homeassistant里的entity_id,media_player开头",
+                    "description": "The device ID of the speaker to control; the Home Assistant entity_id beginning with media_player.",
                 },
             },
             "required": ["media_content_id", "entity_id"],
@@ -40,12 +40,12 @@ async def hass_play_music(conn: "ConnectionHandler", entity_id="", media_content
     try:
         result = await handle_hass_play_music(conn, entity_id, media_content_id)
         return ActionResponse(
-            action=Action.RECORD, result="指令已接收", response=result
+            action=Action.RECORD, result="Command received", response=result
         )
     except Exception as e:
-        logger.bind(tag=TAG).error(f"处理音乐意图错误: {e}")
+        logger.bind(tag=TAG).error(f"Deal with music intent error: {e}")
         return ActionResponse(
-            action=Action.RESPONSE, result=str(e), response="播放音乐时出错了"
+            action=Action.RESPONSE, result=str(e), response="There was a mistake playing music."
         )
 
 
@@ -63,6 +63,6 @@ async def handle_hass_play_music(
         response = await client.post(url, headers=headers, json=data)
 
     if response.status_code == 200:
-        return f"正在播放{media_content_id}的音乐"
+        return f"Playing{media_content_id}Music"
     else:
-        return f"音乐播放失败，错误码: {response.status_code}"
+        return f"Music playing failed, error code: {response.status_code}"

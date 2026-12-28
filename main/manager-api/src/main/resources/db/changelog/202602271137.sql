@@ -1,42 +1,42 @@
--- 更新腾讯TTS供应器配置，增加speed、volume和format参数
+-- Update QueueTTSSupply Configuration，Increasespeed、volumeandformatParameters
 UPDATE `ai_model_provider`
-SET fields = '[{"key":"appid","label":"应用ID","type":"string"},{"key":"secret_id","label":"Secret ID","type":"string"},{"key":"secret_key","label":"Secret Key","type":"string"},{"key":"format","label":"音频格式","type":"string"},{"key":"speed","label":"语速","type":"number"},{"key":"volume","label":"音量","type":"number"},{"key":"output_dir","label":"输出目录","type":"string"},{"key":"voice","label":"音色ID","type":"string"},{"key":"region","label":"区域","type":"string"}]'
+SET fields = '[{"key":"appid","label":"Application ID","type":"string"},{"key":"secret_id","label":"Secret ID","type":"string"},{"key":"secret_key","label":"Secret key","type":"string"},{"key":"format","label":"Audio format","type":"string"},{"key":"speed","label":"Speed","type":"number"},{"key":"volume","label":"Volume","type":"number"},{"key":"output_dir","label":"Output directory","type":"string"},{"key":"voice","label":"Voice ID","type":"string"},{"key":"region","label":"Region","type":"string"}]'
 WHERE id = 'SYSTEM_TTS_TencentTTS';
 
--- 更新腾讯TTS模型配置，增加speed和volume参数，补充参数说明
-UPDATE `ai_model_config` SET 
+-- Update QueueTTSModel Configuration，IncreasespeedandvolumeParameters，Description of additional parameters
+UPDATE `ai_model_config` SET
     `config_json` = JSON_SET(`config_json`, '$.speed', 0, '$.volume', 0),
-    `remark` = '腾讯TTS配置说明：
-1. 需要在腾讯云平台开通智能语音交互服务
-2. 支持多种音色，当前配置使用101001
-3. 需要网络连接
-4. 输出文件保存在tmp/目录
-申请步骤：
-1. 访问 https://console.cloud.tencent.com/cam/capi 获取密钥
-2. 访问 https://console.cloud.tencent.com/tts/resourcebundle 领取免费资源
-3. 创建新应用
-4. 获取appid、secret_id和secret_key
-5. 填入配置文件中
-音频参数：
-- format: 音频格式，支持pcm、wav、mp3
-- speed: 语速，范围-2~6，默认0
-- volume: 音量，范围-10~10，默认0'
+    `remark` = 'Question.TTSconfiguration description：
+1. Need to open a smart voice interactive service on the telecommunication cloud platform
+2. Support multiple sound，Current Configuration Use101001
+3. Network connection required
+4. Save Output File Intmp/Contents
+Application steps：
+1. Visits https://console.cloud.tencent.com/cam/capi Get Keys
+2. Visits https://console.cloud.tencent.com/tts/resourcebundle Access to free resources
+3. Create a new application
+4. Accessappid、secret_idandsecret_key
+5. Fill in configuration file
+Audio Arguments：
+- format: Audio Format，Supportpcm、wav、mp3
+- speed: Speed，Scope-2~6，Default0
+- volume: Volume，Scope-10~10，Default0'
 WHERE `id` = 'TTS_TencentTTS';
 
--- 更新CozeCnTTS供应器配置，增加speed和loudness_rate参数
+-- UpdateCozeCnTTSSupply Configuration，Increasespeedandloudness_rateParameters
 UPDATE `ai_model_provider`
-SET fields = '[{"key":"voice","label":"音色","type":"string"},{"key":"access_token","label":"访问令牌","type":"string"},{"key":"speed","label":"语速","type":"number"},{"key":"loudness_rate","label":"音量增益","type":"number"},{"key":"output_dir","label":"输出目录","type":"string"},{"key":"response_format","label":"响应格式","type":"string"}]'
+SET fields = '[{"key":"voice","label":"Voice","type":"string"},{"key":"access_token","label":"Access token","type":"string"},{"key":"speed","label":"Speed","type":"number"},{"key":"loudness_rate","label":"Volume Gain","type":"number"},{"key":"output_dir","label":"Output directory","type":"string"},{"key":"response_format","label":"ResponseFormat","type":"string"}]'
 WHERE id = 'SYSTEM_TTS_cozecn';
 
--- 更新CozeCnTTS模型配置，增加speed和loudness_rate参数，补充参数说明
-UPDATE `ai_model_config` SET 
+-- UpdateCozeCnTTSModel Configuration，Increasespeedandloudness_rateParameters，Description of additional parameters
+UPDATE `ai_model_config` SET
     `config_json` = JSON_SET(`config_json`, '$.speed', 1, '$.loudness_rate', 0),
-    `remark` = 'Coze中文语音合成配置说明：
-1. 访问 https://www.coze.cn/ 注册并登录
-2. 创建应用并获取access_token
-3. 选择合适的音色ID
-音频参数：
-- response_format: 音频格式，支持pcm、wav、mp3
-- speed: 语速，范围0.5~2，默认1
-- loudness_rate: 音量增益，范围-50~100，默认0'
+    `remark` = 'CozeChinese Synth configuration description：
+1. Visits https://www.coze.cn/ Register and Login
+2. Create application and fetchaccess_token
+3. Select the appropriate toneID
+Audio Arguments：
+- response_format: Audio Format，Supportpcm、wav、mp3
+- speed: Speed，Scope0.5~2，Default1
+- loudness_rate: Volume Gain，Scope-50~100，Default0'
 WHERE `id` = 'TTS_CozeCnTTS';

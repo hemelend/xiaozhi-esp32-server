@@ -453,7 +453,7 @@ public class BCrypt {
     }
 
     /**
-     * Perform the "enhanced key schedule" step described by Provos and Mazieres in
+     * Perform the "enhanced keyword schedule" step described by Provos and Mazieres in
      * "A Future-Adaptable Password Scheme"
      * http://www.openbsd.org/papers/bcrypt-paper.ps
      *
@@ -489,7 +489,7 @@ public class BCrypt {
 
     static long roundsForLogRounds(int log_rounds) {
         if (log_rounds < 4 || log_rounds > 31) {
-            throw new IllegalArgumentException("Bad number of rounds");
+            throw new IllegalArgumentException("Bad number  rounds");
         }
         return 1L << log_rounds;
     }
@@ -622,7 +622,7 @@ public class BCrypt {
      */
     public static String gensalt(int log_rounds, SecureRandom random) {
         if (log_rounds < MIN_LOG_ROUNDS || log_rounds > MAX_LOG_ROUNDS) {
-            throw new IllegalArgumentException("Bad number of rounds");
+            throw new IllegalArgumentException("Bad number  rounds");
         }
         StringBuilder rs = new StringBuilder();
         byte rnd[] = new byte[BCRYPT_SALT_LEN];

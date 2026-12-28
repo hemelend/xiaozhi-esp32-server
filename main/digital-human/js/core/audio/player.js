@@ -3,7 +3,7 @@ import BlockingQueue from '../../utils/blocking-queue.js?v=0207';
 import { log } from '../../utils/logger.js?v=0207';
 import { createStreamingContext } from './stream-context.js?v=0207';
 
-// 音频播放器类
+// Audio Player Category
 export class AudioPlayer {
     constructor() {
         // 音频参数
@@ -12,21 +12,21 @@ export class AudioPlayer {
         this.CHANNELS = 1;
         this.MIN_AUDIO_DURATION = 0.12;
 
-        // 状态
+        // Status
         this.audioContext = null;
         this.streamingContext = null;
         this.queue = new BlockingQueue();
         this.isPlaying = false;
     }
 
-    // 获取或创建AudioContext
+    // Get or createAudioContext
     getAudioContext() {
         if (!this.audioContext) {
             this.audioContext = new (window.AudioContext || window.webkitAudioContext)({
                 sampleRate: this.SAMPLE_RATE,
                 latencyHint: 'interactive'
             });
-            log('创建音频上下文，采样率: ' + this.SAMPLE_RATE + 'Hz', 'debug');
+            log('Created audio context with sample rate: ' + this.SAMPLE_RATE + 'Hz', 'debug');
         }
         return this.audioContext;
     }
@@ -41,9 +41,9 @@ export class AudioPlayer {
         log(`下行采样率设置为 ${rate}Hz`, 'info');
     }
 
-    // 启动音频缓冲
+    // Start Audio Buffer
     async startAudioBuffering() {
-        log("开始音频缓冲...", 'info');
+        log("Starting audio buffering...", 'info');
 
         const timeout = 400;
         while (true) {
@@ -51,11 +51,11 @@ export class AudioPlayer {
                 6,
                 timeout,
                 (count) => {
-                    log(`缓冲超时，当前缓冲包数: ${count}，开始播放`, 'info');
+                    log(`Buffer timeout: ${count} buffered packets; starting playback.`, 'info');
                 }
             );
             if (packets.length) {
-                log(`已缓冲 ${packets.length} 个音频包，开始播放`, 'info');
+                log(`Buffered ${packets.length} audio packets; starting playback.`, 'info');
                 this.streamingContext.pushAudioBuffer(packets);
             }
 
@@ -70,7 +70,7 @@ export class AudioPlayer {
         }
     }
 
-    // 播放已缓冲的音频
+    // Play buffered audio
     async playBufferedAudio() {
         try {
             this.audioContext = this.getAudioContext();
@@ -88,7 +88,7 @@ export class AudioPlayer {
             this.streamingContext.startPlaying();
 
         } catch (error) {
-            log(`播放已缓冲的音频出错: ${error.message}`, 'error');
+            log(`Error playing buffered audio: ${error.message}`, 'error');
             this.isPlaying = false;
             this.streamingContext = null;
         }
@@ -99,7 +99,7 @@ export class AudioPlayer {
         if (pcmData.length > 0) {
             this.queue.enqueue(pcmData);
         } else {
-            log('收到空音频数据帧，可能是结束标志', 'warning');
+            log('Received an empty audio frame; it may be an end-of-stream marker.', 'warning');
             if (this.isPlaying && this.streamingContext) {
                 this.streamingContext.endOfStream = true;
             }
@@ -112,7 +112,7 @@ export class AudioPlayer {
         this.startAudioBuffering();
     }
 
-    // 获取音频包统计信息
+    // Get Audio Package Statistics
     getAudioStats() {
         if (!this.streamingContext) {
             return {
@@ -132,23 +132,23 @@ export class AudioPlayer {
         };
     }
 
-    // 清空所有音频缓冲并停止播放
+    // Empty all audio buffers and stop playing
     clearAllAudio() {
-        log('AudioPlayer: 清空所有音频', 'info');
+        log('AudioPlayer: clearing all audio.', 'info');
 
-        // 清空接收队列（使用clear方法保持对象引用）
+        // Empty receiving queue (use)clearMethod to keep object references）
         this.queue.clear();
 
-        // 清空流上下文的所有缓冲
+        // Clear all buffers in the context of the flow
         if (this.streamingContext) {
             this.streamingContext.clearAllBuffers();
         }
 
-        log('AudioPlayer: 音频已清空', 'success');
+        log('AudioPlayer: audio cleared.', 'success');
     }
 }
 
-// 创建单例
+// Create Single Case
 let audioPlayerInstance = null;
 
 export function getAudioPlayer() {

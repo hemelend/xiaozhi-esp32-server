@@ -22,8 +22,8 @@ import xiaozhi.common.utils.MessageUtils;
 import xiaozhi.common.utils.Result;
 
 /**
- * oauth2过滤器
- * Copyright (c) 人人开源 All rights reserved.
+ * oauth2Filter
+ * Copyright (c) Everyone open. All rights reserved.
  * Website: https://www.renren.io
  */
 public class Oauth2Filter extends AuthenticatingFilter {
@@ -32,11 +32,11 @@ public class Oauth2Filter extends AuthenticatingFilter {
 
     @Override
     protected AuthenticationToken createToken(ServletRequest request, ServletResponse response) throws Exception {
-        // 获取请求token
+        // Request for accesstoken
         String token = getRequestToken((HttpServletRequest) request);
 
         if (StringUtils.isBlank(token)) {
-            logger.warn("createToken:token is empty");
+            logger.warn("createtoken:token is empty");
             return null;
         }
 
@@ -54,7 +54,7 @@ public class Oauth2Filter extends AuthenticatingFilter {
 
     @Override
     protected boolean onAccessDenied(ServletRequest request, ServletResponse response) throws Exception {
-        // 获取请求token，如果token不存在，直接返回401
+        // Request for accesstoken,Iftokendoes not exist,Direct Return401
         String token = getRequestToken((HttpServletRequest) request);
 
         if (StringUtils.isBlank(token)) {
@@ -62,8 +62,8 @@ public class Oauth2Filter extends AuthenticatingFilter {
 
             HttpServletResponse httpResponse = (HttpServletResponse) response;
             httpResponse.setContentType("application/json;charset=utf-8");
-            httpResponse.setHeader("Access-Control-Allow-Credentials", "true");
-            httpResponse.setHeader("Access-Control-Allow-Origin", HttpContextUtils.getOrigin());
+            httpResponse.setHeader("Access-Control-allow-Credentials", "true");
+            httpResponse.setHeader("Access-Control-allow-Origin", HttpContextUtils.getOrigin());
 
             String json = JsonUtils.toJsonString(new Result<Void>().error(ErrorCode.UNAUTHORIZED));
 
@@ -80,10 +80,10 @@ public class Oauth2Filter extends AuthenticatingFilter {
             ServletResponse response) {
         HttpServletResponse httpResponse = (HttpServletResponse) response;
         httpResponse.setContentType("application/json;charset=utf-8");
-        httpResponse.setHeader("Access-Control-Allow-Credentials", "true");
-        httpResponse.setHeader("Access-Control-Allow-Origin", HttpContextUtils.getOrigin());
+        httpResponse.setHeader("Access-Control-allow-Credentials", "true");
+        httpResponse.setHeader("Access-Control-allow-Origin", HttpContextUtils.getOrigin());
         try {
-            // 使用国际化消息替代直接使用异常消息
+            // Use internationalized messages instead of direct use of unusual messages
             Result<Void> r = new Result<Void>().error(ErrorCode.UNAUTHORIZED);
 
             String json = JsonUtils.toJsonString(r);
@@ -95,11 +95,11 @@ public class Oauth2Filter extends AuthenticatingFilter {
     }
 
     /**
-     * 获取请求的token
+     * Requestedtoken
      */
     private String getRequestToken(HttpServletRequest httpRequest) {
         String token = null;
-        // 从header中获取token
+        // FromheaderOther Organisertoken
         String authorization = httpRequest.getHeader(Constant.AUTHORIZATION);
         if (StringUtils.isNotBlank(authorization) && authorization.startsWith("Bearer ")) {
             token = authorization.replace("Bearer ", "");

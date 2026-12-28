@@ -15,29 +15,29 @@ import xiaozhi.modules.agent.typehandler.ContextProviderListTypeHandler;
 
 @Data
 @TableName(value = "ai_agent_context_provider", autoResultMap = true)
-@Schema(description = "智能体上下文源配置")
+@Schema(description = "Agent context source configuration")
 public class AgentContextProviderEntity {
 
     @TableId(type = IdType.ASSIGN_UUID)
-    @Schema(description = "主键")
+    @Schema(description = "Primary keyword")
     private String id;
 
-    @Schema(description = "智能体ID")
+    @Schema(description = "AgentID")
     private String agentId;
 
-    @Schema(description = "上下文源配置")
+    @Schema(description = "Context source configuration")
     @TableField(typeHandler = ContextProviderListTypeHandler.class)
     private List<ContextProviderDTO> contextProviders;
 
-    @Schema(description = "创建者")
+    @Schema(description = "Created by")
     private Long creator;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "Created at")
     private Date createdAt;
 
-    @Schema(description = "更新者")
+    @Schema(description = "Updated by")
     private Long updater;
 
-    @Schema(description = "更新时间")
+    @Schema(description = "Updated at")
     private Date updatedAt;
 }

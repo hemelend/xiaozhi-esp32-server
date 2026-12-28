@@ -11,9 +11,9 @@ import xiaozhi.modules.device.entity.DeviceEntity;
 @Mapper
 public interface DeviceDao extends BaseMapper<DeviceEntity> {
     /**
-     * 获取此智能体全部设备的最后连接时间
+     * Last time to access all devices in this smart body
      * 
-     * @param agentId 智能体id
+     * @param agentId Smartid
      * @return
      */
     Date getAllLastConnectedAtByAgentId(String agentId);

@@ -1,23 +1,22 @@
-# get_news_from_newsnow 插件新闻源配置指南
+# Configure sources for the `get_news_from_newsnow` plugin
 
-## 概述
+## Overview
 
-`get_news_from_newsnow` 插件现在支持通过Web管理界面动态配置新闻源，不再需要修改代码。用户可以在智控台中为每个智能体配置不同的新闻源。
+The `get_news_from_newsnow` plugin lets you configure news sources through the web interface without changing code. You can set different sources for each agent in the Smart Console.
 
-## 配置方式
+## Configure Mode
 
-### 1. 通过Web管理界面配置（推荐）
+### 1. Configure in the web interface (recommended)
 
-1. 登录智控台
-2. 进入"角色配置"页面
-3. 选择要配置的智能体
-4. 点击"编辑功能"按钮
-5. 在右侧参数配置区域找到"newsnow新闻聚合"插件
-6. 在"新闻源配置"字段中输入分号分隔的中文名称
+1. Sign in to the Smart Console.
+2. Open **Agent Configuration** and select the agent to configure.
+3. Click **Edit Functions**.
+4. Find the `newsnow` news plugin in the parameter settings.
+5. In **News Source Configuration**, enter the source names separated by semicolons.
 
-### 2. 配置文件方式
+### 2. Configure in a file
 
-在 `config.yaml` 中配置：
+Set the sources in `config.yaml`:
 
 ```yaml
 plugins:
@@ -26,80 +25,82 @@ plugins:
     news_sources: "澎湃新闻;百度热搜;财联社;微博;抖音"
 ```
 
-## 新闻源配置格式
+## News Source Configuration Format
 
-新闻源配置使用分号分隔的中文名称，格式为：
+Separate source names with semicolons. Use the exact names supported by the plugin:
 
 ```
-中文名称1;中文名称2;中文名称3
+SourceName1;SourceName2;SourceName3
 ```
 
-### 配置示例
+The configuration values below use the original Chinese source names because the plugin requires exact matches.
+
+### Configure Example
 
 ```
 澎湃新闻;百度热搜;财联社;微博;抖音;知乎;36氪
 ```
 
-## 支持的新闻源
+## Sources of information supported
 
-插件支持以下新闻源的中文名称：
+The plugin supports the following sources:
 
-- 澎湃新闻
-- 百度热搜
-- 财联社
-- 微博
-- 抖音
-- 知乎
-- 36氪
-- 华尔街见闻
-- IT之家
-- 今日头条
-- 虎扑
-- 哔哩哔哩
-- 快手
-- 雪球
-- 格隆汇
-- 法布财经
-- 金十数据
-- 牛客
-- 少数派
-- 稀土掘金
-- 凤凰网
-- 虫部落
-- 联合早报
-- 酷安
-- 远景论坛
-- 参考消息
-- 卫星通讯社
-- 百度贴吧
-- 靠谱新闻
-- 以及更多...
+- The Paper (`澎湃新闻`)
+- Baidu Hot Search (`百度热搜`)
+- Cailian Press (`财联社`)
+- Weibo (`微博`)
+- Douyin (`抖音`)
+- Zhihu (`知乎`)
+- 36Kr (`36氪`)
+- Wallstreetcn (`华尔街见闻`)
+- IT Home (`IT之家`)
+- Toutiao (`今日头条`)
+- Hupu (`虎扑`)
+- Bilibili (`哔哩哔哩`)
+- Kuaishou (`快手`)
+- Xueqiu (`雪球`)
+- Gelonghui (`格隆汇`)
+- Fabu Finance (`法布财经`)
+- Jin10 (`金十数据`)
+- Nowcoder (`牛客`)
+- SSPAI (`少数派`)
+- Juejin (`稀土掘金`)
+- ifeng (`凤凰网`)
+- Chongbuluo (`虫部落`)
+- Lianhe Zaobao (`联合早报`)
+- Coolapk (`酷安`)
+- Vision Forum (`远景论坛`)
+- Reference News (`参考消息`)
+- Sputnik News (`卫星通讯社`)
+- Baidu Tieba (`百度贴吧`)
+- Kaopu News (`靠谱新闻`)
+- And more.
 
-## 默认配置
+## Default Configuration
 
-如果未配置新闻源，插件将使用以下默认配置：
+If no sources are configured, the plugin uses:
 
 ```
 澎湃新闻;百度热搜;财联社
 ```
 
-## 使用说明
+## Description of use
 
-1. **配置新闻源**：在Web界面或配置文件中设置新闻源的中文名称，用分号分隔
-2. **调用插件**：用户可以说"播报新闻"或"获取新闻"
-3. **指定新闻源**：用户可以说"播报澎湃新闻"或"获取百度热搜"
-4. **获取详情**：用户可以说"详细介绍这条新闻"
+1. **Configure sources:** Set the source names in the web interface or configuration file, separated by semicolons.
+2. **Call the plugin:** Ask for the news or current information.
+3. **Choose a source:** You can request a particular source, such as Baidu Hot Search.
+4. **Get details:** Ask for more information about a news item.
 
-## 工作原理
+## Rationale
 
-1. 插件接受中文名称作为参数（如"澎湃新闻"）
-2. 根据配置的新闻源列表，将中文名称转换为对应的英文ID（如"thepaper"）
-3. 使用英文ID调用API获取新闻数据
-4. 返回新闻内容给用户
+1. The plugin accepts a source name, such as `澎湃新闻`.
+2. It maps the configured name to the corresponding internal source ID, such as `thepaper`.
+3. It uses that ID to request news from the API.
+4. It returns the news to the user.
 
-## 注意事项
+## Attention
 
-1. 配置的中文名称必须与 CHANNEL_MAP 中定义的名称完全一致
-2. 配置更改后需要重启服务或重新加载配置
-3. 如果配置的新闻源无效，插件会自动使用默认新闻源
-4. 多个新闻源之间使用英文分号(;)分隔，不要使用中文分号(；)
+1. Source names must exactly match those defined in `CHANNEL_MAP`.
+2. Restart the service or reload the configuration after making changes.
+3. If a source name is invalid, the plugin uses the default sources.
+4. Separate sources with an English semicolon (`;`), not a full-width Chinese semicolon (`；`).

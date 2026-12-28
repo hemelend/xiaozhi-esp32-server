@@ -10,7 +10,7 @@ import xiaozhi.modules.sys.entity.SysDictDataEntity;
 import xiaozhi.modules.sys.vo.SysDictDataItem;
 
 /**
- * 字典数据
+ * Dictionary Data
  */
 @Mapper
 public interface SysDictDataDao extends BaseDao<SysDictDataEntity> {
@@ -18,15 +18,15 @@ public interface SysDictDataDao extends BaseDao<SysDictDataEntity> {
     List<SysDictDataItem> getDictDataByType(String dictType);
 
     /**
-     * 根据字典类型ID获取字典类型编码
-     * 
-     * @param dictTypeId 字典类型ID
-     * @return 字典类型编码
+     * By dictionary typeIDGet dictionary type encoding
+     *
+     * @param dictTypeId Dictionary TypeID
+     * @return Dictionary type encoding
      */
     String getTypeByTypeId(Long dictTypeId);
 
     /**
-     * 根据字典数据ID集合获取字典类型编码集合
+     * By Dictionary DataIDCollapse fetching dictionary-type encoding group
      */
-    List<String> getDictTypesByIdList(@Param("dictDataIdList") List<Long> dictDataIdList);
+    List<String> getDictTypesByIdList(@Param("dictDataIdlist") List<Long> dictDataIdList);
 }

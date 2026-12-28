@@ -1,24 +1,24 @@
--- 新增豆包语音合成模型2.0供应器（使用seed-tts-2.0资源ID）
--- 与火山双流式TTS配置相同，但resource_id固定为seed-tts-2.0
+-- Add Doubao speech synthesis model2.0Providers（Useseed-tts-2.0ResourcesID）
+-- Double-stream with the volcanoTTSConfigure Same，But...resource_idFixed asseed-tts-2.0
 
--- 插入豆包语音合成模型2.0供应器
+-- Insert Doubao speech synthesis model2.0Providers
 delete from `ai_model_provider` where id = 'SYSTEM_TTS_HSDSTTS_V2';
 INSERT INTO `ai_model_provider` (`id`, `model_type`, `provider_code`, `name`, `fields`, `sort`, `creator`, `create_date`, `updater`, `update_date`) VALUES
-('SYSTEM_TTS_HSDSTTS_V2', 'TTS', 'huoshan_double_stream', '豆包语音合成模型2.0', '[
-  {"key": "ws_url", "type": "string", "label": "WebSocket地址"},
-  {"key": "appid", "type": "string", "label": "应用ID"},
-  {"key": "access_token", "type": "string", "label": "访问令牌"},
-  {"key": "resource_id", "type": "string", "label": "资源ID"},
-  {"key": "speaker", "type": "string", "label": "默认音色"},
-  {"key": "enable_ws_reuse", "type": "boolean", "label": "是否开启链接复用", "default": true},
-  {"key": "audio_params", "type": "dict", "label": "音频输出配置"},
-  {"key": "additions", "type": "dict", "label": "高级文本处理配置"},
-  {"key": "mix_speaker", "type": "dict", "label": "混音控制配置"}
+('SYSTEM_TTS_HSDSTTS_V2', 'TTS', 'huoshan_double_stream', 'Synthesis of bean bunsModel2.0', '[
+  {"key": "ws_url", "type": "string", "label": "WebSocket URL"},
+  {"key": "appid", "type": "string", "label": "Application ID"},
+  {"key": "access_token", "type": "string", "label": "Access token"},
+  {"key": "resource_id", "type": "string", "label": "Resource ID"},
+  {"key": "speaker", "type": "string", "label": "Default voice"},
+  {"key": "enable_ws_reuse", "type": "boolean", "label": "Enable WebSocket reuse", "default": true},
+  {"key": "audio_params", "type": "dict", "label": "AudioOutputConfiguration"},
+  {"key": "additions", "type": "dict", "label": "AdvancedTextProcessConfiguration"},
+  {"key": "mix_speaker", "type": "dict", "label": "Mix ControlConfiguration"}
 ]', 14, 1, NOW(), 1, NOW());
 
--- 插入豆包语音合成模型2.0配置
+-- Insert Doubao speech synthesis model2.0Configure
 delete from `ai_model_config` where id = 'TTS_HSDSTTS_V2';
-INSERT INTO `ai_model_config` VALUES ('TTS_HSDSTTS_V2', 'TTS', 'HuoshanDoubleStreamTTSV2', '豆包语音合成模型2.0', 0, 1, '{
+INSERT INTO `ai_model_config` VALUES ('TTS_HSDSTTS_V2', 'TTS', 'Huoshan Double-Stream TTSV2', 'Synthesis of bean bunsModel2.0', 0, 1, '{
   "type": "huoshan_double_stream",
   "ws_url": "wss://openspeech.bytedance.com/api/v3/tts/bidirection",
   "appid": "",
@@ -40,40 +40,40 @@ INSERT INTO `ai_model_config` VALUES ('TTS_HSDSTTS_V2', 'TTS', 'HuoshanDoubleStr
   "mix_speaker": {}
 }', NULL, NULL, 17, NULL, NULL, NULL, NULL);
 
--- 豆包语音合成模型2.0配置说明文档
+-- Doubao speech synthesis model2.0Profile Note Document
 UPDATE `ai_model_config` SET
 `doc_link` = 'https://www.volcengine.com/docs/6561/1329505',
-`remark` = '豆包语音合成模型2.0配置说明（基于火山引擎seed-tts-2.0）：
-1. 访问 https://www.volcengine.com/ 注册并开通火山引擎账号
-2. 访问 https://console.volcengine.com/speech/service/10035 开通语音合成大模型，购买音色
-3. 在页面底部获取appid和access_token
-4. 资源ID固定为：seed-tts-2.0（豆包语音合成模型2.0）
-5. 链接复用：开启WebSocket连接复用，默认true减少链接损耗（注意：复用后设备处于聆听状态时空闲链接会占并发数）
+`remark` = 'Doubao speech synthesis model2.0configuration description（Volcengine-based enginesseed-tts-2.0）：
+1. Visits https://www.volcengine.com/ Register and open the volcanic engine account.
+2. Visits https://console.volcengine.com/speech/service/10035 Open a big voice synthesis model.，Buy sound
+3. Fetch at the bottom of the pageappidandaccess_token
+4. ResourcesIDFixed as：seed-tts-2.0（Doubao speech synthesis model2.0）
+5. Link reuse：OpenWebSocketConnection reuse，DefaulttrueReduce loss of links（Attention.：Free links when re-used while listening）
 
-详细参数文档：https://www.volcengine.com/docs/6561/1329505
-【audio_params】音频输出配置 - 用户可自定义添加火山引擎支持的任何音频参数
-  - speech_rate: 语速(-50~100)，默认0
-  - loudness_rate: 音量(-50~100)，默认0
-  示例：{"speech_rate": 10, "loudness_rate": 5}
+Detailed Parameter Document：https://www.volcengine.com/docs/6561/1329505
+【audio_params】Audio Output Configuration - User can customise any audio parameters supported by the Additional Volcengine Engine
+  - speech_rate: Speed(-50~100)，Default0
+  - loudness_rate: Volume(-50~100)，Default0
+  Example:：{"speech_rate": 10, "loudness_rate": 5}
 
-【additions】高级文本处理配置 - 用户可自定义添加火山引擎支持的任何高级参数
-  - post_process.pitch: 音高(-12~12)，默认0
-  - aigc_metadata: AIGC元数据配置
-  - cache_config: 缓存配置
-  示例：{"post_process": {"pitch": 2}, "aigc_metadata": {}, "cache_config": {}}
+【additions】Advanced Text Processing Configuration - User can customise any advanced parameters supported by the Add Volcengine Engine
+  - post_process.pitch: Sound high(-12~12)，Default0
+  - aigc_metadata: AIGCMetadata Configuration
+  - cache_config: Cache Configuration
+  Example:：{"post_process": {"pitch": 2}, "aigc_metadata": {}, "cache_config": {}}
 
-注意：
-- 豆包语音合成模型2.0使用seed-tts-2.0资源ID，与火山双流式TTS（volc.service_type.10029）不同
-- 相关音色列表：https://www.volcengine.com/docs/6561/1257544
-- 用户可根据火山引擎API文档自行添加更多参数
+Attention.：
+- Doubao speech synthesis model2.0Useseed-tts-2.0ResourcesID，Double-stream with the volcanoTTS（volc.service_type.10029）Different.
+- Related Audio List：https://www.volcengine.com/docs/6561/1257544
+- Users can use volcanic engines.APIDocument adds more arguments to its own
 ' WHERE `id` = 'TTS_HSDSTTS_V2';
 
--- 添加豆包语音合成模型2.0音色（与火山双流式TTS音色相同）
+-- Add Doubao speech synthesis model2.0Sound（Double-stream with the volcanoTTSSound same）
 delete from `ai_tts_voice` where tts_model_id = 'TTS_HSDSTTS_V2';
 INSERT INTO `ai_tts_voice` VALUES ('TTS_HSDSTTS_V2_0001', 'TTS_HSDSTTS_V2', 'Vivi', 'zh_female_vv_uranus_bigtts', '普通话、日语、印尼语、墨西哥西班牙语', 'https://lf3-static.bytednsdoc.com/obj/eden-cn/lm_hz_ihsph/ljhwZthlaukjlkulzlp/portal/bigtts/zh_female_vv_uranus_bigtts.wav', NULL, NULL, NULL, 1, NULL, NULL, NULL, NULL);
 INSERT INTO `ai_tts_voice` VALUES ('TTS_HSDSTTS_V2_0002', 'TTS_HSDSTTS_V2', '小何', 'zh_female_xiaohe_uranus_bigtts', '普通话、英语', 'https://lf3-static.bytednsdoc.com/obj/eden-cn/lm_hz_ihsph/ljhwZthlaukjlkulzlp/portal/bigtts/zh_female_xiaohe_uranus_bigtts.mp3', NULL, NULL, NULL, 2, NULL, NULL, NULL, NULL);
 INSERT INTO `ai_tts_voice` VALUES ('TTS_HSDSTTS_V2_0003', 'TTS_HSDSTTS_V2', '云舟', 'zh_male_m191_uranus_bigtts', '普通话、英语', 'https://lf3-static.bytednsdoc.com/obj/eden-cn/lm_hz_ihsph/ljhwZthlaukjlkulzlp/portal/bigtts/zh_male_m191_uranus_bigtts.mp3', NULL, NULL, NULL, 3, NULL, NULL, NULL, NULL);
-INSERT INTO `ai_tts_voice` VALUES ('TTS_HSDSTTS_V2_0004', 'TTS_HSDSTTS_V2', '小天', 'zh_male_taocheng_uranus_bigtts', '普通话、英语', 'https://lf3-static.bytednsdoc.com/obj/eden-cn/lm_hz_ihsph/ljhwZthlaukjlkulzlp/portal/bigtts/zh_male_taocheng_uranus_bigtts.mp3', NULL, NULL, NULL, 4, NULL, NULL, NULL, NULL);
+INSERT INTO `ai_tts_voice` VALUES ('TTS_HSDSTTS_V2_0004', 'TTS_HSDSTTS_V2', '小Day', 'zh_male_taocheng_uranus_bigtts', '普通话、英语', 'https://lf3-static.bytednsdoc.com/obj/eden-cn/lm_hz_ihsph/ljhwZthlaukjlkulzlp/portal/bigtts/zh_male_taocheng_uranus_bigtts.mp3', NULL, NULL, NULL, 4, NULL, NULL, NULL, NULL);
 INSERT INTO `ai_tts_voice` VALUES ('TTS_HSDSTTS_V2_0005', 'TTS_HSDSTTS_V2', '刘飞', 'zh_male_liufei_uranus_bigtts', '普通话、英语', 'https://lf3-static.bytednsdoc.com/obj/eden-cn/lm_hz_ihsph/ljhwZthlaukjlkulzlp/portal/bigtts/zh_male_liufei_uranus_bigtts.mp3', NULL, NULL, NULL, 5, NULL, NULL, NULL, NULL);
 INSERT INTO `ai_tts_voice` VALUES ('TTS_HSDSTTS_V2_0006', 'TTS_HSDSTTS_V2', '魅力苏菲', 'zh_female_sophie_uranus_bigtts', '普通话、英语', 'https://lf3-static.bytednsdoc.com/obj/eden-cn/lm_hz_ihsph/ljhwZthlaukjlkulzlp/portal/bigtts/zh_male_sophie_uranus_bigtts.mp3', NULL, NULL, NULL, 6, NULL, NULL, NULL, NULL);
 INSERT INTO `ai_tts_voice` VALUES ('TTS_HSDSTTS_V2_0007', 'TTS_HSDSTTS_V2', '清新女声', 'zh_female_qingxinnvsheng_uranus_bigtts', '普通话、英语', 'https://lf3-static.bytednsdoc.com/obj/eden-cn/lm_hz_ihsph/ljhwZthlaukjlkulzlp/portal/bigtts/zh_female_qingxinnvsheng_uranus_bigtts.mp3', NULL, NULL, NULL, 7, NULL, NULL, NULL, NULL);

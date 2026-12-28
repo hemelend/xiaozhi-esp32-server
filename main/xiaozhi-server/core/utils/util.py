@@ -673,7 +673,7 @@ def get_vision_url(config: dict) -> str:
     """
     server_config = config["server"]
     vision_explain = server_config.get("vision_explain", "")
-    if "Yours." in vision_explain:
+    if is_placeholder(vision_explain):
         local_ip = get_local_ip()
         port = int(server_config.get("http_port", 8003))
         vision_explain = f"http://{local_ip}:{port}/mcp/vision/explain"

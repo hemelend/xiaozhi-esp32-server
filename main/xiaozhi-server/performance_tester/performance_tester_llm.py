@@ -256,7 +256,7 @@ class LLMPerformanceTester:
                     }
             else:
                 if "api_key" in config and any(
-                    x in config["api_key"] for x in ["Yours.", "placeholder", "sk-xxx"]
+                    x in config["api_key"] for x in ["你的", "placeholder", "sk-xxx"]
                 ):
                     print(f"Skip unconfigured LLM: {llm_name}")
                     return {
@@ -470,13 +470,13 @@ class LLMPerformanceTester:
             for llm_name, config in self.config.get("LLM", {}).items():
                 # Validate the configuration.
                 if llm_name == "CozeLLM":
-                    if any(x in config.get("bot_id", "") for x in ["Yours."]) or any(
-                        x in config.get("user_id", "") for x in ["Yours."]
+                    if any(x in config.get("bot_id", "") for x in ["你的"]) or any(
+                        x in config.get("user_id", "") for x in ["你的"]
                     ):
                         print(f"LLM {llm_name}: bot_id or user_id is not configured; skipping.")
                         continue
                 elif "api_key" in config and any(
-                    x in config["api_key"] for x in ["Yours.", "placeholder", "sk-xxx"]
+                    x in config["api_key"] for x in ["你的", "placeholder", "sk-xxx"]
                 ):
                     print(f"LLM {llm_name}: api_key is not configured; skipping.")
                     continue

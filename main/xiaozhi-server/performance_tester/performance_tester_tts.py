@@ -36,7 +36,7 @@ class TTSPerformanceTester:
             token_fields = ["access_token", "api_key", "token"]
             if any(
                 field in config
-                and any(x in config[field] for x in ["Yours.", "placeholder"])
+                and any(x in config[field] for x in ["你的", "placeholder"])
                 for field in token_fields
             ):
                 print(f"TTS {tts_name}: no access_token or api_key is configured; skipping.")

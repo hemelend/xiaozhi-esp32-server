@@ -71,21 +71,22 @@ VAD:
 2. [Configure a custom OTA server in prebuilt firmware](./firmware-setting.md)
 3. [Configure automatic OTA updates for a single-module deployment](./ota-upgrade-guide.md)
 
-### 9. Integration guides
-1. [Enable phone-number registration in the control panel](./ali-sms-integration.md)
-2. [Integrate Home Assistant for smart-home control](./homeassistant-integration.md)
-3. [Enable visual models for image recognition](./mcp-vision-integration.md)
-4. [Deploy an MCP endpoint](./mcp-endpoint-enable.md)
-5. [Connect to an MCP endpoint](./mcp-endpoint-integration.md)
-6. [Get device information through MCP](./mcp-get-device-info.md)
-7. [Enable voiceprint recognition](./voiceprint-integration.md)
-8. [Configure the News plugin source](./newsnow_plugin_config.md)
-9. [Integrate the RAGFlow knowledge base](./ragflow-integration.md)
-10. [Deploy a context provider](./context-provider-integration.md)
-11. [Integrate PowerMem memory](./powermem-integration.md)
-12. [Configure the weather plugin](./weather-integration.md)
-13. [Enable the device-calling plugin](./device-call-guide.md)
-14. [Enable web search](./web-search-integration.md)
+### 9、拓展相关教程
+1、[如何开启手机号码注册智控台](./ali-sms-integration.md)<br/>
+2、[如何集成HomeAssistant实现智能家居控制](./homeassistant-integration.md)<br/>
+3、[如何开启视觉模型实现拍照识物](./mcp-vision-integration.md)<br/>
+4、[如何部署MCP接入点](./mcp-endpoint-enable.md)<br/>
+5、[如何接入MCP接入点](./mcp-endpoint-integration.md)<br/>
+6、[MCP方法如何获取设备信息](./mcp-get-device-info.md)<br/>
+7、[如何开启声纹识别](./voiceprint-integration.md)<br/>
+8、[新闻插件源配置指南](./newsnow_plugin_config.md)<br/>
+9、[知识库ragflow集成指南](./ragflow-integration.md)<br/>
+10、[如何部署上下文源](./context-provider-integration.md)<br/>
+11、[如何集成PowerMem智能记忆](./powermem-integration.md)<br/>
+12、[如何配置天气插件查询天气](./weather-integration.md)<br/>
+13、[如何开启设备呼叫插件](./device-call-guide.md)<br/>
+14、[如何开启联网搜索功能](./web-search-integration.md)<br/>
+15、[如何开启WebSocket心跳保活](./websocket-ping-guide.md)<br/>
 
 ### 10. Digital human guides
 1. [Start the digital-human module](./digital-human-wakeword.md)
@@ -103,4 +104,4 @@ VAD:
 
 ### 13. More questions?
 
-Submit your question through [GitHub Issues](https://github.com/xinnan-tech/xiaozhi-esp32-server/issues).
+可以在[issues](https://github.com/xinnan-tech/xiaozhi-esp32-server/issues)提交您的问题。

@@ -1,11 +1,12 @@
 import time
 import json
 import asyncio
+import uuid
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from core.connection import ConnectionHandler
-from core.utils.util import audio_to_data
+from core.utils.util import audio_to_conn_data
 from core.handle.abortHandle import handleAbortMessage
 from core.handle.intentHandler import handle_user_intent
 from core.utils.output_counter import check_device_output_limit
@@ -27,8 +28,9 @@ async def handleAudioMessage(conn: "ConnectionHandler", pcm_frame):
     # Server-side AEC requires interruptions to be triggered in real time.
     if conn.client_aec and have_voice:
         if conn.client_is_speaking and conn.client_listen_mode != "manual":
-            await handleAbortMessage(conn)
-    # Detect prolonged device inactivity to say goodbye.
+            # 服务端基于当前 VAD 触发，不存在设备消息迟到问题，跳过残留判定
+            await handleAbortMessage(conn, from_device=False)
+    # 设备长时间空闲检测，用于say goodbye
     await no_voice_close_connect(conn, have_voice)
     # Receive audio.
     await conn.asr.receive_audio(conn, pcm_frame, have_voice)
@@ -40,8 +42,9 @@ async def resume_vad_detection(conn: "ConnectionHandler"):
     conn.just_woken_up = False
 
 
-async def startToChat(conn: "ConnectionHandler", text):
-    # Check whether the input is JSON (containing speaker information).
+async def startToChat(conn: "ConnectionHandler", text, speaker=None):
+    """speaker: 本轮声纹身份快照，随调用链传递。"""
+    # 检查输入是否是JSON格式（包含说话人信息）
     speaker_name = None
     actual_text = text
 
@@ -71,11 +74,8 @@ async def startToChat(conn: "ConnectionHandler", text):
         # If parsing fails, continue with the original text.
         pass
 
-    # Save speaker information on the connection object.
-    if speaker_name:
-        conn.current_speaker = speaker_name
-    else:
-        conn.current_speaker = None
+    # 说话人名供提示词注入；声纹身份走 speaker 快照，不挂连接
+    conn.current_speaker = speaker_name
 
     if conn.need_bind:
         await check_bind_device(conn)
@@ -91,10 +91,11 @@ async def startToChat(conn: "ConnectionHandler", text):
 
     # Do not interrupt currently playing content in manual mode.
     if conn.client_is_speaking and conn.client_listen_mode != "manual":
-        await handleAbortMessage(conn)
+        # 轮前 barge-in：sentence_id 尚未换轮，残留判定会误判为上一轮残留而吞掉
+        await handleAbortMessage(conn, from_device=False)
 
-    # Analyze intent first, using the actual text.
-    intent_handled = await handle_user_intent(conn, actual_text)
+    # 首先进行意图分析，使用实际文本内容
+    intent_handled = await handle_user_intent(conn, actual_text, speaker=speaker)
 
     if intent_handled:
         # Do not start a chat if the intent has already been handled.
@@ -103,10 +104,15 @@ async def startToChat(conn: "ConnectionHandler", text):
     # If the intent was not handled, continue the regular chat flow using the actual text.
     await send_stt_message(conn, actual_text)
 
-    # Prepare to start a new session.
+    # 准备开始新会话
+    # 在提交前确定轮次，避免线程池调度顺序让旧请求覆盖新轮次。
+    sentence_id = uuid.uuid4().hex
+    conn.sentence_id = sentence_id
     conn.client_abort = False
-
-    conn.executor.submit(conn.chat, actual_text)
+    conn.executor.submit(
+        conn.chat, actual_text, depth=0, speaker=speaker,
+        current_sentence_id=sentence_id,
+    )
 
 
 async def no_voice_close_connect(conn: "ConnectionHandler", have_voice):
@@ -142,8 +148,8 @@ async def max_out_size(conn: "ConnectionHandler"):
     text = "I'm sorry, I'm busy. We'll talk about it tomorrow at this time. See you tomorrow. Bye.！"
     await send_stt_message(conn, text)
     file_path = "config/assets/max_output_size.wav"
-    opus_packets = await audio_to_data(file_path)
-    conn.tts.tts_audio_queue.put((SentenceType.LAST, opus_packets, text))
+    audio_packets = await audio_to_conn_data(conn, file_path)
+    conn.tts.tts_audio_queue.put((SentenceType.LAST, audio_packets, text))
     conn.close_after_chat = True
 
 
@@ -161,15 +167,15 @@ async def check_bind_device(conn: "ConnectionHandler"):
 
         # Play the prompt audio.
         music_path = "config/assets/bind_code.wav"
-        opus_packets = await audio_to_data(music_path)
-        conn.tts.tts_audio_queue.put((SentenceType.FIRST, opus_packets, text))
+        audio_packets = await audio_to_conn_data(conn, music_path)
+        conn.tts.tts_audio_queue.put((SentenceType.FIRST, audio_packets, text))
 
         # Play each digit.
         for i in range(6):  # Ensure that only six digits are played.
             try:
                 digit = conn.bind_code[i]
                 num_path = f"config/assets/bind_code/{digit}.wav"
-                num_packets = await audio_to_data(num_path)
+                num_packets = await audio_to_conn_data(conn, num_path)
                 conn.tts.tts_audio_queue.put((SentenceType.MIDDLE, num_packets, None))
             except Exception as e:
                 conn.logger.bind(tag=TAG).error(f"Failed to play digital audio: {e}")
@@ -181,5 +187,5 @@ async def check_bind_device(conn: "ConnectionHandler"):
         text = f"Could not close temporary folder: %s OTAAddress, then recompile solidware。"
         await send_stt_message(conn, text)
         music_path = "config/assets/bind_not_found.wav"
-        opus_packets = await audio_to_data(music_path)
-        conn.tts.tts_audio_queue.put((SentenceType.LAST, opus_packets, text))
+        audio_packets = await audio_to_conn_data(conn, music_path)
+        conn.tts.tts_audio_queue.put((SentenceType.LAST, audio_packets, text))

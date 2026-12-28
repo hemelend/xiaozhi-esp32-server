@@ -26,11 +26,20 @@ THINKING_DISABLED_MODEL_EXCLUSIONS = {
 
 
 class LLMProvider(LLMProviderBase):
+    supports_cancel_check = True
+
     def __init__(self, config):
         self.model_name = config.get("model_name")
         # Optional instance-level thinking intensity: off/disabled/none/disable | low/medium/high | Empty/Other=Default by domain name
         self.thinking_mode = str(config.get("thinking") or "").strip().lower()
         self.api_key = config.get("api_key")
+        # 可选: 透传给后端的 chat_template_kwargs(供 vLLM/SGLang 等自托管 OpenAI 兼容后端使用)
+        chat_template_kwargs = config.get("chat_template_kwargs")
+        if chat_template_kwargs and not isinstance(chat_template_kwargs, dict):
+            logger.bind(tag=TAG).warning(
+                f"chat_template_kwargs 配置格式错误, 应为键值对象, 已忽略: {chat_template_kwargs!r}")
+            chat_template_kwargs = None
+        self.chat_template_kwargs = chat_template_kwargs or {}
         if "base_url" in config:
             self.base_url = config.get("base_url")
         else:
@@ -117,7 +126,15 @@ class LLMProvider(LLMProviderBase):
             logger.bind(tag=TAG).info(f"Domain Name {domain} Disable think mode, arguments: {params}")
             break
 
+    def _apply_chat_template_kwargs(self, request_params: dict):
+        """透传 chat_template_kwargs 到 extra_body(仅 vLLM/SGLang 等自托管 OpenAI 兼容后端识别, 云服务会忽略)"""
+        if self.chat_template_kwargs:
+            request_params.setdefault("extra_body", {})["chat_template_kwargs"] = self.chat_template_kwargs
+
     def response(self, session_id, dialogue, **kwargs):
+        cancel_check = kwargs.get("cancel_check", lambda: False)
+        if cancel_check():
+            return
         dialogue = self.normalize_dialogue(dialogue)
 
         request_params = {
@@ -140,12 +157,15 @@ class LLMProvider(LLMProviderBase):
 
         # Disable think mode
         self._apply_thinking_disabled(request_params)
+        self._apply_chat_template_kwargs(request_params)
 
         responses = self.client.chat.completions.create(**request_params)
 
         is_active = True
         try:
             for chunk in responses:
+                if cancel_check():
+                    break
                 try:
                     delta = chunk.choices[0].delta if getattr(chunk, "choices", None) else None
                     content = getattr(delta, "content", "") if delta else ""
@@ -164,6 +184,9 @@ class LLMProvider(LLMProviderBase):
             responses.close()
 
     def response_with_functions(self, session_id, dialogue, functions=None, **kwargs):
+        cancel_check = kwargs.get("cancel_check", lambda: False)
+        if cancel_check():
+            return
         dialogue = self.normalize_dialogue(dialogue)
 
         request_params = {
@@ -186,11 +209,14 @@ class LLMProvider(LLMProviderBase):
 
         # Disable think mode
         self._apply_thinking_disabled(request_params)
+        self._apply_chat_template_kwargs(request_params)
 
         stream = self.client.chat.completions.create(**request_params)
 
         try:
             for chunk in stream:
+                if cancel_check():
+                    break
                 if getattr(chunk, "choices", None):
                     delta = chunk.choices[0].delta
                     content = getattr(delta, "content", "")

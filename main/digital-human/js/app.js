@@ -1,11 +1,10 @@
-// Main application entry point.
-import { checkOpusLoaded, initOpusEncoder } from './core/audio/opus-codec.js?v=0205';
-import { getAudioPlayer } from './core/audio/player.js?v=0205';
-import { checkMicrophoneAvailability, isHttpNonLocalhost } from './core/audio/recorder.js?v=0205';
-import { initMcpTools } from './core/mcp/tools.js?v=0205';
-import { startWakewordBridgeListener } from './core/network/wakeword-bridge.js?v=0205';
-import { uiController } from './ui/controller.js?v=0205';
-import { log } from './utils/logger.js?v=0205';
+// 主应用入口
+import { getAudioPlayer } from './core/audio/player.js?v=0207';
+import { checkMicrophoneAvailability, isHttpNonLocalhost } from './core/audio/recorder.js?v=0207';
+import { initMcpTools } from './core/mcp/tools.js?v=0207';
+import { startWakewordBridgeListener } from './core/network/wakeword-bridge.js?v=0207';
+import { uiController } from './ui/controller.js?v=0207';
+import { log } from './utils/logger.js?v=0207';
 
 // Helper function to convert Base64 data to a Blob.
 function dataURItoBlob(dataURI) {
@@ -35,11 +34,7 @@ class App {
         // Initialize the UI controller.
         this.uiController = uiController;
         this.uiController.init();
-        // Check the Opus library.
-        checkOpusLoaded();
-        // Initialize the Opus encoder.
-        initOpusEncoder();
-        // Initialize the audio player.
+        // 初始化音频播放器（纯 PCM，无需 Opus 编解码）
         this.audioPlayer = getAudioPlayer();
         await this.audioPlayer.start();
         // Initialize MCP tools.

@@ -15,6 +15,7 @@ import { computed, ref } from 'vue'
 import { getAudioId, getChatHistory } from '@/api/chat-history/chat-history'
 import { t } from '@/i18n'
 import { debounce, getEnvBaseUrl } from '@/utils'
+import { parseDateTime } from '@/utils/deviceTime.mjs'
 import { toast } from '@/utils/toast'
 
 defineOptions({
@@ -111,17 +112,14 @@ function getSpeakerName(message: ChatMessage): string {
   }
 }
 
-function formatTime(timeStr: string) {
-  if (!timeStr)
+// 格式化时间
+function formatTime(timestamp: number | string, legacyText?: string) {
+  const date = parseDateTime(timestamp, legacyText)
+  if (!date) {
     return t('chatHistory.unknownTime')
-
-  const date = new Date(timeStr.replace(' ', 'T'))
-  const now = new Date()
-
-  if (Number.isNaN(date.getTime())) {
-    return timeStr
   }
 
+  const now = new Date()
   const diff = now.getTime() - date.getTime()
 
   if (diff < 60000)
@@ -389,7 +387,7 @@ onUnload(() => {
                 'text-left': message.chatType === 2,
               }"
             >
-              {{ formatTime(message.createdAt) }}
+              {{ formatTime(message.createdAtTimestamp, message.createdAt) }}
             </text>
           </view>
         </view>

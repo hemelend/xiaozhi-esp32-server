@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from core.connection import ConnectionHandler
 from core.utils import textUtils
-from core.utils.util import audio_to_data
+from core.utils.util import audio_to_conn_data
 from core.providers.tts.dto.dto import SentenceType
 from core.utils.audioRateController import AudioRateController
 
@@ -17,8 +17,9 @@ PRE_BUFFER_COUNT = 2  # Frames sent directly at the start to avoid flow control 
 
 
 async def sendAudioMessage(conn: "ConnectionHandler", sentenceType, audios, text, sentence_id=None):
-    # Skip leftover audio from an old sentence.
-    if sentence_id is not None and sentence_id != conn.sentence_id:
+    sentence_id = sentence_id or conn.sentence_id
+    # 跳过旧句子残留音频
+    if conn.client_abort or sentence_id != conn.sentence_id:
         return
 
     if conn.tts.tts_audio_first_sentence:
@@ -34,21 +35,27 @@ async def sendAudioMessage(conn: "ConnectionHandler", sentenceType, audios, text
             == conn.sentence_id
         ):
             conn.audio_rate_controller.add_message(
-                lambda: send_tts_message(conn, "sentence_start", text)
+                lambda: send_tts_message(conn, "sentence_start", text, sentence_id)
             )
         else:
-            # Send immediately for a new sentence or if the rate controller is not initialized.
-            await send_tts_message(conn, "sentence_start", text)
+            # 新句子或流控器未初始化，立即发送
+            await send_tts_message(conn, "sentence_start", text, sentence_id)
 
+    if conn.client_abort or sentence_id != conn.sentence_id:
+        return
     await sendAudio(conn, audios)
-    # Send the sentence-start message.
+    if conn.client_abort or sentence_id != conn.sentence_id:
+        return
+    # 发送句子开始消息
     if sentenceType is not SentenceType.MIDDLE:
         conn.logger.bind(tag=TAG).info(f"Send Audio Message: {sentenceType}, {text}")
 
     # Send the end message if this is the last text.
     # Keep the speaking state active during a call.
     if not conn.calling and sentenceType == SentenceType.LAST:
-        await send_tts_message(conn, "stop", None)
+        await send_tts_message(conn, "stop", None, sentence_id)
+        if conn.client_abort or sentence_id != conn.sentence_id:
+            return
         if conn.close_after_chat:
             await conn.close()
 
@@ -90,7 +97,7 @@ async def _send_to_mqtt_gateway(
         timestamp: Timestamp.
         sequence: Sequence number.
     """
-    # If server-side AEC is enabled, cache PCM data for later AEC processing.
+    # 启用了服务端AEC时缓存下行PCM作为消除参考
     if conn.client_aec and timestamp > 0:
         if not hasattr(conn, "aec_audio_cache"):
             conn.aec_audio_cache = {}
@@ -217,9 +224,9 @@ def _start_background_sender(conn: "ConnectionHandler", rate_controller, flow_co
     """
 
     async def send_callback(packet):
-        # Check whether sending should be aborted.
-        if conn.client_abort:
-            raise asyncio.CancelledError("Client aborted")
+        # 检查是否应该中止
+        if conn.client_abort or flow_control["sentence_id"] != conn.sentence_id:
+            raise asyncio.CancelledError("客户端已中止")
 
         conn.last_activity_time = time.time() * 1000
         await _do_send_audio(conn, packet, flow_control)
@@ -242,7 +249,7 @@ async def _send_audio_with_rate_control(
         send_delay_ms: Custom send interval in milliseconds.
     """
     for packet in audio_list:
-        if conn.client_abort:
+        if conn.client_abort or flow_control["sentence_id"] != conn.sentence_id:
             return
 
         conn.last_activity_time = time.time() * 1000
@@ -263,6 +270,8 @@ async def _do_send_audio(conn: "ConnectionHandler", opus_packet, flow_control):
     """
     Perform the actual audio send.
     """
+    if conn.client_abort or flow_control["sentence_id"] != conn.sentence_id:
+        return
     packet_index = flow_control.get("packet_count", 0)
     sequence = flow_control.get("sequence", 0)
 
@@ -280,8 +289,10 @@ async def _do_send_audio(conn: "ConnectionHandler", opus_packet, flow_control):
     flow_control["sequence"] = sequence + 1
 
 
-async def send_tts_message(conn: "ConnectionHandler", state, text=None):
-    """Send TTS Status Message"""
+async def send_tts_message(conn: "ConnectionHandler", state, text=None, sentence_id=None):
+    """发送 TTS 状态消息"""
+    if sentence_id is not None and (conn.client_abort or sentence_id != conn.sentence_id):
+        return
     if text is None and state == "sentence_start":
         return
     message = {"type": "tts", "state": state, "session_id": conn.session_id}
@@ -298,13 +309,13 @@ async def send_tts_message(conn: "ConnectionHandler", state, text=None):
             stop_tts_notify_voice = conn.config.get(
                 "stop_tts_notify_voice", "config/assets/tts_notify.mp3"
             )
-            audios = await audio_to_data(stop_tts_notify_voice, is_opus=True)
+            audios = await audio_to_conn_data(conn, stop_tts_notify_voice)
             await sendAudio(conn, audios)
         # Wait for all audio packets to be sent.
         await _wait_for_audio_completion(conn)
 
-        # Check whether this is still the current turn.
-        if current_sentence_id != conn.sentence_id:
+        # 检查是否是当前轮次
+        if current_sentence_id != conn.sentence_id or conn.client_abort:
             return
 
         # Stop the audio sending loop (only if the rate controller is initialized).

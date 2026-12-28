@@ -74,9 +74,9 @@ class ToolManager:
         return tool_def.tool_type if tool_def else None
 
     async def execute_tool(
-        self, tool_name: str, arguments: Dict[str, Any]
+        self, tool_name: str, arguments: Dict[str, Any], speaker=None
     ) -> ActionResponse:
-        """Execute Tool Call"""
+        """执行工具调用。speaker: 本轮说话人快照。"""
         try:
             # Find Tool Type
             tool_type = self.get_tool_type(tool_name)
@@ -94,10 +94,10 @@ class ToolManager:
                     response=f"Tool Type {tool_type.value} Executor not registered",
                 )
 
-            # Implementation tool
-            self.logger.info(f"Implementation tool: {tool_name}，Parameters: {arguments}")
-            result = await executor.execute(self.conn, tool_name, arguments)
-            self.logger.debug(f"Tool implementation results: {result}")
+            # 执行工具
+            self.logger.info(f"执行工具: {tool_name}，参数: {arguments}")
+            result = await executor.execute(self.conn, tool_name, arguments, speaker=speaker)
+            self.logger.debug(f"工具执行结果: {result}")
             return result
 
         except Exception as e:

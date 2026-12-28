@@ -33,11 +33,15 @@ class ListenTextMessageHandler(TextMessageHandler):
                 f"Client Sound Picker Mode：{conn.client_listen_mode}"
             )
         if msg_json["state"] == "start":
-            # Clear all audio states and buffers when the device switches from playback to recording.
+            # 设备从播放模式切回录音模式,清除所有音频状态和缓冲区
+            conn.discard_queued_audio()
             conn.reset_audio_states()
         elif msg_json["state"] == "stop":
-            # Skip processing if stop is received before ASR is initialized.
             if conn.asr is None:
+                conn.mark_pending_voice_stop()
+                # 仅确认失败才提示，加载中不提示
+                if conn._asr_load_failed:
+                    await conn._notice_asr_unavailable()
                 return
 
             conn.client_voice_stop = True
@@ -105,9 +109,9 @@ class ListenTextMessageHandler(TextMessageHandler):
                     conn.client_is_speaking = False
                 elif is_wakeup_words:
                     conn.just_woken_up = True
-                    # Report text only (reuse ASR reporting without audio data).
-                    enqueue_asr_report(conn, "Hey, how are you?", [])
-                    await startToChat(conn, "Hey, how are you?")
+                    # 上报纯文字数据（复用ASR上报功能，但不提供音频数据）
+                    enqueue_asr_report(conn, filtered_text, [])
+                    await startToChat(conn, filtered_text)
                 else:
                     conn.just_woken_up = True
                     # Report text only (reuse ASR reporting without audio data).

@@ -1,20 +1,19 @@
-// Audio Play Module
-import BlockingQueue from '../../utils/blocking-queue.js?v=0205';
-import { log } from '../../utils/logger.js?v=0205';
-import { createStreamingContext } from './stream-context.js?v=0205';
+// 音频播放模块（纯 PCM 下行：服务端直接下发 16bit 小端裸流）
+import BlockingQueue from '../../utils/blocking-queue.js?v=0207';
+import { log } from '../../utils/logger.js?v=0207';
+import { createStreamingContext } from './stream-context.js?v=0207';
 
 // Audio Player Category
 export class AudioPlayer {
     constructor() {
-        // Audio Arguments
-        this.SAMPLE_RATE = 16000;
+        // 音频参数
+        this.SAMPLE_RATE = 16000;           // 采集/上行采样率，也是 AudioContext 速率
+        this.DOWNLINK_SAMPLE_RATE = 16000;  // 下行采样率，以服务端 hello 回显为准
         this.CHANNELS = 1;
-        this.FRAME_SIZE = 960;
         this.MIN_AUDIO_DURATION = 0.12;
 
         // Status
         this.audioContext = null;
-        this.opusDecoder = null;
         this.streamingContext = null;
         this.queue = new BlockingQueue();
         this.isPlaying = false;
@@ -32,128 +31,19 @@ export class AudioPlayer {
         return this.audioContext;
     }
 
-    // InitializeOpusCodec
-    async initOpusDecoder() {
-        if (this.opusDecoder) return this.opusDecoder;
-
-        try {
-            if (typeof window.ModuleInstance === 'undefined') {
-                if (typeof Module !== 'undefined') {
-                    window.ModuleInstance = Module;
-                    log('Using the global Module as ModuleInstance.', 'info');
-                } else {
-                    throw new Error('Opus library is not loaded; neither ModuleInstance nor Module exists.');
-                }
-            }
-
-            const mod = window.ModuleInstance;
-
-            this.opusDecoder = {
-                channels: this.CHANNELS,
-                rate: this.SAMPLE_RATE,
-                frameSize: this.FRAME_SIZE,
-                module: mod,
-                decoderPtr: null,
-
-                init: function () {
-                    if (this.decoderPtr) return true;
-
-                    const decoderSize = mod._opus_decoder_get_size(this.channels);
-                    log(`Opus decoder size: ${decoderSize} bytes`, 'debug');
-
-                    this.decoderPtr = mod._malloc(decoderSize);
-                    if (!this.decoderPtr) {
-                        throw new Error("Unable to allocate decoder memory.");
-                    }
-
-                    const err = mod._opus_decoder_init(
-                        this.decoderPtr,
-                        this.rate,
-                        this.channels
-                    );
-
-                    if (err < 0) {
-                        this.destroy();
-                        throw new Error(`Opus decoder initialization failed: ${err}`);
-                    }
-
-                    log("Opus decoder initialized successfully.", 'success');
-                    return true;
-                },
-
-                decode: function (opusData) {
-                    if (!this.decoderPtr) {
-                        if (!this.init()) {
-                            throw new Error("Decoder is not initialized and cannot be initialized.");
-                        }
-                    }
-
-                    try {
-                        const mod = this.module;
-
-                        const opusPtr = mod._malloc(opusData.length);
-                        mod.HEAPU8.set(opusData, opusPtr);
-
-                        const pcmPtr = mod._malloc(this.frameSize * 2);
-
-                        const decodedSamples = mod._opus_decode(
-                            this.decoderPtr,
-                            opusPtr,
-                            opusData.length,
-                            pcmPtr,
-                            this.frameSize,
-                            0
-                        );
-
-                        if (decodedSamples < 0) {
-                            mod._free(opusPtr);
-                            mod._free(pcmPtr);
-                            throw new Error(`Opus decoding failed: ${decodedSamples}`);
-                        }
-
-                        const decodedData = new Int16Array(decodedSamples);
-                        for (let i = 0; i < decodedSamples; i++) {
-                            decodedData[i] = mod.HEAP16[(pcmPtr >> 1) + i];
-                        }
-
-                        mod._free(opusPtr);
-                        mod._free(pcmPtr);
-
-                        return decodedData;
-                    } catch (error) {
-                        log(`Opus decoding error: ${error.message}`, 'error');
-                        return new Int16Array(0);
-                    }
-                },
-
-                destroy: function () {
-                    if (this.decoderPtr) {
-                        this.module._free(this.decoderPtr);
-                        this.decoderPtr = null;
-                    }
-                }
-            };
-
-            if (!this.opusDecoder.init()) {
-                throw new Error("Opus decoder initialization failed.");
-            }
-
-            return this.opusDecoder;
-
-        } catch (error) {
-            log(`Opus decoder initialization failed: ${error.message}`, 'error');
-            this.opusDecoder = null;
-            throw error;
+    // 按服务端回显更新下行采样率（裸 PCM 没有容器头，只能听服务端的）
+    setDownlinkSampleRate(rate) {
+        if (!rate || rate === this.DOWNLINK_SAMPLE_RATE) return;
+        this.DOWNLINK_SAMPLE_RATE = rate;
+        if (this.streamingContext) {
+            this.streamingContext.sampleRate = rate;
         }
+        log(`下行采样率设置为 ${rate}Hz`, 'info');
     }
 
     // Start Audio Buffer
     async startAudioBuffering() {
         log("Starting audio buffering...", 'info');
-
-        this.initOpusDecoder().catch(error => {
-            log(`Pre-initializing the Opus decoder failed: ${error.message}`, 'warning');
-        });
 
         const timeout = 400;
         while (true) {
@@ -185,32 +75,16 @@ export class AudioPlayer {
         try {
             this.audioContext = this.getAudioContext();
 
-            if (!this.opusDecoder) {
-                log('Initializing Opus decoder...', 'info');
-                try {
-                    this.opusDecoder = await this.initOpusDecoder();
-                    if (!this.opusDecoder) {
-                        throw new Error('Decoder initialization failed.');
-                    }
-                    log('Opus decoder initialized successfully.', 'success');
-                } catch (error) {
-                    log('Opus decoder initialization failed: ' + error.message, 'error');
-                    this.isPlaying = false;
-                    return;
-                }
-            }
-
             if (!this.streamingContext) {
                 this.streamingContext = createStreamingContext(
-                    this.opusDecoder,
                     this.audioContext,
-                    this.SAMPLE_RATE,
+                    this.DOWNLINK_SAMPLE_RATE,
                     this.CHANNELS,
                     this.MIN_AUDIO_DURATION
                 );
             }
 
-            this.streamingContext.decodeOpusFrames();
+            this.streamingContext.decodePcmFrames();
             this.streamingContext.startPlaying();
 
         } catch (error) {
@@ -220,10 +94,10 @@ export class AudioPlayer {
         }
     }
 
-    // Add audio data to queue
-    enqueueAudioData(opusData) {
-        if (opusData.length > 0) {
-            this.queue.enqueue(opusData);
+    // 添加音频数据到队列
+    enqueueAudioData(pcmData) {
+        if (pcmData.length > 0) {
+            this.queue.enqueue(pcmData);
         } else {
             log('Received an empty audio frame; it may be an end-of-stream marker.', 'warning');
             if (this.isPlaying && this.streamingContext) {
@@ -232,20 +106,8 @@ export class AudioPlayer {
         }
     }
 
-    // Preload decodor
-    async preload() {
-        log('Preloading Opus decoder...', 'info');
-        try {
-            await this.initOpusDecoder();
-            log('Opus decoder preloaded successfully.', 'success');
-        } catch (error) {
-            log(`Opus decoder preload failed: ${error.message}; it will be retried when needed.`, 'warning');
-        }
-    }
-
-    // Start the play system.
+    // 启动播放系统
     async start() {
-        await this.preload();
         this.playBufferedAudio();
         this.startAudioBuffering();
     }
@@ -264,9 +126,9 @@ export class AudioPlayer {
         const pendingPlay = this.streamingContext.getPendingPlayCount();
 
         return {
-            pendingDecode,  // Number of packages to be decoded
-            pendingPlay,    // Number of packages to be played
-            totalPending: pendingDecode + pendingPlay  // Total to be processed
+            pendingDecode,  // 待处理包数
+            pendingPlay,    // 待播放包数
+            totalPending: pendingDecode + pendingPlay  // 总待处理包数
         };
     }
 

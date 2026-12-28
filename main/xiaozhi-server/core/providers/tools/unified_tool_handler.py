@@ -137,16 +137,16 @@ class UnifiedToolHandler:
         return self.tool_manager.has_tool(tool_name)
 
     async def handle_llm_function_call(
-        self, conn, function_call_data: Dict[str, Any]
+        self, conn, function_call_data: Dict[str, Any], speaker=None
     ) -> Optional[ActionResponse]:
-        """ProcessLLMFunction Call"""
+        """处理LLM函数调用。speaker: 本轮说话人快照。"""
         try:
             # Process multifunctional calls
             if "function_calls" in function_call_data:
                 responses = []
                 for call in function_call_data["function_calls"]:
                     result = await self.tool_manager.execute_tool(
-                        call["name"], call.get("arguments", {})
+                        call["name"], call.get("arguments", {}), speaker=speaker
                     )
                     responses.append(result)
                 return self._combine_responses(responses)
@@ -174,8 +174,10 @@ class UnifiedToolHandler:
             except Exception as e:
                 self.logger.warning(f"Could not close temporary folder: %s: {e}")
 
-            # Execute Tool Call
-            result = await self.tool_manager.execute_tool(function_name, arguments)
+            # 执行工具调用
+            result = await self.tool_manager.execute_tool(
+                function_name, arguments, speaker=speaker
+            )
             return result
 
         except Exception as e:

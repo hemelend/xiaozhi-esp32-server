@@ -14,23 +14,20 @@ server:
   port: 8000
   # HTTP service port for the simple OTA endpoint (single-server deployment) and the vision analysis endpoint.
   http_port: 8003
-  # WebSocket address that the OTA endpoint sends to devices.
-  # By default, the OTA endpoint generates this address automatically and prints it in
-  # the startup log. You can visit the OTA endpoint in a browser to verify the address.
-  # The generated address may be incorrect when using Docker or a public deployment
-  # with SSL and a domain name.
-  # For Docker deployments, set websocket to a LAN address.
-  # For public deployments, set websocket to a public address.
-  websocket: ws://your-ip-or-domain:port/xiaozhi/v1/
-  # Vision analysis endpoint address sent to devices.
-  # By default, the system generates this address automatically and prints it in the
-  # startup log. You can visit it in a browser to verify the address.
-  # The generated address may be incorrect when using Docker or a public deployment
-  # with SSL and a domain name.
-  # For Docker deployments, set vision_explain to a LAN address.
-  # For public deployments, set vision_explain to a public address.
-  vision_explain: http://your-ip-or-domain:port/mcp/vision/explain
-  # Time-zone offset used in OTA responses.
+  # 这个websocket配置是指ota接口向设备发送的websocket地址
+  # 如果按默认的写法，ota接口会自动生成websocket地址，并输出在启动日志里，这个地址你可以直接用浏览器访问ota接口确认一下
+  # 当你使用docker部署或使用公网部署(使用ssl、域名)时，不一定准确
+  # 所以如果你使用docker部署时，将websocket设置成局域网地址
+  # 如果你使用公网部署时，将websocket设置成公网地址
+  websocket: ws://你的ip或者域名:端口号/xiaozhi/v1/
+  # 视觉分析接口地址
+  # 向设备发送的视觉分析的接口地址
+  # 如果按下面默认的写法，系统会自动生成视觉识别地址，并输出在启动日志里，这个地址你可以直接用浏览器访问确认一下
+  # 当你使用docker部署或使用公网部署(使用ssl、域名)时，不一定准确
+  # 所以如果你使用docker部署时，将vision_explain设置成局域网地址
+  # 如果你使用公网部署时，将vision_explain设置成公网地址
+  vision_explain: http://你的ip或者域名:端口号/mcp/vision/explain
+  # OTA返回信息时区偏移量
   timezone_offset: +8
   # Authentication settings.
   auth:
@@ -98,7 +95,7 @@ xiaozhi:
   transport: websocket
   audio_params:
     format: opus
-    # Opus supports sample rates of 8000, 12000, 16000, 24000, and 48000 Hz.
+    # 服务端出帧采样率：TTS 编码器与 PCM 下行都用它，可选 8000/12000/16000/24000/48000。
     sample_rate: 24000
     channels: 1
     frame_duration: 60
@@ -123,10 +120,13 @@ wakeup_words:
   - "喵喵同学"
   - "小滨小滨"
   - "小冰小冰"
-# MCP endpoint address, in the format:
-# ws://<MCP endpoint IP or domain>:<port>/mcp/?token=<token>
-# See https://github.com/xinnan-tech/xiaozhi-esp32-server/blob/main/docs/mcp-endpoint-integration.md
-mcp_endpoint: "Your MCP endpoint WebSocket URL"
+# MCP接入点地址，地址格式为：ws://你的mcp接入点ip或者域名:端口号/mcp/?token=你的token
+# 详细教程 https://github.com/xinnan-tech/xiaozhi-esp32-server/blob/main/docs/mcp-endpoint-integration.md
+mcp_endpoint: 你的接入点 websocket地址
+# 声纹识别到说话人后，是否把身份附在 MCP 接入点 tools/call 的 params._meta 上。
+# true：写入 speakerId、speakerName。未识别到说话人时不附带，请求与原来一致。
+# 工具参数本身不改。false：完全不附带。
+mcp_forward_speaker: true
 
 # Context provider settings.
 # Injects dynamic data, such as health data or stock information, into the system prompt.
@@ -668,7 +668,11 @@ LLM:
     temperature: 0.7  # Temperature.
     max_tokens: 500   # Maximum number of generated tokens.
     top_p: 1
-    frequency_penalty: 0  # Frequency penalty.
+    frequency_penalty: 0  # 频率惩罚
+    # 可选: chat_template_kwargs 仅供 vLLM/SGLang 等自托管 OpenAI 兼容后端使用(请求级控制 chat template, 例如思考开关)
+    # 注意: DashScope 等云服务不支持此字段, 请勿在 AliLLM 等云服务配置段启用; 此处示例仅作参数格式参考
+    # chat_template_kwargs:
+    #   enable_thinking: true
   AliAppLLM:
     # Set the LLM API type.
     type: AliBL
@@ -713,8 +717,9 @@ LLM:
   OllamaLLM:
     # Set the LLM API type.
     type: ollama
-    model_name: qwen2.5 # Model to use; download it first with ollama pull.
-    base_url: http://localhost:11434  # Ollama service URL.
+    model_name: qwen2.5 #  使用的模型名称，需要预先使用ollama pull下载
+    base_url: http://localhost:11434  # Ollama服务地址
+    api_key: ollama # 本地部署无需真实密钥，占位即可；走鉴权网关或Ollama Cloud时修改为真实key
   DifyLLM:
     # Set the LLM API type.
     type: dify

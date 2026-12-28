@@ -23,7 +23,7 @@ class ServerPluginExecutor(ToolExecutor):
         self.config = conn.config
 
     async def execute(
-        self, conn: "ConnectionHandler", tool_name: str, arguments: Dict[str, Any]
+        self, conn: "ConnectionHandler", tool_name: str, arguments: Dict[str, Any], speaker=None
     ) -> ActionResponse:
         """Execute Service Plugin Tool"""
         func_item = all_function_registry.get(tool_name)

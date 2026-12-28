@@ -22,7 +22,7 @@ class ServerMCPExecutor(ToolExecutor):
             await self.mcp_manager.initialize_servers()
 
     async def execute(
-        self, conn, tool_name: str, arguments: Dict[str, Any]
+        self, conn, tool_name: str, arguments: Dict[str, Any], speaker=None
     ) -> ActionResponse:
         """Execute ServiceMCPTools"""
         if not self._initialized or not self.mcp_manager:
@@ -32,12 +32,7 @@ class ServerMCPExecutor(ToolExecutor):
             )
 
         try:
-            # Removemcp_Prefix (if any)）
-            actual_tool_name = tool_name
-            if tool_name.startswith("mcp_"):
-                actual_tool_name = tool_name[4:]
-
-            result = await self.mcp_manager.execute_tool(actual_tool_name, arguments)
+            result = await self.mcp_manager.execute_tool(tool_name, arguments)
 
             return ActionResponse(action=Action.REQLLM, result=str(result))
 
@@ -76,12 +71,7 @@ class ServerMCPExecutor(ToolExecutor):
         if not self._initialized or not self.mcp_manager:
             return False
 
-        # Removemcp_Prefix (if any)）
-        actual_tool_name = tool_name
-        if tool_name.startswith("mcp_"):
-            actual_tool_name = tool_name[4:]
-
-        return self.mcp_manager.is_mcp_tool(actual_tool_name)
+        return self.mcp_manager.is_mcp_tool(tool_name)
 
     async def cleanup(self):
         """ClearMCPConnection"""

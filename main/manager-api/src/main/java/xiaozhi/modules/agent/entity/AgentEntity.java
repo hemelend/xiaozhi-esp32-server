@@ -2,17 +2,21 @@ package xiaozhi.modules.agent.entity;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
-@TableName("ai_agent")
-@Schema(description = "Agent Information")
+@TableName(value = "ai_agent", autoResultMap = true)
+@Schema(description = "智能体信息")
 public class AgentEntity {
 
     @TableId(type = IdType.ASSIGN_UUID)
@@ -83,7 +87,16 @@ public class AgentEntity {
     @Schema(description = "Interaction language")
     private String language;
 
-    @Schema(description = "Sort")
+    @Schema(description = "MCP接入点禁用的原始工具名列表")
+    @TableField(value = "mcp_endpoint_disabled_tools", typeHandler = JacksonTypeHandler.class)
+    private List<String> mcpEndpointDisabledTools;
+
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
+    @Schema(description = "各共享MCP服务禁用的原始工具名")
+    @TableField(value = "mcp_server_disabled_tools", typeHandler = JacksonTypeHandler.class)
+    private Map<String, List<String>> mcpServerDisabledTools;
+
+    @Schema(description = "排序")
     private Integer sort;
 
     @Schema(description = "Created by")

@@ -1,28 +1,27 @@
-import BlockingQueue from '../../utils/blocking-queue.js?v=0205';
-import { log } from '../../utils/logger.js?v=0205';
+import BlockingQueue from '../../utils/blocking-queue.js?v=0207';
+import { log } from '../../utils/logger.js?v=0207';
 
-// Audio stream playback context class.
+// 音频流播放上下文类：入队的是裸 PCM 帧（16bit 小端），无需解码
 export class StreamingContext {
-    constructor(opusDecoder, audioContext, sampleRate, channels, minAudioDuration) {
-        this.opusDecoder = opusDecoder;
+    constructor(audioContext, sampleRate, channels, minAudioDuration) {
         this.audioContext = audioContext;
 
-        // Audio parameters.
-        this.sampleRate = sampleRate;
+        // 音频参数
+        this.sampleRate = sampleRate;   // 服务端回显的下行采样率
         this.channels = channels;
         this.minAudioDuration = minAudioDuration;
 
-        // Initialize queues and state.
-        this.queue = [];          // decodedPCMQueue. Playing
-        this.activeQueue = new BlockingQueue(); // decodedPCMQueue. Ready to play.
-        this.pendingAudioBufferQueue = [];  // Cache queue to process
-        this.audioBufferQueue = new BlockingQueue();  // Cache queue
-        this.playing = false;     // Whether to play
-        this.endOfStream = false; // Have you received an end signal?
-        this.source = null;       // Current Audio Source
-        this.totalSamples = 0;    // Total number of samples accumulated
-        this.lastPlayTime = 0;    // Last time stamp played
-        this.scheduledEndTime = 0; // End time of scheduled audio
+        // 初始化队列和状态
+        this.queue = [];          // 已转换的PCM队列。正在播放
+        this.activeQueue = new BlockingQueue(); // 已转换的PCM队列。准备播放
+        this.pendingAudioBufferQueue = [];  // 待处理的缓存队列
+        this.audioBufferQueue = new BlockingQueue();  // 缓存队列
+        this.playing = false;     // 是否正在播放
+        this.endOfStream = false; // 是否收到结束信号
+        this.source = null;       // 当前音频源
+        this.totalSamples = 0;    // 累积的总样本数
+        this.lastPlayTime = 0;    // 上次播放的时间戳
+        this.scheduledEndTime = 0; // 已调度音频的结束时间
 
         // Initialize the analyzer node for Live2D.
         this.analyser = this.audioContext.createAnalyser();
@@ -43,8 +42,7 @@ export class StreamingContext {
         this.pendingAudioBufferQueue = data;
     }
 
-    // Get the decoded PCM queue for playback. This is single-threaded, so continuous
-    // updates to activeQueue do not cause a race.
+    // 获取正在播放已转换的PCM队列，单线程：在activeQueue一直更新的状态下不会出现安全问题
     async getQueue(minSamples) {
         const num = minSamples - this.queue.length > 0 ? minSamples - this.queue.length : 1;
 
@@ -53,23 +51,12 @@ export class StreamingContext {
         this.queue.push(...tempArray);
     }
 
-    // Convert Int16 audio data to Float32 audio data.
-    convertInt16ToFloat32(int16Data) {
-        const float32Data = new Float32Array(int16Data.length);
-        for (let i = 0; i < int16Data.length; i++) {
-            // Map the range [-32768, 32767] to [-1, 1]. Always divide by 32768.0 to
-            // avoid asymmetric distortion.
-            float32Data[i] = int16Data[i] / 32768.0;
-        }
-        return float32Data;
-    }
-
-    // Get the number of packets awaiting decoding.
+    // 获取待处理帧数
     getPendingDecodeCount() {
         return this.audioBufferQueue.length + this.pendingAudioBufferQueue.length;
     }
 
-    // Get the number of samples awaiting playback (converted to packets at 960 samples per packet).
+    // 获取待播放样本数（按 60ms 一帧折算）
     getPendingPlayCount() {
         // Count the samples already in the queue.
         const queuedSamples = this.activeQueue.length + this.queue.length;
@@ -83,7 +70,8 @@ export class StreamingContext {
         }
 
         const totalSamples = queuedSamples + scheduledSamples;
-        return Math.ceil(totalSamples / 960);
+        const samplesPerFrame = Math.floor(this.sampleRate * 0.06);
+        return Math.ceil(totalSamples / samplesPerFrame);
     }
 
     // Clear all audio buffers.
@@ -120,43 +108,28 @@ export class StreamingContext {
         return this.analyser;
     }
 
-    // Decode Opus data to PCM.
-    async decodeOpusFrames() {
-        if (!this.opusDecoder) {
-            log('Opus decoder is not initialized; unable to decode.', 'error');
-            return;
-        } else {
-            log('Starting Opus decoder.', 'info');
-        }
-
+    // 将裸 PCM 帧（16bit 小端）转换为 Float32 样本
+    async decodePcmFrames() {
         while (true) {
-            let decodedSamples = [];
+            let sampleCount = 0;
             for (const frame of this.pendingAudioBufferQueue) {
-                try {
-                    // Decode using the Opus decoder.
-                    const frameData = this.opusDecoder.decode(frame);
-                    if (frameData && frameData.length > 0) {
-                        // Convert to Float32.
-                        const floatData = this.convertInt16ToFloat32(frameData);
-                        // Use a loop instead of the spread operator.
-                        for (let i = 0; i < floatData.length; i++) {
-                            decodedSamples.push(floatData[i]);
-                        }
-                    }
-                } catch (error) {
-                    log("Opus decoding failed: " + error.message, 'error');
+                const int16Data = new Int16Array(
+                    frame.buffer,
+                    frame.byteOffset,
+                    Math.floor(frame.byteLength / 2)
+                );
+                for (let i = 0; i < int16Data.length; i++) {
+                    // 将[-32768,32767]范围转换为[-1,1]，统一使用32768.0避免不对称失真
+                    this.activeQueue.enqueue(int16Data[i] / 32768.0);
                 }
+                sampleCount += int16Data.length;
             }
 
-            if (decodedSamples.length > 0) {
-                // Use a loop instead of the spread operator.
-                for (let i = 0; i < decodedSamples.length; i++) {
-                    this.activeQueue.enqueue(decodedSamples[i]);
-                }
-                this.totalSamples += decodedSamples.length;
-            } else {
-                log('No samples were decoded successfully.', 'warning');
+            if (sampleCount === 0) {
+                        log('没有收到有效的PCM样本', 'debug');
             }
+            this.totalSamples += sampleCount;
+
             await this.getPendingAudioBufferQueue();
         }
     }
@@ -175,7 +148,7 @@ export class StreamingContext {
 
             // Continue playing queued audio in small chunks.
             while (this.playing && this.queue.length > 0) {
-                // Play 120 ms of audio at a time (two Opus packets).
+                // 每次播放120ms的音频（2帧）
                 const playDuration = 0.12;
                 const targetSamples = Math.floor(this.sampleRate * playDuration);
                 const actualSamples = Math.min(this.queue.length, targetSamples);
@@ -183,6 +156,7 @@ export class StreamingContext {
                 if (actualSamples === 0) break;
 
                 const currentSamples = this.queue.splice(0, actualSamples);
+                // 缓冲区按服务端采样率创建，AudioContext 会自动重采样
                 const audioBuffer = this.audioContext.createBuffer(this.channels, currentSamples.length, this.sampleRate);
                 audioBuffer.copyToChannel(new Float32Array(currentSamples), 0);
 
@@ -218,7 +192,7 @@ export class StreamingContext {
     }
 }
 
-// Factory function for creating a streamingContext instance.
-export function createStreamingContext(opusDecoder, audioContext, sampleRate, channels, minAudioDuration) {
-    return new StreamingContext(opusDecoder, audioContext, sampleRate, channels, minAudioDuration);
+// 创建streamingContext实例的工厂函数
+export function createStreamingContext(audioContext, sampleRate, channels, minAudioDuration) {
+    return new StreamingContext(audioContext, sampleRate, channels, minAudioDuration);
 }

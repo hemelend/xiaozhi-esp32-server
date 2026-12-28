@@ -3,6 +3,7 @@ package xiaozhi.modules.agent.service.impl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -444,23 +445,30 @@ public class AgentServiceImpl extends BaseServiceImpl<AgentDao, AgentEntity> imp
         if (dto.getSort() != null) {
             existingEntity.setSort(dto.getSort());
         }
+        if (dto.getMcpServerDisabledTools() != null) {
+            existingEntity.setMcpServerDisabledTools(dto.getMcpServerDisabledTools());
+        }
+        if (dto.getMcpEndpointDisabledTools() != null) {
+            existingEntity.setMcpEndpointDisabledTools(
+                    normalizeMcpEndpointDisabledTools(dto.getMcpEndpointDisabledTools()));
+        }
 
-        // Update function-plugin information.
+        // 更新函数插件信息
         List<AgentUpdateDTO.FunctionInfo> functions = dto.getFunctions();
         if (functions != null) {
-            // 1. Collect the pluginId values in this submission.
+            // 1. 收集本次提交的 pluginId
             List<String> newPluginIds = functions.stream()
                     .map(AgentUpdateDTO.FunctionInfo::getPluginId)
                     .toList();
 
-            // 2. Query all existing mappings for this agent.
+            // 2. 查询当前agent现有的所有映射
             List<AgentPluginMapping> existing = agentPluginMappingService.list(
                     new QueryWrapper<AgentPluginMapping>()
                             .eq("agent_id", agentId));
             Map<String, AgentPluginMapping> existMap = existing.stream()
                     .collect(Collectors.toMap(AgentPluginMapping::getPluginId, Function.identity()));
 
-            // 3. Build all entities to insert or update.
+            // 3. 构造所有要 保存或更新 的实体
             List<AgentPluginMapping> allToPersist = functions.stream().map(info -> {
                 AgentPluginMapping m = new AgentPluginMapping();
                 m.setAgentId(agentId);
@@ -468,13 +476,13 @@ public class AgentServiceImpl extends BaseServiceImpl<AgentDao, AgentEntity> imp
                 m.setParamInfo(JsonUtils.toJsonString(info.getParamInfo()));
                 AgentPluginMapping old = existMap.get(info.getPluginId());
                 if (old != null) {
-                    // Set the ID to indicate that this is an update.
+                    // 已存在，设置id表示更新
                     m.setId(old.getId());
                 }
                 return m;
             }).toList();
 
-            // 4. Separate updates (with IDs) from inserts (without IDs).
+            // 4. 拆分：已有ID的走更新，无ID的走插入
             List<AgentPluginMapping> toUpdate = allToPersist.stream()
                     .filter(m -> m.getId() != null)
                     .toList();
@@ -567,11 +575,32 @@ public class AgentServiceImpl extends BaseServiceImpl<AgentDao, AgentEntity> imp
     }
 
     /**
-     * Validate that the large language model and intent-recognition parameters are compatible.
+     * 校验并规范化MCP接入点禁用工具名：元素必须是非空字符串，按原名区分大小写去重；
+     * 空集合返回空列表（MyBatis-Plus 默认 NOT_NULL 更新策略下 null 不进 SET 子句，无法清除旧值）
      *
-     * @param llmModelId    Large language model ID.
-     * @param intentModelId Intent-recognition model ID.
-     * @return T if they match; F otherwise.
+     * @param tools 前端提交的禁用工具名列表
+     * @return 去重后的列表，无禁用项时为null
+     */
+    private List<String> normalizeMcpEndpointDisabledTools(List<String> tools) {
+        if (tools == null || tools.isEmpty()) {
+            return new ArrayList<>();
+        }
+        LinkedHashSet<String> unique = new LinkedHashSet<>();
+        for (String tool : tools) {
+            if (StringUtils.isBlank(tool)) {
+                throw new RenException("禁用工具名称必须是非空字符串");
+            }
+            unique.add(tool);
+        }
+        return new ArrayList<>(unique);
+    }
+
+    /**
+     * 验证大语言模型和意图识别的参数是否符合匹配
+     * 
+     * @param llmModelId    大语言模型id
+     * @param intentModelId 意图识别id
+     * @return T 匹配 : F 不匹配
      */
     private boolean validateLLMIntentParams(String llmModelId, String intentModelId) {
         if (StringUtils.isBlank(llmModelId)) {
@@ -579,25 +608,24 @@ public class AgentServiceImpl extends BaseServiceImpl<AgentDao, AgentEntity> imp
         }
         ModelConfigEntity llmModelData = modelConfigService.selectById(llmModelId);
         String type = llmModelData.getConfigJson().get("type").toString();
-        // If the selected LLM is openai or ollama, either intent-recognition option can be selected.
+        // 如果查询大语言模型是openai或者ollama，意图识别选参数都可以
         if ("openai".equals(type) || "ollama".equals(type)) {
             return true;
         }
-        // For provider types other than openai and ollama, intent recognition with ID
-        // Intent_function_call (function calling) cannot be selected.
+        // 除了openai和ollama的类型，不可以选择id为Intent_function_call（函数调用）的意图识别
         return !"Intent_function_call".equals(intentModelId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String createAgent(AgentCreateDTO dto) {
-        // Convert to an entity.
+        // 转换为实体
         AgentEntity entity = ConvertUtils.sourceToTarget(dto, AgentEntity.class);
 
-        // Get the default template.
+        // 获取默认模板
         AgentTemplateEntity template = agentTemplateService.getDefaultTemplate();
         if (template != null) {
-            // Set the defaults from the template.
+            // 设置模板中的默认值
             entity.setAsrModelId(template.getAsrModelId());
             entity.setVadModelId(template.getVadModelId());
             entity.setLlmModelId(template.getLlmModelId());

@@ -7,7 +7,7 @@ import xiaozhi.common.page.PageData;
 import xiaozhi.common.service.BaseService;
 import xiaozhi.modules.knowledge.dto.KnowledgeBaseDTO;
 import xiaozhi.modules.knowledge.entity.KnowledgeBaseEntity;
-import xiaozhi.modules.model.entity.ModelConfigEntity;
+import xiaozhi.modules.model.dto.ModelBasicInfoDTO;
 
 /**
  * Knowledge-base service interface.
@@ -92,7 +92,7 @@ public interface KnowledgeBaseService extends BaseService<KnowledgeBaseEntity> {
      *
      * @return The RAG model list.
      */
-    List<ModelConfigEntity> getRAGModels();
+    List<ModelBasicInfoDTO> getRAGModels();
 
     /**
      * Update knowledge-base statistics (called by the file service).

@@ -41,8 +41,8 @@ public class KnowledgeFilesController {
      *
      * @param datasetId Knowledge baseID
      */
-    private void validateKnowledgeBasePermission(String datasetId) {
-        // Fetch current login userID
+    private KnowledgeBaseDTO validateKnowledgeBasePermission(String datasetId) {
+        // 获取当前登录用户ID
         Long currentUserId = SecurityUser.getUserId();
 
         // Access to knowledge base information
@@ -52,6 +52,7 @@ public class KnowledgeFilesController {
         if (knowledgeBase.getCreator() == null || !knowledgeBase.getCreator().equals(currentUserId)) {
             throw new RenException(ErrorCode.NO_PERMISSION);
         }
+        return knowledgeBase;
     }
 
     @GetMapping("/documents")
@@ -195,12 +196,11 @@ public class KnowledgeFilesController {
             @PathVariable("dataset_id") String datasetId,
             @RequestBody RetrievalDTO.TestReq req) {
 
-        // Validate knowledge base privileges
-        validateKnowledgeBasePermission(datasetId);
+        // 验证知识库权限
+        KnowledgeBaseDTO pathDataset = validateKnowledgeBasePermission(datasetId);
 
-        // Business logic:If no knowledge base is specifiedID,Set as the current path datasetId
         if (req.getDatasetIds() == null || req.getDatasetIds().isEmpty()) {
-            req.setDatasetIds(java.util.Arrays.asList(datasetId));
+            req.setDatasetIds(List.of(pathDataset.getDatasetId()));
         }
 
         // [Reinforce] Strongly controls the tab parameter,Prevention RAGFlow End appears Negative Slicing Wrong

@@ -26,11 +26,11 @@ async def report(conn: "ConnectionHandler", chat_type, text, audio_data, report_
     """Execute chat record reporting
 
     Args:
-        conn: Connect objects
-        chat_type: Type of reporting，1As User(ASR/PCM)，2To the smart body.(TTS/Opus)，3Call for tool
-        text: Synthetic Text
-        audio_data: Audio Data（chat_type=1PeriodPCMFormat，chat_type=2PeriodOpusFormat）
-        report_time: Reporting time
+        conn: 连接对象
+        chat_type: 上报类型，1为用户(ASR/PCM)，2为智能体(TTS)，3为工具调用
+        text: 合成文本
+        audio_data: 音频数据（chat_type=1 为上行 PCM；chat_type=2 为下行音频，格式随连接）
+        report_time: 上报时间
     """
     try:
         if audio_data:
@@ -38,7 +38,10 @@ async def report(conn: "ConnectionHandler", chat_type, text, audio_data, report_
             if chat_type == 1:
                 wav_data = pcm_to_wav(conn, audio_data)
             elif chat_type == 2:
-                wav_data = opus_to_wav(conn, audio_data)
+                if getattr(conn, "audio_format", "opus") == "pcm":
+                    wav_data = pcm_to_wav(conn, audio_data, conn.sample_rate)
+                else:
+                    wav_data = opus_to_wav(conn, audio_data)
             else:
                 wav_data = None
         else:
@@ -56,12 +59,13 @@ async def report(conn: "ConnectionHandler", chat_type, text, audio_data, report_
         conn.logger.bind(tag=TAG).error(f"Failed to report chat record: {e}")
 
 
-def pcm_to_wav(conn: "ConnectionHandler", pcm_data):
-    """Convert PCM data to a WAV byte stream.
+def pcm_to_wav(conn: "ConnectionHandler", pcm_data, sample_rate: int = 16000):
+    """将PCM数据转换为WAV格式的字节流
 
     Args:
-        conn: Connection object.
-        pcm_data: PCM audio data (a list or bytes).
+        conn: 连接对象
+        pcm_data: PCM音频数据（可能是列表或bytes）
+        sample_rate: PCM 采样率，上行固定 16k，TTS 下行取 conn.sample_rate
 
     Returns:
         bytes: Audio data in WAV format.
@@ -88,8 +92,8 @@ def pcm_to_wav(conn: "ConnectionHandler", pcm_data):
         wav_header.extend((16).to_bytes(4, "little"))  # Subchunk1Size
         wav_header.extend((1).to_bytes(2, "little"))  # AudioFormat (PCM)
         wav_header.extend((1).to_bytes(2, "little"))  # NumChannels
-        wav_header.extend((16000).to_bytes(4, "little"))  # SampleRate
-        wav_header.extend((32000).to_bytes(4, "little"))  # ByteRate
+        wav_header.extend((sample_rate).to_bytes(4, "little"))  # SampleRate
+        wav_header.extend((sample_rate * 2).to_bytes(4, "little"))  # ByteRate
         wav_header.extend((2).to_bytes(2, "little"))  # BlockAlign
         wav_header.extend((16).to_bytes(2, "little"))  # BitsPerSample
         wav_header.extend(b"data")  # Subchunk2ID
@@ -106,26 +110,29 @@ def opus_to_wav(conn: "ConnectionHandler", opus_data):
     """Convert Opus data to a WAV byte stream.
 
     Args:
-        conn: Connection object.
-        opus_data: Opus audio data (a list or bytes).
+        conn: 连接对象
+        opus_data: Opus音频数据（可能是列表或bytes，来自 TTS 编码器，采样率为 conn.sample_rate）
 
     Returns:
         bytes: Audio data in WAV format.
     """
+    # 解码与 WAV 头按连接采样率
+    sample_rate = getattr(conn, "sample_rate", 16000)
+    frame_size = int(sample_rate * 60 / 1000)  # 60ms 一帧的采样点数
     decoder = None
     try:
-        decoder = opuslib_next.Decoder(16000, 1)
+        decoder = opuslib_next.Decoder(sample_rate, 1)
         pcm_data = []
 
         if isinstance(opus_data, list):
             for opus_packet in opus_data:
                 try:
-                    pcm_frame = decoder.decode(opus_packet, 960)
+                    pcm_frame = decoder.decode(opus_packet, frame_size)
                     pcm_data.append(pcm_frame)
                 except opuslib_next.OpusError as e:
                     conn.logger.bind(tag=TAG).error(f"OpusDecoding Error: {e}", exc_info=True)
         elif isinstance(opus_data, bytes):
-            pcm_frame = decoder.decode(opus_data, 960)
+            pcm_frame = decoder.decode(opus_data, frame_size)
             pcm_data.append(pcm_frame)
 
         if not pcm_data:
@@ -141,8 +148,8 @@ def opus_to_wav(conn: "ConnectionHandler", opus_data):
         wav_header.extend((16).to_bytes(4, "little"))
         wav_header.extend((1).to_bytes(2, "little"))
         wav_header.extend((1).to_bytes(2, "little"))
-        wav_header.extend((16000).to_bytes(4, "little"))
-        wav_header.extend((32000).to_bytes(4, "little"))
+        wav_header.extend((sample_rate).to_bytes(4, "little"))
+        wav_header.extend((sample_rate * 2).to_bytes(4, "little"))
         wav_header.extend((2).to_bytes(2, "little"))
         wav_header.extend((16).to_bytes(2, "little"))
         wav_header.extend(b"data")
@@ -172,12 +179,12 @@ def enqueue_tts_report(conn: "ConnectionHandler", text, opus_data):
     try:
         # Use the connection's queue and pass text and binary data instead of file paths.
         if conn.chat_history_conf == 2:
-            conn.report_queue.put((2, text, opus_data, int(time.time() * 1000)))
+            conn.report_queue.offer((2, text, opus_data, int(time.time() * 1000)), conn.logger.bind(tag=TAG), context=conn.device_id)
             conn.logger.bind(tag=TAG).debug(
                 f"TTSThe data has joined the queue.: {conn.device_id}, Audio Size: {len(opus_data)} "
             )
         else:
-            conn.report_queue.put((2, text, None, int(time.time() * 1000)))
+            conn.report_queue.offer((2, text, None, int(time.time() * 1000)), conn.logger.bind(tag=TAG), context=conn.device_id)
             conn.logger.bind(tag=TAG).debug(
                 f"TTSThe data has joined the queue.: {conn.device_id}, No audio."
             )
@@ -214,13 +221,13 @@ def enqueue_tool_report(conn: "ConnectionHandler", tool_name: str, tool_input: d
                     }
                 ]
             )
-            conn.report_queue.put((3, tool_text, None, timestamp))
+            conn.report_queue.offer((3, tool_text, None, timestamp), conn.logger.bind(tag=TAG), context=conn.device_id)
 
         # Build the tool-result content.
         if tool_result:
             result_display = f'{{"result":"{str(tool_result)}"}}'
             result_content = json.dumps([{"type": "tool_result", "text": result_display}], ensure_ascii=False)
-            conn.report_queue.put((3, result_content, None, timestamp + 1))
+            conn.report_queue.offer((3, result_content, None, timestamp + 1), conn.logger.bind(tag=TAG), context=conn.device_id)
     except Exception as e:
         conn.logger.bind(tag=TAG).error(f"Failed to add tool to queue: {e}")
 
@@ -240,12 +247,12 @@ def enqueue_asr_report(conn: "ConnectionHandler", text, opus_data):
     try:
         # Use the connection's queue and pass text and binary data instead of file paths.
         if conn.chat_history_conf == 2:
-            conn.report_queue.put((1, text, opus_data, int(time.time() * 1000)))
+            conn.report_queue.offer((1, text, opus_data, int(time.time() * 1000)), conn.logger.bind(tag=TAG), context=conn.device_id)
             conn.logger.bind(tag=TAG).debug(
                 f"ASRThe data has joined the queue.: {conn.device_id}, Audio Size: {len(opus_data)} "
             )
         else:
-            conn.report_queue.put((1, text, None, int(time.time() * 1000)))
+            conn.report_queue.offer((1, text, None, int(time.time() * 1000)), conn.logger.bind(tag=TAG), context=conn.device_id)
             conn.logger.bind(tag=TAG).debug(
                 f"ASRThe data has joined the queue.: {conn.device_id}, No audio."
             )

@@ -1,6 +1,8 @@
 export interface ChatSession {
   sessionId: string
-  createdAt: string
+  createdAtTimestamp: number | string | null // 毫秒时间戳，后端以字符串下发
+  /** @deprecated 旧服务端才有，兼容用，新代码读 createdAtTimestamp */
+  createdAt?: string | null
   chatCount: number
   title: string
 }
@@ -11,8 +13,10 @@ export interface ChatSessionsResponse {
 }
 
 export interface ChatMessage {
-  createdAt: string
-  chatType: 1 | 2 | 3
+  createdAtTimestamp: number | string | null // 毫秒时间戳，后端以字符串下发
+  /** @deprecated 旧服务端才有，兼容用，新代码读 createdAtTimestamp */
+  createdAt?: string | null
+  chatType: 1 | 2 | 3 // 1是用户，2是AI，3是参数说明
   content: string
   audioId: string | null
   macAddress: string

@@ -2,6 +2,21 @@ import smCrypto from 'sm-crypto'
 import { pages, subPackages } from '@/pages.json'
 
 import { isMpWeixin } from './platform'
+import { ensureSecureRandomReady } from './secure-random'
+
+/**
+ * 获取 sm2 模块（确保密码学安全随机源已就绪）。
+ *
+ * sm-crypto >= 0.5.0（CVE-2026-73567 修复）强制要求 crypto.getRandomValues。
+ * 小程序等环境没有该 API，项目中通过 pnpm patch（patches/sm-crypto@0.5.8.patch）
+ * 将 sm-crypto 的熵池初始化推迟到首次取随机字节时，并由 secure-random.ts 提供
+ * 垫片。因此小程序端首次调用 sm2 前必须 await 本方法，用 wx.getRandomValues
+ * 预热真随机缓冲池；浏览器 / Node 等原生支持 globalThis.crypto 的环境立即就绪。
+ */
+async function getSm2(): Promise<typeof smCrypto.sm2> {
+  await ensureSecureRandomReady()
+  return smCrypto.sm2
+}
 
 /**
  * Storage key for the runtime server URL override.
@@ -203,12 +218,12 @@ export function getEnvBaseUploadUrl() {
 }
 
 /**
- * Generate an SM2 key pair in hexadecimal format.
- * @returns {object} An object containing the public and private keys.
+ * 生成SM2密钥对（十六进制格式）
+ * @returns {Promise<object>} 包含公钥和私钥的对象
  */
-export function generateSm2KeyPairHex() {
-  // Generate an SM2 key pair using the sm-crypto library.
-  const sm2 = smCrypto.sm2
+export async function generateSm2KeyPairHex() {
+  // 使用sm-crypto库生成SM2密钥对
+  const sm2 = await getSm2()
   const keypair = sm2.generateKeyPairHex()
 
   return {
@@ -220,12 +235,12 @@ export function generateSm2KeyPairHex() {
 }
 
 /**
- * Encrypt with an SM2 public key.
- * @param {string} publicKey Public key in hexadecimal format.
- * @param {string} plainText Plaintext.
- * @returns {string} Ciphertext in hexadecimal format.
+ * SM2公钥加密
+ * @param {string} publicKey 公钥（十六进制格式）
+ * @param {string} plainText 明文
+ * @returns {Promise<string>} 加密后的密文（十六进制格式）
  */
-export function sm2Encrypt(publicKey: string, plainText: string): string {
+export async function sm2Encrypt(publicKey: string, plainText: string): Promise<string> {
   if (!publicKey) {
     throw new Error('Public key cannot be null or undefined')
   }
@@ -234,8 +249,8 @@ export function sm2Encrypt(publicKey: string, plainText: string): string {
     throw new Error('Plain text cannot be empty')
   }
 
-  const sm2 = smCrypto.sm2
-  // Encrypt with SM2; add the 04 prefix to indicate an uncompressed public key.
+  const sm2 = await getSm2()
+  // SM2加密，添加04前缀表示未压缩公钥
   const encrypted = sm2.doEncrypt(plainText, publicKey, 1)
   // Convert to hexadecimal, matching the backend format by adding the 04 prefix.
   const result = `04${encrypted}`
@@ -244,14 +259,14 @@ export function sm2Encrypt(publicKey: string, plainText: string): string {
 }
 
 /**
- * Decrypt with an SM2 private key.
- * @param {string} privateKey Private key in hexadecimal format.
- * @param {string} cipherText Ciphertext in hexadecimal format.
- * @returns {string} Decrypted plaintext.
+ * SM2私钥解密
+ * @param {string} privateKey 私钥（十六进制格式）
+ * @param {string} cipherText 密文（十六进制格式）
+ * @returns {Promise<string>} 解密后的明文（当前项目内暂无调用点，保留备用）
  */
-export function sm2Decrypt(privateKey: string, cipherText: string): string {
-  const sm2 = smCrypto.sm2
-  // Remove the 04 prefix to match the backend format.
+export async function sm2Decrypt(privateKey: string, cipherText: string): Promise<string> {
+  const sm2 = await getSm2()
+  // 移除04前缀（与后端保持一致）
   const dataWithoutPrefix = cipherText.startsWith('04') ? cipherText.substring(2) : cipherText
   // Decrypt with SM2.
   return sm2.doDecrypt(dataWithoutPrefix, privateKey, 1)
